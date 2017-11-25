@@ -87,7 +87,7 @@ namespace GrabTube.ViewModels
 
 
 
-         
+
 
             if (!GrabFolderExists)
                 SetGrabFolder(true);
@@ -101,123 +101,6 @@ namespace GrabTube.ViewModels
             updateTimer.Change(0, 1000);
 
         }
-        private void FillCookieJar()
-        {
-            
-            (new Thread(() =>
-            {
-            Busy = true;
-            using (var ie = new IE(Constants.subscriptionsUrl))
-            {
-                ie.Visible = false;
-                Support.WaitForLoad(ie);
-                ie.WaitForComplete();
-               // CookieJar = ie.GetCookieContainerForUrl(new Uri(Constants.subscriptionsUrl));//doesn't work
-               // var f = GetCookieString(Constants.subscriptionsUrl); //doesn't work
-               // var u = GetUriCookieContainer(new Uri(Constants.subscriptionsUrl));
-                var c = FullWebBrowserCookie.GetCookieInternal(new Uri(Constants.subscriptionsUrl), false);
-                Debug.WriteLine(c);
-                CookieJar = new CookieContainer();
-                CookieJar.SetCookies(new Uri(Constants.subscriptionsUrl), c.Replace(';', ','));
-
-                var scj = YoutubeExtractor.SingleCookieJar.Instance;
-
-                scj.CookieJar = CookieJar;
-                scj.CookieString = c;
-                //var k = ie.Eval("document.cookie");
-                //CookieJar = GetCc(k, Constants.tubeDomain);
-                //YoutubeExtractor.SingleCookieJar.Instance.CookieJar = CookieJar;
-                ie.Close();
-            }
-
-
-            Busy = false;
-            }) { ApartmentState = ApartmentState.STA }).Start();
-        }
-        //取当前webBrowser登录后的Cookie值   
-        [DllImport("wininet.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        static extern bool InternetGetCookieEx(string pchURL, string pchCookieName, StringBuilder pchCookieData, ref System.UInt32 pcchCookieData, int dwFlags, IntPtr lpReserved);
-
-        //取出Cookie，当登录后才能取    
-        private static string GetCookieString(string url)
-        {
-            // Determine the size of the cookie      
-            UInt32 datasize = 256 * 1024;
-            StringBuilder cookieData = new StringBuilder(Convert.ToInt32(datasize));
-            if (!InternetGetCookieEx(url, null, cookieData, ref datasize, 0x00002000, IntPtr.Zero))
-            {
-                if (datasize < 0)
-                    return null;
-                // Allocate stringbuilder large enough to hold the cookie    
-                cookieData = new StringBuilder(Convert.ToInt32(datasize));
-                if (!InternetGetCookieEx(url, null, cookieData, ref datasize, 0x00002000, IntPtr.Zero))
-                    return null;
-            }
-            return cookieData.ToString();
-        }
-        [DllImport("wininet.dll", SetLastError = true)]
-        public static extern bool InternetGetCookieEx(
-            string url,
-            string cookieName,
-            StringBuilder cookieData,
-            ref int size,
-            Int32 dwFlags,
-            IntPtr lpReserved);
-
-        private const Int32 InternetCookieHttponly = 0x2000;
-
-        /// <summary>
-        /// Gets the URI cookie container.
-        /// </summary>
-        /// <param name="uri">The URI.</param>
-        /// <returns></returns>
-        public static CookieContainer GetUriCookieContainer(Uri uri)
-        {
-            CookieContainer cookies = null;
-            // Determine the size of the cookie
-            int datasize = 8192 * 16;
-            StringBuilder cookieData = new StringBuilder(datasize);
-            if (!InternetGetCookieEx(uri.ToString(), null, cookieData, ref datasize, InternetCookieHttponly, IntPtr.Zero))
-            {
-                if (datasize < 0)
-                    return null;
-                // Allocate stringbuilder large enough to hold the cookie
-                cookieData = new StringBuilder(datasize);
-                if (!InternetGetCookieEx(
-                    uri.ToString(),
-                    null, cookieData,
-                    ref datasize,
-                    InternetCookieHttponly,
-                    IntPtr.Zero))
-                    return null;
-            }
-            if (cookieData.Length > 0)
-            {
-                cookies = new CookieContainer();
-                cookies.SetCookies(uri, cookieData.ToString().Replace(';', ','));
-            }
-            return cookies;
-        }
-
-        private static CookieContainer GetCc(string cookie, string Domain)
-        {
-            //https://stackoverflow.com/questions/24385490/how-to-get-all-cookies-from-watin
-            //https://stackoverflow.com/questions/6137310/getting-a-list-of-cookies-set-using-watin
-            CookieContainer Cc = new CookieContainer();
-            string[] arrCookie;
-            string[] allcookies = cookie.Split(';');
-            for (int i = 0; i < allcookies.Length; i++)
-            {
-                arrCookie = allcookies[i].Split('=');
-                Cookie TCookie = new Cookie();
-                TCookie.Name = arrCookie[0].Trim().ToString();
-                TCookie.Value = arrCookie[1].Trim().ToString();
-                TCookie.Domain = Domain;
-                Cc.Add(TCookie);
-            }
-            return Cc;
-        }
-
         private void Exit()
         {
             win.Close();
@@ -267,29 +150,78 @@ namespace GrabTube.ViewModels
             }
             GrabFolder = dialog.SelectedPath;
         }
-        private void SingleGrab()
+        private void SingleGrabStart()
         {
+            if (Busy) return;
             StringInputWindow siw = new StringInputWindow(new StringInputWindowPresenter.StringInputWindowData() { Title = "Single Grab - Enter Youtube video URL", ButtonText = "OK" });
             var res = siw.ShowDialog(win);
             if (res.HasValue && res.Value)
             {
                 var url = siw.ViewModel.Data.Input;
                 if (string.IsNullOrWhiteSpace(url)) return;
-                VideoInfo info = null;
-                string fpThumb = null;
-                string fpVid = null;
-                Support.Download(url, GrabFolder, (t, d) =>
-                {
-                    return true;
-                }, ref info, ref fpThumb, ref fpVid, CookieJar);
+                (new Thread((r) => { SingleGrab(url); }) { ApartmentState = ApartmentState.STA }).Start();
             }
+
+        }
+        private delegate void voidStringDelegate(string str);
+        private void message(string msg)
+        {
+            if (InvokeIfNecessary(new voidStringDelegate(message), msg)) return;
+            MessageBox.Show(win, msg);
+        }
+        private void SingleGrab(string url)
+        {
+            Busy = true;
+            cancelled = false;
+            if (string.IsNullOrWhiteSpace(url)) return;
+            var pl = EnsureGrabList();
+            Func<string, double, bool> progress = (t, d) => { return UpdateProgress(null, pl, t, d); };
+            Vid v = Support.GetExistingData(Support.GetVideoUrlFromId(url), db);
+            if (!string.IsNullOrWhiteSpace(v.Url))
+            {
+                if (pl.Videos.Any(k => k.Id == v.Id))
+                {
+                    message("This video is already in the grabs folder.");
+                    Busy = false;
+                    return;
+                }
+                else
+                {
+                    Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, v.Id, pl.Id));
+                    RefreshLists();
+                    Busy = false;
+                    return;
+                }
+            }
+            else if (Support.GetVideo(GrabFolder, pl, url, ref v, progress, CookieJar))
+            {
+                Support.updateVideoData(db, v);
+                Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, v.Id, pl.Id));
+                pl.Videos.Add(v);
+                if (pl.NumVideos < pl.Videos.Count) pl.NumVideos = pl.Videos.Count;
+                if (SelectedPlaylist == pl)
+                    refreshSelectedPlaylistVideos();
+            }
+            else if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
+            Busy = false;
+        }
+        private YoutubePlaylist EnsureGrabList()
+        {
+            var lists = Lists.Where(k => k.Type == 1).ToList();
+            if (lists.Count == 0)
+            {
+                UpdateList(new YoutubePlaylist() { Grab = false, Name = "single grabs", Type = 1 });
+                RefreshLists();
+                return Lists.Where(k => k.Type == 1).ToList()[0];
+            }
+            else return lists[0];
         }
         private ConcurrentBag<IDisposable> Disposables = new ConcurrentBag<IDisposable>();
         private void Login()
         {
             bool synchronous = true;
             var msg1 = @"A browser window will appear.  Login and ensure you're logged in.  This process is necessary to access private lists and videos.
-After Login is complete close the browser window.    To forego this process and stay logged out close the browser window and your private lists and videos will be unavailable.  You can log in/out again later via the login menu item.";
+After Login is complete close the browser window.    To forego this process and stay logged out close the browser window and your private lists will be unavailable.  You can log in/out again later via the login menu item.";
             if (!synchronous)
             {
                 msg1 += "  After 100 seconds the browser will be forced to close.";
@@ -304,14 +236,15 @@ After Login is complete close the browser window.    To forego this process and 
             else
             {
                 MessageBox.Show(win, msg1);
-                using (var browser = new IE(Constants.subscriptionsUrl,false)) {
+                using (var browser = new IE(Constants.subscriptionsUrl, false))
+                {
 
                     try
                     {
                         while (true)
                         {
                             var r = browser.hWnd;
-                            Thread.Sleep(1000);
+                            Thread.Sleep(100);
                         }
                     }
                     catch (Exception ex)
@@ -325,7 +258,7 @@ After Login is complete close the browser window.    To forego this process and 
                 FillCookieJar();
             }
         }
-        public void UpdateList(YoutubePlaylist lis = null)
+        public YoutubePlaylist UpdateList(YoutubePlaylist lis = null)
         {
             YoutubePlaylist t = null;
             if (lis != null) t = lis;
@@ -333,19 +266,19 @@ After Login is complete close the browser window.    To forego this process and 
             {
                 StringInputWindow siw = new StringInputWindow(new StringInputWindowPresenter.StringInputWindowData() { Title = "Enter List URL", ButtonText = "OK" });
                 var res = siw.ShowDialog(win);
-                if (!res.HasValue || res.HasValue && !res.Value) return;
+                if (!res.HasValue || res.HasValue && !res.Value) return null;
                 t = new YoutubePlaylist() { Url = siw.ViewModel.Data.Input, Grab = true };
             }
             int id = t.Id;
             var sql = string.Empty;
             var insert = false;
             if (id > -1)
-                sql = string.Format(@"update list SET url = '{0}',name='{1}',vidcount={2},thumb_url='{3}', grab={5} where id = {4}",
-                    t.Url.Replace("'", "''"), t.Name.Replace("'", "''"), t.NumVideos, t.UrlThumb.Replace("'", "''"), id, t.Grab.ToBinaryInt());
+                sql = string.Format(@"update list SET url = '{0}',name='{1}',vidcount={2},thumb_url='{3}', grab={5}, type={6} where id = {4}",
+                    t.Url.Replace("'", "''"), t.Name.Replace("'", "''"), t.NumVideos, t.UrlThumb.Replace("'", "''"), id, t.Grab.ToBinaryInt(), t.Type);
             else
             {
-                sql = string.Format(@"insert into list (url,name,vidcount,thumb_url,grab) values ('{0}','{1}','{2}','{3}',{4})",
-                    t.Url.Replace("'", "''"), t.Name.Replace("'", "''"), t.NumVideos, t.UrlThumb.Replace("'", "''"), t.Grab.ToBinaryInt());
+                sql = string.Format(@"insert into list (url,name,vidcount,thumb_url,grab,type) values ('{0}','{1}','{2}','{3}',{4},{5})",
+                    t.Url.Replace("'", "''"), t.Name.Replace("'", "''"), t.NumVideos, t.UrlThumb.Replace("'", "''"), t.Grab.ToBinaryInt(), t.Type);
                 insert = true;
             }
             SQLiteCommand command = new SQLiteCommand(sql, db);
@@ -354,6 +287,7 @@ After Login is complete close the browser window.    To forego this process and 
                 t.Id = Support.GetLastInsertedId(db);// list.Id;
             Lists = GetLists();
             NotifyPropertyChanged("Lists");
+            return t;
         }
         private readonly object updateListSync = new object();
         public List<YoutubePlaylist> Lists { get; set; }
@@ -369,7 +303,7 @@ After Login is complete close the browser window.    To forego this process and 
             var lookups = Support.GetPlaylistVidLookups(db);
             var vids = Support.GetAllVideos(db);
             List<YoutubePlaylist> Lists = new List<YoutubePlaylist>();
-            string sql = string.Format("select * from list" + where);
+            string sql = string.Format("select * from list " + where);
             SQLiteCommand command = new SQLiteCommand(sql, db);
             SQLiteDataReader reader = command.ExecuteReader();
             while (reader.Read())
@@ -381,10 +315,12 @@ After Login is complete close the browser window.    To forego this process and 
                 list.UrlThumb = reader.SafeGetString("thumb_url");
                 list.Name = reader.SafeGetString("name");
                 list.Grab = (reader.SafeGetInt("grab") == 1);
+                list.Type = reader.SafeGetInt("type");
                 var mylooks = lookups.Where(k => k.ListId == list.Id).Select(k => k.VideoId).ToList();
                 list.Videos = vids.Where(k => mylooks.Contains(k.Id)).OrderByDescending(k => k.TimeDownloadedDT).ToList();
                 Lists.Add(list);
             }
+            Lists.ForEach(k => { if (k.Videos.Count > k.NumVideos) k.NumVideos = k.Videos.Count; });
             return Lists;
         }
         private void DeleteList()
@@ -469,6 +405,8 @@ After Login is complete close the browser window.    To forego this process and 
             view.Refresh();
             NotifyPropertyChanged("SelectedPlaylist");
             NotifyPropertyChanged("Lists");
+            NotifyPropertyChanged("SelectedPlaylist.Videos");
+            
         }
         private delegate void voidDelegate();
         private delegate void voidUpdateDelegate(Update d);
@@ -535,7 +473,7 @@ After Login is complete close the browser window.    To forego this process and 
                 listsGrab.AddRange(Lists.Where(k => k.Name != "Liked videos" && k.Name != "History" && !k.Url.EndsWith("/playlists")).ToList());
                 listsGrab = listsGrab.OrderBy(k => k.NumVideos).ToList();
                 listsGrab.AddRange(Lists.Where(k => k.Name == "Liked videos" || k.Name == "History").ToList());
-                listsGrab = listsGrab.Where(k => k.Grab).ToList();
+                listsGrab = listsGrab.Where(k => k.Grab && k.Type == 0).ToList();
                 //listsGrab = listsGrab.GroupBy(g => new { g.Url })
                 //              .Select(g => g.First())
                 //              .Where(k => k.Grab)
@@ -586,6 +524,7 @@ After Login is complete close the browser window.    To forego this process and 
                             Support.updateVideoData(db, u);
                             Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, u.Id, pl.Id));
                             pl.Videos.Add(u);
+                            if (pl.NumVideos < pl.Videos.Count) pl.NumVideos = pl.Videos.Count;
                             if (SelectedPlaylist == pl)
                                 refreshSelectedPlaylistVideos();
                         }
@@ -658,12 +597,13 @@ After Login is complete close the browser window.    To forego this process and 
             if (_SelectedVideo != null && !string.IsNullOrWhiteSpace(_SelectedVideo.Description))
             {
                 var ht = _SelectedVideo.Description;
-                //slimy fix to some of the encoding damage
-                ht = ht.Replace("â€™", "'");
-                ht = ht.Replace("â€œ", "&quot;");
-                ht = ht.Replace("â€", "&quot;");
-                ht = ht.Replace("â†“", "↓");
-                ht = ht.Replace("âœœ", "✜");
+                ////slimy fix to some of the encoding damage
+                //ht = ht.Replace("â€™", "'");
+                //ht = ht.Replace("â€œ", "&quot;");
+                //ht = ht.Replace("â€", "&quot;");
+                //ht = ht.Replace("â†“", "↓");
+                //ht = ht.Replace("âœœ", "✜");
+                //ht = ht.Replace("â", "●");
                 var xa = HtmlToXamlConverter.ConvertHtmlToXaml(ht, true).Replace(" xml:space=\"preserve\" ", " ");
                 var doc = XamlReader.Parse(xa) as FlowDocument;
                 SubscribeToAllHyperlinks(doc);

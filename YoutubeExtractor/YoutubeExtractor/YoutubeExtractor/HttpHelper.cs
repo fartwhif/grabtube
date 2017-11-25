@@ -49,7 +49,7 @@ namespace YoutubeExtractor
                     cookiejar.GiveCookies(client.Headers);
                 }
 
-                client.Headers.Add(HttpRequestHeader.Cookie, "somecookie");
+                
 
                 client.Encoding = System.Text.Encoding.UTF8;
                 return client.DownloadString(url);

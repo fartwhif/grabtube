@@ -98,6 +98,8 @@ namespace YoutubeExtractor
                                 this.DownloadProgressChanged(this, new ProgressEventArgs(100) { Cancel = true });
                         }
                     }
+                    if (this.DownloadProgressChanged != null)
+                        this.DownloadProgressChanged(this, new ProgressEventArgs(100));
                     if (cancel)
                     {
                         try

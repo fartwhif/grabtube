@@ -9,9 +9,9 @@ namespace GrabTube.ViewModels
 {
     public partial class MainWindowPresenter : Presenter
     {
-        bool CanSingleGrab { get { return true; } } RelayCommand _SingleGrabCommand; public ICommand SingleGrabCommand { get { if (_SingleGrabCommand == null) { _SingleGrabCommand = new RelayCommand(param => this.SingleGrab(), param => this.CanSingleGrab); } return _SingleGrabCommand; } }
+        bool CanSingleGrab { get { return !Busy; } } RelayCommand _SingleGrabCommand; public ICommand SingleGrabCommand { get { if (_SingleGrabCommand == null) { _SingleGrabCommand = new RelayCommand(param => this.SingleGrabStart(), param => this.CanSingleGrab); } return _SingleGrabCommand; } }
         bool CanSetGrabFolder { get { return true; } } RelayCommand _SetGrabFolderCommand; public ICommand SetGrabFolderCommand { get { if (_SetGrabFolderCommand == null) { _SetGrabFolderCommand = new RelayCommand(param => this.SetGrabFolder(false), param => this.CanSetGrabFolder); } return _SetGrabFolderCommand; } }
-        bool CanLogin { get { return true; } } RelayCommand _LoginCommand; public ICommand LoginCommand { get { if (_LoginCommand == null) { _LoginCommand = new RelayCommand(param => this.Login(), param => this.CanLogin); } return _LoginCommand; } }
+        bool CanLogin { get { return !Busy; } } RelayCommand _LoginCommand; public ICommand LoginCommand { get { if (_LoginCommand == null) { _LoginCommand = new RelayCommand(param => this.Login(), param => this.CanLogin); } return _LoginCommand; } }
         bool CanAddList { get { return true; } } RelayCommand _AddListCommand; public ICommand AddListCommand { get { if (_AddListCommand == null) { _AddListCommand = new RelayCommand(param => this.UpdateList(), param => this.CanAddList); } return _AddListCommand; } }
         bool CanDeleteList { get { return null != win.lvLists.SelectedItem; } } RelayCommand _DeleteListCommand; public ICommand DeleteListCommand { get { if (_DeleteListCommand == null) { _DeleteListCommand = new RelayCommand(param => this.DeleteList(), param => this.CanDeleteList); } return _DeleteListCommand; } }
         bool CanStart { get { return !Busy; } } RelayCommand _StartCommand; public ICommand StartCommand { get { if (_StartCommand == null) { _StartCommand = new RelayCommand(param => this.Start(), param => this.CanStart); } return _StartCommand; } }

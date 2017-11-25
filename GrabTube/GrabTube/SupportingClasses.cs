@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web;
@@ -480,11 +481,12 @@ namespace GrabTube
                 {
                     using (var client = new WebClient())
                     {
-                        desc = client.DownloadString(GetVideoUrlFromId(u));
-                        if (!string.IsNullOrWhiteSpace(desc))
+                       var byaDesc = client.DownloadData(GetVideoUrlFromId(u));
+                        if (byaDesc.Length>0)
                         {
                             var doc = new HtmlDocument();
-                            doc.LoadHtml(desc);
+                            doc.LoadHtml(Encoding.UTF8.GetString(byaDesc));
+                            //doc.LoadHtml(desc);
                             var elems = doc.DocumentNode.SelectNodes("//div[@id='watch-description-text']");
                             if (elems == null) elems = doc.DocumentNode.SelectNodes("//ytd-expander[@class='description style-scope ytd-video-secondary-info-renderer']");
                             if (elems != null)
@@ -1015,6 +1017,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         public List<Vid> Videos { get; set; }
         public string UrlThumb { get; set; }
         public string Status { get; set; }
+        public int Type { get; set; }
         public bool Grab { get; set; }
         public YoutubePlaylist(int Id, string Name, string Url, int NumVideos, List<string> MetaInfo, string UrlThumb, bool grab)
         {
@@ -1035,6 +1038,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             this.MetaInfo = new List<string>();
             this.UrlThumb = string.Empty;
             this.Status = string.Empty;
+            this.Type = 0;
         }
         public override string ToString()
         {
@@ -1109,7 +1113,6 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             this.Author = (string.IsNullOrWhiteSpace(info.Author)) ? "" : info.Author;
             this.Keywords = (string.IsNullOrWhiteSpace(info.Keywords)) ? "" : info.Keywords;
             this.Rating = (string.IsNullOrWhiteSpace(info.AvgRating)) ? 0 : float.Parse(info.AvgRating);
-            //this.Uploaded = (string.IsNullOrWhiteSpace(info.Uploaded)) ? 0 : int.Parse(info.Uploaded);
             this.Views = (string.IsNullOrWhiteSpace(info.Views)) ? 0 : int.Parse(info.Views);
             this.Length = (string.IsNullOrWhiteSpace(info.Length)) ? 0 : int.Parse(info.Length);
             this.Title = (string.IsNullOrWhiteSpace(info.Title)) ? "" : info.Title;
