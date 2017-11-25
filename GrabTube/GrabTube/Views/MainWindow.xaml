@@ -15,8 +15,10 @@
                 <MenuItem Header="Gather Lists" Command="{Binding GatherListsCommand}"/>
                 <MenuItem Header="Start" Command="{Binding StartCommand}"/>
                 <MenuItem Header="Cancel" Command="{Binding CancelCommand}"/>
-                <MenuItem Header="Exit" Command="{Binding ExitCommand}"/>
-
+                <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Maintenance">
+                <MenuItem Header="Import Database" Command="{Binding ImportDatabaseCommand}"/>
             </MenuItem>
         </Menu>
         <TabControl Grid.Row="1">

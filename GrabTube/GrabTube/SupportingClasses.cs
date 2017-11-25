@@ -476,53 +476,62 @@ namespace GrabTube
                 v.TimeDownloaded = (Int32)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
                 v.Description = "";
                 v.Url = GetVideoUrlFromId(u);
-                var desc = "";
-                try
+                GetDescription(fpThumb, fpVid, u, v);
+                return true;
+            }
+            return false;
+        }
+        internal static void GetDescription(string fpThumb, string fpVid, string vidId, Vid v)
+        {
+            try
+            {
+                using (var client = new WebClient())
                 {
-                    using (var client = new WebClient())
+                    var byaDesc = client.DownloadData(GetVideoUrlFromId(vidId));
+                    if (byaDesc.Length > 0)
                     {
-                       var byaDesc = client.DownloadData(GetVideoUrlFromId(u));
-                        if (byaDesc.Length>0)
+                        var doc = new HtmlDocument();
+                        doc.LoadHtml(Encoding.UTF8.GetString(byaDesc));
+                        //doc.LoadHtml(desc);
+                        var elems = doc.DocumentNode.SelectNodes("//div[@id='watch-description-text']");
+                        if (elems == null) elems = doc.DocumentNode.SelectNodes("//ytd-expander[@class='description style-scope ytd-video-secondary-info-renderer']");
+                        if (elems != null)
                         {
-                            var doc = new HtmlDocument();
-                            doc.LoadHtml(Encoding.UTF8.GetString(byaDesc));
-                            //doc.LoadHtml(desc);
-                            var elems = doc.DocumentNode.SelectNodes("//div[@id='watch-description-text']");
-                            if (elems == null) elems = doc.DocumentNode.SelectNodes("//ytd-expander[@class='description style-scope ytd-video-secondary-info-renderer']");
-                            if (elems != null)
+                            var descNode = elems.First();
+                            v.Description = descNode.InnerHtml;
+                        }
+                        elems = doc.DocumentNode.SelectNodes("//meta[@itemprop='datePublished']");// <meta itemprop="datePublished" content="2015-01-18">
+                        if (elems != null)
+                        {
+                            var descNode = elems.First();
+                            var att = descNode.Attributes.ToList().Where(g => g.Name.ToLower() == "content").FirstOrDefault();
+                            if (att != null)
                             {
-                                var descNode = elems.First();
-                                v.Description = descNode.InnerHtml;
-                            }
-                            elems = doc.DocumentNode.SelectNodes("//meta[@itemprop='datePublished']");// <meta itemprop="datePublished" content="2015-01-18">
-                            if (elems != null)
-                            {
-                                var descNode = elems.First();
-                                var att = descNode.Attributes.ToList().Where(g => g.Name.ToLower() == "content").FirstOrDefault();
-                                if (att != null)
+                                var date = att.Value;
+                                var dt = DateTime.Parse(date);
+                                v.Uploaded = (Int32)(dt.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
+                                try
                                 {
-                                    var date = att.Value;
-                                    var dt = DateTime.Parse(date);
-                                    v.Uploaded = (Int32)(dt.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
-                                    try
+                                    if (File.Exists(fpVid))
                                     {
                                         File.SetCreationTime(fpVid, dt);
                                         File.SetLastWriteTime(fpVid, dt);
                                         File.SetLastAccessTime(fpVid, DateTime.Now);
+                                    }
+                                    if (File.Exists(fpThumb))
+                                    {
                                         File.SetCreationTime(fpThumb, dt);
                                         File.SetLastWriteTime(fpThumb, dt);
                                         File.SetLastAccessTime(fpThumb, DateTime.Now);
                                     }
-                                    catch { }
                                 }
+                                catch { }
                             }
                         }
                     }
                 }
-                catch { }
-                return true;
             }
-            return false;
+            catch { }
         }
         internal static List<VideoDownloader> Downloads = new List<VideoDownloader>();
         internal static void doMedia(string dataFolder, Vid media, SQLiteConnection db)
@@ -1075,6 +1084,10 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 System.DateTime dtDateTime = new System.DateTime(1970, 1, 1, 0, 0, 0, 0);
                 return dtDateTime.AddSeconds(TimeDownloaded).ToLocalTime();
             }
+            set
+            {
+                TimeDownloaded = (Int32)(value.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
+            }
         }
         public float Rating { get; set; }
         public int Uploaded { get; set; }
@@ -1084,6 +1097,10 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             {
                 System.DateTime dtDateTime = new System.DateTime(1970, 1, 1, 0, 0, 0, 0);
                 return dtDateTime.AddSeconds(Uploaded).ToLocalTime();
+            }
+            set
+            {
+                Uploaded = (Int32)(value.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
             }
         }
         public int Views { get; set; }
@@ -1120,6 +1137,17 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         public override string ToString()
         {
             return string.Format("\"{1}\" - \"{2}\" [{0}]", Support.GetVideoIdFromUrl(Url), Author, Title);
+        }
+        public void SetInfoFromFilename(string filename)
+        {
+            var fn = Path.GetFileName(filename);
+            var match = Regex.Match(fn, "([^-]*){1}\\s-\\s(.+)\\s\\[(.+)\\]");
+            if (match.Success)
+            {
+                Author = match.Groups[1].Value;
+                Title = match.Groups[2].Value;
+                Url = Support.GetVideoUrlFromId(match.Groups[3].Value);
+            }
         }
     }
 }

@@ -18,6 +18,8 @@ namespace GrabTube.ViewModels
         bool CanGatherLists { get { return !Busy; } } RelayCommand _GatherListsCommand; public ICommand GatherListsCommand { get { if (_GatherListsCommand == null) { _GatherListsCommand = new RelayCommand(param => this.GatherLists(), param => this.CanGatherLists); } return _GatherListsCommand; } }
         bool CanCancel { get { return Busy; } } RelayCommand _CancelCommand; public ICommand CancelCommand { get { if (_CancelCommand == null) { _CancelCommand = new RelayCommand(param => this.Cancel(), param => this.CanCancel); } return _CancelCommand; } }
         bool CanExit { get { return true; } } RelayCommand _ExitCommand; public ICommand ExitCommand { get { if (_ExitCommand == null) { _ExitCommand = new RelayCommand(param => this.Exit(), param => this.CanExit); } return _ExitCommand; } }
+        bool CanImportDatabase { get { return true; } } RelayCommand _ImportDatabaseCommand; public ICommand ImportDatabaseCommand { get { if (_ImportDatabaseCommand == null) { _ImportDatabaseCommand = new RelayCommand(param => this.ImportDatabase(), param => this.CanImportDatabase); } return _ImportDatabaseCommand; } }
+
 
       
 
