@@ -1,4 +1,0 @@
-\\orbit\Files\Projects\out\debug\SafeConfig\SafeConfig.dll
-\\orbit\Files\Projects\out\debug\SafeConfig\SafeConfig.pdb
-\\orbit\Files\Projects\GrabTube\SafeConfig\obj\Debug\SafeConfig.dll
-\\orbit\Files\Projects\GrabTube\SafeConfig\obj\Debug\SafeConfig.pdb
