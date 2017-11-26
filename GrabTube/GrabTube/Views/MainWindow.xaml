@@ -18,7 +18,12 @@
                 <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
             </MenuItem>
             <MenuItem Header="_Maintenance">
+                <MenuItem Header="Export Database" Command="{Binding ExportDatabaseCommand}"/>
                 <MenuItem Header="Import Database" Command="{Binding ImportDatabaseCommand}"/>
+                <MenuItem Header="Groom Metadata &amp; update filenames" Command="{Binding GroomDataCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="About" Command="{Binding AboutCommand}"/>
             </MenuItem>
         </Menu>
         <TabControl Grid.Row="1">
@@ -112,7 +117,7 @@
                                 <GridViewColumn Header="Uploaded">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding UploadedDT}"/>
+                                            <TextBlock Text="{Binding UploadedDT, StringFormat=d}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>

@@ -41,6 +41,8 @@ namespace GrabTube.ViewModels
             this.win.Loaded += win_Loaded;
             this.win.Closing += win_Closing;
         }
+
+
         private void win_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
             if (db != null)
@@ -204,6 +206,155 @@ namespace GrabTube.ViewModels
             }
             else if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
             Busy = false;
+        }
+
+        private void GroomData()
+        {
+            if (MessageBox.Show(win, "EXPERIMENTAL!!!", "EXPERIMENTAL!!!", MessageBoxButton.OKCancel, MessageBoxImage.Exclamation, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
+            try
+            {
+                var vids = Support.GetAllVideos(db);
+                vids.ForEach(vid =>
+                {
+                    try
+                    {
+                        if (File.Exists(vid.FilePath))
+                        {
+                            var fnam = Path.GetFileName(vid.FilePath);
+                            var t = Support.MakeValidFileName(vid) + ".mp4";
+                            if (t != fnam)
+                            {
+                                var u = Path.Combine(Path.GetDirectoryName(vid.FilePath), t);
+                                try
+                                {
+                                    File.Move(vid.FilePath, u);
+                                    vid.FilePath = u;
+                                    try
+                                    {
+                                        if (File.Exists(vid.FilePathThumb))
+                                        {
+                                            var fpTh = Path.Combine(Path.GetDirectoryName(vid.FilePath), Path.GetFileNameWithoutExtension(u) + ".jpg");
+                                            File.Move(vid.FilePathThumb, fpTh);
+                                            vid.FilePathThumb = fpTh;
+                                        }
+                                    }
+                                    catch { }
+                                    Support.updateVideoData(db, vid);
+                                }
+                                catch { }
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                    }
+                });
+                TimeSpan throttle = new TimeSpan(0, 0, 1);
+                vids = Support.GetAllVideos(db);
+                Stopwatch sw = new Stopwatch();
+                vids.ForEach(vid =>
+                {
+                    int i = 0;
+                    var vub = true;
+                    while (vub)
+                    {
+                        i++;
+                        try
+                        {
+                            sw.Stop();
+                            var dif = throttle - sw.Elapsed;
+                            if (dif.TotalMilliseconds > 0)
+                                Thread.Sleep(dif);
+                            sw.Reset();
+                            sw.Start();
+
+                            IEnumerable<VideoInfo> infos = DownloadUrlResolver.GetDownloadUrls(vid.Url);
+                            var info = Support.GetBest(infos);
+                            vid.SetInfo(info);
+                            Support.updateVideoData(db, vid);
+                            Debug.WriteLine(vid.ToString());
+                            return;
+                        }
+                        catch (YoutubeExtractor.VideoNotAvailableException ex)
+                        {
+                            return;
+                        }
+                        catch (Exception ex)
+                        {
+                            if (i > 3) vub = false;
+                            Thread.Sleep(1000);
+                        }
+                    }
+                });
+                vids = Support.GetAllVideos(db);
+
+                vids.ForEach(vid =>
+                {
+                    int i = 0;
+                    var vub = true;
+                    while (vub)
+                    {
+                        i++;
+                        try
+                        {
+                            sw.Stop();
+                            var dif = throttle - sw.Elapsed;
+                            if (dif.TotalMilliseconds > 0)
+                                Thread.Sleep(dif);
+                            sw.Reset();
+                            sw.Start();
+                            Support.GetDescription(vid.FilePathThumb, vid.FilePath, Support.GetVideoIdFromUrl(vid.Url), vid);
+
+                            var p = string.Copy(vid.Description);
+
+                            if (!string.IsNullOrWhiteSpace(p) && string.IsNullOrWhiteSpace(p))
+                            {
+
+                            }
+                            else
+                            {
+                                Support.updateVideoData(db, vid);
+                            }
+
+                            Debug.WriteLine(vid.ToString());
+                            return;
+                        }
+                        catch (Exception ex)
+                        {
+                            if (i > 3) vub = false;
+                            Thread.Sleep(1000);
+                        }
+                    }
+                });
+
+            }
+            catch (Exception ex)
+            {
+
+            }
+            RefreshLists();
+        }
+        private void ExportDatabase()
+        {
+            try
+            {
+                Microsoft.Win32.SaveFileDialog dlg = new Microsoft.Win32.SaveFileDialog();
+                dlg.Title = "Select destination for export";
+                dlg.DefaultExt = ".db";
+                dlg.Filter = "Database Files (.db)|*.db";
+                dlg.FileName = "grabtube.db";
+                Nullable<bool> result = dlg.ShowDialog();
+                if (result == true)
+                {
+                    string filename = dlg.FileName;
+                    File.Copy(GrabDbPath, filename);
+                    MessageBox.Show(string.Format("video metadata exported"));
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
         private YoutubePlaylist EnsureGrabList()
         {
@@ -390,13 +541,12 @@ After Login is complete close the browser window.    To forego this process and 
             (new Thread(() => { Grab(); }) { ApartmentState = ApartmentState.STA }).Start();
         }
         private delegate bool BoolVidYoutubePlaylistStringDoubleDelegate(Vid vid, YoutubePlaylist pl, string m, double k);
-        //private void RefreshLists()
-        //{
-        //    if (InvokeAsyncIfNecessary(new voidDelegate(RefreshLists))) return;
-        //    Lists = GetLists();
-        //    NotifyPropertyChanged("Lists");
-        //}
         private delegate void voidBoolDelegate(bool r);
+        private void About()
+        {
+            AboutWindow aw = new AboutWindow();
+            aw.Show(win);
+        }
         private void RefreshLists(bool getLists = false)
         {
             if (InvokeAsyncIfNecessary(new voidBoolDelegate(RefreshLists), getLists)) return;
@@ -405,8 +555,11 @@ After Login is complete close the browser window.    To forego this process and 
             var lsel = win.lvLists.SelectedItem;
             ICollectionView view = CollectionViewSource.GetDefaultView(Lists);
             view.Refresh();
-            ICollectionView view2 = CollectionViewSource.GetDefaultView(SelectedPlaylist.Videos);
-            view.Refresh();
+            if (SelectedPlaylist != null)
+            {
+                ICollectionView view2 = CollectionViewSource.GetDefaultView(SelectedPlaylist.Videos);
+                view2.Refresh();
+            }
             NotifyPropertyChanged("SelectedPlaylist");
             NotifyPropertyChanged("Lists");
             NotifyPropertyChanged("SelectedPlaylist.Videos");
@@ -481,7 +634,7 @@ After Login is complete close the browser window.    To forego this process and 
                 listsGrab = listsGrab.OrderBy(k => k.NumVideos).ToList();
                 listsGrab.AddRange(Lists.Where(k => k.Name == "Liked videos" || k.Name == "History").ToList());
                 listsGrab = listsGrab.Where(k => k.Grab && k.Type == 0).ToList();
-                foreach (YoutubePlaylist pl in listsGrab)//  listsGrab.ForEach(pl =>
+                foreach (YoutubePlaylist pl in listsGrab)
                 {
                     if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                     Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, pl, t, d); };
@@ -569,13 +722,19 @@ After Login is complete close the browser window.    To forego this process and 
                                 Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, g.Id, pl.Id));
                                 pl.Videos.Add(d);
                                 if (pl.NumVideos < pl.Videos.Count) pl.NumVideos = pl.Videos.Count;
-                                NotifyPropertyChanged("Lists");
                                 RefreshLists();
                             }
                         }
                         else
-                        {dfgs
-                            //insert a lookup if necessary
+                        {
+                            var r = GetPlaylistVidLookups("where list_id =" + pl.Id + " and video_id=" + v.Id);
+                            if (r.Count == 0)
+                            {
+                                Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, v.Id, pl.Id));
+                                pl.Videos.Add(v);
+                                if (pl.NumVideos < pl.Videos.Count) pl.NumVideos = pl.Videos.Count;
+                                RefreshLists();
+                            }
                         }
                     });
                     Console.WriteLine("{0}, Pending: {1}", pl.ToString(), pending.Count);
@@ -647,44 +806,46 @@ After Login is complete close the browser window.    To forego this process and 
             //}
             #endregion
         }
+        private List<PlaylistVidLookup> GetPlaylistVidLookups(string where = "")
+        {
+            List<PlaylistVidLookup> pvlus = new List<PlaylistVidLookup>();
+            string sql = string.Format("select * from list_video_lookup " + where);
+            SQLiteCommand command = new SQLiteCommand(sql, db);
+            SQLiteDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                PlaylistVidLookup pvlu = new PlaylistVidLookup();
+                pvlu.Id = reader.SafeGetInt("id");
+                pvlu.VideoId = reader.SafeGetInt("video_id");
+                pvlu.ListId = reader.SafeGetInt("list_id");
+                pvlus.Add(pvlu);
+            }
+            return pvlus;
+        }
         private void ImportDatabase()
         {
             try
             {
-                // Create OpenFileDialog
                 Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog();
                 dlg.Title = "Select database to import";
-                // Set filter for file extension and default file extension
                 dlg.DefaultExt = ".db";
                 dlg.Filter = "Database Files (.db)|*.db";
-
-                // Display OpenFileDialog by calling ShowDialog method
                 Nullable<bool> result = dlg.ShowDialog();
-
-                // Get the selected file name and display in a TextBox
                 if (result == true)
                 {
-                    // Open document
                     string filename = dlg.FileName;
-
                     var tmpf = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
                     File.Copy(filename, tmpf);
                     var edb = new SQLiteConnection("Data Source='" + tmpf + "';Version=3;");
                     edb.Open();
                     var vids = Support.GetAllVideos(edb);
                     edb.Close();
-                    //File.Delete(tmpf);
                     vids.ForEach(k =>
                     {
                         Support.updateVideoData(db, k);
                     });
                     MessageBox.Show(string.Format("video metadata imported for {0} videos", vids.Count));
                 }
-
-                //if (db == null)
-                //{
-
-                //}
             }
             catch (Exception ex)
             {
@@ -712,8 +873,30 @@ After Login is complete close the browser window.    To forego this process and 
                 //ht = ht.Replace("âœœ", "✜");
                 //ht = ht.Replace("â", "●");
                 var xa = HtmlToXamlConverter.ConvertHtmlToXaml(ht, true).Replace(" xml:space=\"preserve\" ", " ");
-                var doc = XamlReader.Parse(xa) as FlowDocument;
-                SubscribeToAllHyperlinks(doc);
+                FlowDocument doc = null;
+                try
+                {
+                    doc = XamlReader.Parse(xa) as FlowDocument;
+                    SubscribeToAllHyperlinks(doc);
+                }
+                catch
+                {
+                }
+                if (doc == null)
+                {
+                    try
+                    {
+                        doc = new FlowDocument();
+                        Paragraph p = new Paragraph(new Run(HtmlToText.ConvertHtml(ht)));
+                        p.FontSize = 14;
+                        doc.Blocks.Add(p);
+                    }
+                    catch
+                    {
+                        doc = new FlowDocument();
+                        Paragraph p = new Paragraph(new Run(ht));
+                    }
+                }
                 win.fdrDescription.Document = doc;
             }
             else

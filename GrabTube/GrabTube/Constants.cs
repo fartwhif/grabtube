@@ -16,5 +16,6 @@ namespace GrabTube
         public const string tubeDomain = "youtube.com";
         public const string urlWatchUrl = "https://youtube.com/watch?v=";
         public const string urlViewPlUrl = "https://youtube.com/playlist?list=";
+        public const string version = "0.1";
     }
 }

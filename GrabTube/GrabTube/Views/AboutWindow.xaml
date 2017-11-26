@@ -1,0 +1,12 @@
+﻿<Window x:Class="GrabTube.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About" Height="311" Width="226" ResizeMode="NoResize">
+    <Grid>
+        <StackPanel>
+            <TextBlock Text="{Binding Product}" Margin="10" FontWeight="Bold"/>
+            <TextBlock Text="{Binding Version}" Margin="10,0" FontWeight="Bold"/>
+            <Image Source="/GrabTube;component/Resources/Images/swirl2.png"/>
+        </StackPanel>
+    </Grid>
+</Window>
