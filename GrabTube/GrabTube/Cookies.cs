@@ -20,9 +20,9 @@ namespace GrabTube.ViewModels
             (new Thread(() =>
             {
                 Busy = true;
-                using (var ie = new IE(Constants.subscriptionsUrl))
+                using (var ie = new IE(Constants.subscriptionsUrl, Support.browserInProc))
                 {
-                    ie.Visible = false;
+                    ie.Visible = Support.showBrowser;
                     Support.WaitForLoad(ie);
                     ie.WaitForComplete();
                     // CookieJar = ie.GetCookieContainerForUrl(new Uri(Constants.subscriptionsUrl));//doesn't work
@@ -227,5 +227,5 @@ namespace GrabTube
             UriComponents components = (uri.IsAbsoluteUri ? UriComponents.AbsoluteUri : UriComponents.SerializationInfoString);
             return new StringBuilder(uri.GetComponents(components, UriFormat.SafeUnescaped), 2083).ToString();
         }
-    }   
+    }
 }

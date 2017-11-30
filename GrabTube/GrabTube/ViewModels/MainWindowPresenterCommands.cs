@@ -22,7 +22,9 @@ namespace GrabTube.ViewModels
         bool CanGroomData { get { return !Busy; } } RelayCommand _GroomDataCommand; public ICommand GroomDataCommand { get { if (_GroomDataCommand == null) { _GroomDataCommand = new RelayCommand(param => this.GroomData(), param => this.CanGroomData); } return _GroomDataCommand; } }
         bool CanExportDatabase { get { return !Busy; } } RelayCommand _ExportDatabaseCommand; public ICommand ExportDatabaseCommand { get { if (_ExportDatabaseCommand == null) { _ExportDatabaseCommand = new RelayCommand(param => this.ExportDatabase(), param => this.CanExportDatabase); } return _ExportDatabaseCommand; } }
         bool CanAbout { get { return true; } } RelayCommand _AboutCommand; public ICommand AboutCommand { get { if (_AboutCommand == null) { _AboutCommand = new RelayCommand(param => this.About(), param => this.CanAbout); } return _AboutCommand; } }
+        bool Canimpmine { get { return true; } } RelayCommand _impmineCommand; public ICommand impmineCommand { get { if (_impmineCommand == null) { _impmineCommand = new RelayCommand(param => this.impmine(), param => this.Canimpmine); } return _impmineCommand; } }
 
+      
 
 
       

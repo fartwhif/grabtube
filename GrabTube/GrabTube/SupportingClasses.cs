@@ -347,7 +347,7 @@ namespace GrabTube
             //var g = Regex.Replace(name, invalidRegStr, "_");
             //return g;
             //return g.Replace("'", "");////results in "valid" filenames but cause issues in .NET
-          
+
             //string t = "";
             //var r = System.IO.Path.GetInvalidFileNameChars();
             //foreach (char c in name)
@@ -377,7 +377,8 @@ namespace GrabTube
             return MakeVideoFileNameSuggestion(vid.Author, vid.Title, GetVideoIdFromUrl(url));
             //return MakeValidFileName(string.Format("{0} - {1}", vid.Author, vid.Title)) + " [" + GetVideoIdFromUrl(url) + "]";
         }
-        public static string MakeVideoFileNameSuggestion(string author, string title, string id){
+        public static string MakeVideoFileNameSuggestion(string author, string title, string id)
+        {
             return MakeValidFileName(string.Format("{0} - {1}", author, title)) + " [" + id + "]";
         }
         public enum THUMB_QUALITY
@@ -409,7 +410,13 @@ namespace GrabTube
                 if (match.Success)
                 { VideoId = match.Groups[1].Value; return true; }
                 else
-                    return false;
+                {
+                    var match2 = Regex.Match(link2, "v=([a-zA-Z0-9\\-_]+)");
+                    if (match2.Success)
+                    { VideoId = match2.Groups[1].Value; return true; }
+                    else
+                        return false;
+                }
             }
             return false;
         }
@@ -894,6 +901,7 @@ namespace GrabTube
             while (reader.Read())
             {
                 Vid v = new Vid();
+                //v.Playlist = reader.SafeGetString("playlist");
                 v.Url = (string)reader["url"];
                 v.Title = (string)reader["title"];
                 v.Author = (string)reader["author"];
@@ -1058,9 +1066,9 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         internal static List<YoutubePlaylist> getPlaylists(string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
         {
             Settings.AutoMoveMousePointerToTopLeft = false;
-            using (var browser = new IE(urlPlaylistList))
+            using (var browser = new IE(urlPlaylistList, browserInProc))
             {
-                browser.Visible = false;
+                browser.Visible = showBrowser;
                 progress("Getting Playlists, Page 1", 0);
                 Thread.Sleep(1000);
                 Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Playlists, Page " + d, 0); };
@@ -1128,9 +1136,9 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             try
             {
                 pl = null;
-                using (var browser = new IE(Constants.urlTube))
+                using (var browser = new IE(Constants.urlTube, browserInProc))
                 {
-                    browser.Visible = false;
+                    browser.Visible = showBrowser;
                     if (!Support.WaitForLoad(browser)) return GetLibraryUrlResult.DocumentNotLoading;
                     var doc = new HtmlDocument();
                     var source = browser.Html;
@@ -1173,9 +1181,10 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         internal static void TubeScroll(IE browser, ref bool cancelled, Func<string, double, bool> progress)
         {
             HtmlDocument doc = null;
+            int page = 0;
             while (true)
             {
-                int page = 1;
+
                 if (cancelled) return;
                 browser.RunScript("window.scrollTo(0, document.body.scrollHeight);");
                 Thread.Sleep(4000);
@@ -1210,14 +1219,16 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 if (float.Parse(c) == 1) break;
             }
         }
+        public static bool browserInProc = true;
+        public static bool showBrowser = false;
         internal static List<string> getVideoIds(string url, ref bool cancelled, Func<string, double, bool> progress)
         {
             Settings.AutoMoveMousePointerToTopLeft = false;
             try
             {
-                using (var browser = new IE(url))
+                using (var browser = new IE(url, browserInProc))
                 {
-                    browser.Visible = false;
+                    browser.Visible = showBrowser;
                     progress("Getting Videos, Page 1", 0);
                     Thread.Sleep(1000);
                     Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Videos, Page " + d, 0); };
@@ -1260,6 +1271,11 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
     }
     public class YoutubePlaylist
     {
+        public override bool Equals(object obj)
+        {
+            if (obj.GetType() != typeof(YoutubePlaylist)) return false;
+            return Id == ((YoutubePlaylist)obj).Id;
+        }
         public int Id { get; set; }
         public string Name { get; set; }
         public string Url { get; set; }
@@ -1298,6 +1314,11 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
     }
     public class Vid
     {
+        public override bool Equals(object obj)
+        {
+            if (obj.GetType() != typeof(Vid)) return false;
+            return Id == ((Vid)obj).Id;
+        }
         public int Id { get; set; }
         public string Url { get; set; }
         public string Title { get; set; }
@@ -1345,6 +1366,8 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 Uploaded = (Int32)(value.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
             }
         }
+        //[Obsolete]
+        //public string Playlist { get; set; }
         public int Views { get; set; }
         public int Length { get; set; }
         public TimeSpan LengthTS { get { return new TimeSpan(0, 0, Length); } }
@@ -1352,6 +1375,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         public Vid()
         {
             Id = 0;
+            //Playlist = string.Empty;
             Url = string.Empty;
             Title = string.Empty;
             FilePath = string.Empty;
