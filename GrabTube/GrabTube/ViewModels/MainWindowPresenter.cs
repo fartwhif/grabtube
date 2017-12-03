@@ -4,6 +4,7 @@ using SafeConfig;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Data.SQLite;
 using System.Diagnostics;
@@ -15,6 +16,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Markup;
@@ -456,7 +458,7 @@ After Login is complete close the browser window.    To forego this process and 
             return t;
         }
         private readonly object updateListSync = new object();
-        public List<YoutubePlaylist> Lists { get; set; }
+        public ObservableCollection<YoutubePlaylist> Lists { get; set; }
         private YoutubePlaylist GetList(string listUrl)
         {
             var lists = GetLists(this.db, string.Format(" where url like '%{0}%'", listUrl));
@@ -570,8 +572,7 @@ After Login is complete close the browser window.    To forego this process and 
             var lsel = win.lvLists.SelectedItem;
 
 
-            ICollectionView view = CollectionViewSource.GetDefaultView(Lists);
-            view.Refresh();
+           ListsView.Refresh();
 
             if (SelectedPlaylist != null)
             {
@@ -596,15 +597,40 @@ After Login is complete close the browser window.    To forego this process and 
             }
             else
                 NotifyPropertyChanged("Lists");
+            var lv = win.lvLists;
+            win.lvLists.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
+            win.lvVideos.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
+            //((ComboBox)sender).GetBindingExpression(ComboBox.ItemsSourceProperty)
+            //         .UpdateTarget();
 
-            
-            
             if (win.lvLists.SelectedItem != lsel)
                 win.lvLists.SelectedItem = lsel;
             if (win.lvVideos.SelectedItem != sel)
                 win.lvVideos.SelectedItem = sel;
 
 
+        }
+        private void impmine()
+        {
+            (new Thread((h) =>
+            {
+                int g = 0;
+                int f = 0;
+                Lists.ForEach(k =>
+                {
+                    k.Videos.Where(r => !File.Exists(r.FilePath)).ToList().ForEach(r =>
+                    {
+                        g++;
+                        Func<string, double, bool> progress = (t, d) => { return UpdateProgress(r, k, t, d); };
+                        if (Support.GetVideo(GrabFolder, k, Support.GetVideoIdFromUrl(r.Url), ref r, progress, CookieJar))
+                        {
+                            f++;
+                        }
+                    });
+                });
+                message(string.Format("Missing videos: {0}, Grabbed {1}", g, f));
+            }) { ApartmentState = ApartmentState.STA }).Start();
+            
         }
         private delegate void voidDelegate();
         private delegate void voidUpdateDelegate(Update d);
@@ -632,12 +658,12 @@ After Login is complete close the browser window.    To forego this process and 
                     last.pl.Status = string.Format("{0:F1}% {1}", last.d, last.blurb);
             }
             //ICollectionView view = CollectionViewSource.GetDefaultView(Lists);
-         
-            var r = "Lists[" + Lists.IndexOf(last.pl) + "].Status";
-            Debug.WriteLine(r);
-            NotifyPropertyChanged(r);
-            ListsView.Refresh();
-            //RefreshLists(false, last.pl);
+
+            //var r = "Lists[" + Lists.IndexOf(last.pl) + "].Status";
+            //Debug.WriteLine(r);
+            //NotifyPropertyChanged(r);
+            //ListsView.Refresh();
+            RefreshLists(false, last.pl);
             //todo: fix this not refreshing the view...
         }
         private class Update
@@ -911,79 +937,6 @@ After Login is complete close the browser window.    To forego this process and 
             {
                 MessageBox.Show(ex.Message);
             }
-        }
-        private void impmine()
-        {
-            //try
-            //{
-            //    Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog();
-            //    dlg.Title = "Select database to import";
-            //    dlg.DefaultExt = ".db";
-            //    dlg.Filter = "Database Files (.db)|*.db";
-            //    Nullable<bool> result = dlg.ShowDialog();
-            //    if (result == true)
-            //    {
-            //        string filename = dlg.FileName;
-            //        var tmpf = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-            //        File.Copy(filename, tmpf);
-            //        var edb = new SQLiteConnection("Data Source='" + tmpf + "';Version=3;");
-            //        edb.Open();
-            //        var vids = Support.GetAllVideos(edb);
-            //        var vids2 = Support.GetAllVideos(db);
-            //        edb.Close();
-            //        var lists = GetLists();
-            //        var lookups = Support.GetPlaylistVidLookups(db);
-            //        int i = 0;
-            //        vids.ForEach(k =>
-            //        {
-
-
-
-            //            var lis = lists.Where(r => r.Name == k.Playlist).ToList();
-
-            //            if (lis.Count == 1)
-            //            {
-            //                try
-            //                {
-            //                    var vidid = Support.GetVideoIdFromUrl(k.Url);
-            //                    if (vidid == null) Debugger.Break();
-            //                    if (!lis[0].Videos.Any(r => r.Url.Contains(vidid)))
-            //                    {
-            //                        try
-            //                        {
-            //                            var vidt = vids2.Where(r => r.Url.Contains(vidid)).ToList();
-            //                            if (vidt.Count == 1)
-            //                            {
-            //                                try
-            //                                {
-            //                                    Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, vidt[0].Id, lis[0].Id));
-            //                                    i++;
-            //                                }
-            //                                catch (Exception ex)
-            //                                {
-
-            //                                }
-            //                            }
-            //                        }
-            //                        catch (Exception ex)
-            //                        {
-
-            //                        }
-            //                    }
-            //                }
-            //                catch (Exception ex)
-            //                {
-
-            //                }
-            //            }
-            //        });
-            //        MessageBox.Show(string.Format("{0} lookups added", i));
-            //    }
-            //}
-            //catch (Exception ex)
-            //{
-            //    MessageBox.Show(ex.Message);
-            //}
         }
         public void SetSelectedPlaylist(YoutubePlaylist pl)
         {

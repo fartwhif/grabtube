@@ -24,7 +24,7 @@
                 <MenuItem Header="Export Database" Command="{Binding ExportDatabaseCommand}"/>
                 <!--<MenuItem Header="Import Database" Command="{Binding ImportDatabaseCommand}"/>-->
                 <MenuItem Header="Groom Metadata &amp; update filenames" Command="{Binding GroomDataCommand}"/>
-                <!--<MenuItem Header="Import mine" Command="{Binding impmineCommand}"/>-->
+                <!--<MenuItem Header="Grab missing videos" Command="{Binding impmineCommand}"/>-->
                 
             </MenuItem>
             <MenuItem Header="_Help">

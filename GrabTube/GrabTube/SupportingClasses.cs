@@ -725,6 +725,7 @@ namespace GrabTube
                 v.Description = "";
                 v.Url = GetVideoUrlFromId(u);
                 GetDescription(fpThumb, fpVid, u, v);
+                
                 return true;
             }
             return false;
