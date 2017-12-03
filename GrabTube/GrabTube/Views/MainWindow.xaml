@@ -43,7 +43,7 @@
                         <Separator Style="{DynamicResource VerticalSeparatorStyle}"/>
                         <Button Content="Delete List" Command="{Binding DeleteListCommand}"/>
                     </StackPanel>
-                    <ListView Grid.Row="1" Name="lvLists" ItemsSource="{Binding Lists}" SelectionMode="Single" SelectionChanged="lvLists_SelectionChanged">
+                    <ListView Grid.Row="1" Name="lvLists" SelectionMode="Single" SelectionChanged="lvLists_SelectionChanged"><!--ItemsSource="{Binding Lists}"-->
                         <ListView.View>
                             <GridView>
                                 <GridViewColumn Header="Name">

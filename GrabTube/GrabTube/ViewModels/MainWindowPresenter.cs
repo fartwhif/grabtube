@@ -42,6 +42,9 @@ namespace GrabTube.ViewModels
                 .Load();
             this.win.Loaded += win_Loaded;
             this.win.Closing += win_Closing;
+
+            Lists = new ObservableCollection<YoutubePlaylist>();
+
         }
 
 
@@ -89,15 +92,18 @@ namespace GrabTube.ViewModels
             if (CookieJar == null)
                 FillCookieJar();
 
+            win.lvLists.ItemsSource = Lists;
 
-
-
+            ListsView = CollectionViewSource.GetDefaultView(Lists);
 
             if (!GrabFolderExists)
                 SetGrabFolder(true);
             else OpenDb();
-            Lists = GetLists(this.db);
-            NotifyPropertyChanged("Lists");
+            var Lishts = GetLists(this.db);
+            //Lists.Clear();
+            //Lishts.ForEach(k => Lists.Add(k));
+            SyncLists(Lishts, null, null, null);
+
             updateTimer = new Timer((r) =>
             {
                 tick();
@@ -107,7 +113,9 @@ namespace GrabTube.ViewModels
             win.fdrDescription.MouseWheel += fdrDescription_MouseWheel;
             win.fdrDescription.PreviewMouseWheel += fdrDescription_PreviewMouseWheel;
 
-            ListsView = CollectionViewSource.GetDefaultView(Lists);
+
+
+
         }
         ICollectionView ListsView = null;
         void fdrDescription_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
@@ -207,7 +215,8 @@ namespace GrabTube.ViewModels
                 else
                 {
                     Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, v.Id, pl.Id));
-                    RefreshLists(true);
+                    pl = BuildList(pl);
+                    RefreshLists(false, pl, v);
                     Busy = false;
                     return;
                 }
@@ -216,21 +225,21 @@ namespace GrabTube.ViewModels
             {
                 Support.updateVideoData(db, v);
                 Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, v.Id, pl.Id));
-                pl.Videos.Add(v);
-                pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
-                if (pl.NumVideos < pl.Videos.Count) pl.NumVideos = pl.Videos.Count;
-                RefreshLists(true);
+                //pl.Videos.Add(v);
+                //pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
+                //if (pl.NumVideos < pl.Videos.Count) pl.NumVideos = pl.Videos.Count;
+                pl = BuildList(pl);
+                RefreshLists(false, pl);
             }
             else if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
             Busy = false;
         }
-
         private void GroomData()
         {
             if (MessageBox.Show(win, "EXPERIMENTAL!!!", "EXPERIMENTAL!!!", MessageBoxButton.OKCancel, MessageBoxImage.Exclamation, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
             try
             {
-                var vids = Support.GetAllVideos(db);
+                var vids = Support.GetVideos(db);
                 vids.ForEach(vid =>
                 {
                     try
@@ -267,7 +276,7 @@ namespace GrabTube.ViewModels
                     }
                 });
                 TimeSpan throttle = new TimeSpan(0, 0, 1);
-                vids = Support.GetAllVideos(db);
+                vids = Support.GetVideos(db);
                 Stopwatch sw = new Stopwatch();
                 vids.ForEach(vid =>
                 {
@@ -303,7 +312,7 @@ namespace GrabTube.ViewModels
                         }
                     }
                 });
-                vids = Support.GetAllVideos(db);
+                vids = Support.GetVideos(db);
 
                 vids.ForEach(vid =>
                 {
@@ -378,9 +387,10 @@ namespace GrabTube.ViewModels
             var lists = Lists.Where(k => k.Type == 1).ToList();
             if (lists.Count == 0)
             {
-                UpdateList(new YoutubePlaylist() { Grab = false, Name = "single grabs", Type = 1 });
-                RefreshLists(true);
-                return Lists.Where(k => k.Type == 1).ToList()[0];
+                var pl = UpdateList(new YoutubePlaylist() { Grab = false, Name = "single grabs", Type = 1 });
+                //RefreshLists(true);
+                SyncLists(null, pl, null, null);
+                return pl;
             }
             else return lists[0];
         }
@@ -453,9 +463,53 @@ After Login is complete close the browser window.    To forego this process and 
             command.ExecuteNonQuery();
             if (insert)
                 t.Id = Support.GetLastInsertedId(db);// list.Id;
-            Lists = GetLists(this.db);
+            //Lists = GetLists(this.db);
+            SyncLists(null, t, null, null);
             NotifyPropertyChanged("Lists");
             return t;
+        }
+        private delegate void SyncListsDelegate(List<YoutubePlaylist> addMany, YoutubePlaylist addSingle, List<YoutubePlaylist> removeMany, YoutubePlaylist removeSingle);
+        private void SyncLists(List<YoutubePlaylist> addMany, YoutubePlaylist addSingle, List<YoutubePlaylist> removeMany, YoutubePlaylist removeSingle)
+        {
+            if (InvokeIfNecessary(new SyncListsDelegate(SyncLists), addMany, addSingle, removeMany, removeSingle)) return;
+            var add = new List<YoutubePlaylist>();
+            if (addMany != null) add.AddRange(addMany);
+            if (addSingle != null) add.Add(addSingle);
+
+            var remove = new List<YoutubePlaylist>();
+            if (removeMany != null) remove.AddRange(removeMany);
+            if (removeSingle != null) remove.Add(removeSingle);
+
+            var sel = win.lvVideos.SelectedItem;
+            var lsel = win.lvLists.SelectedItem;
+
+            if (remove.Contains(lsel)) lsel = null;
+            
+            var removeIds = remove.Select(k => k.Id);
+            var toRemove = Lists.Where(k => removeIds.Contains(k.Id)).ToList();
+            toRemove.ForEach(k => Lists.Remove(k));
+
+            if (toRemove.Count > 0)
+                NotifyPropertyChanged("Lists");
+            add.ForEach(k =>
+            {
+                var i = Lists.IndexOf(k);
+                if (i > -1)
+                {
+                    Lists[i] = k;
+                    NotifyPropertyChanged("Lists[" + i + "]");
+                }
+                else
+                {
+                    Lists.Add(k);
+                    NotifyPropertyChanged("Lists[" + Lists.IndexOf(k) + "]");
+                }
+            });
+            if (win.lvLists.SelectedItem != lsel)
+                win.lvLists.SelectedItem = lsel;
+            if (win.lvVideos.SelectedItem != sel)
+                win.lvVideos.SelectedItem = sel;
+
         }
         private readonly object updateListSync = new object();
         public ObservableCollection<YoutubePlaylist> Lists { get; set; }
@@ -466,10 +520,19 @@ After Login is complete close the browser window.    To forego this process and 
                 return lists[0];
             return null;
         }
+
+        private YoutubePlaylist BuildList(YoutubePlaylist pl)
+        {
+            var lookups = Support.GetPlaylistVidLookups(db, " where list_id = " + pl.Id);
+            var _pl = GetLists(db, " where id=" + pl.Id);
+            _pl[0].Videos = Support.GetVideos(db, " where list_id in (" + lookups.Select(k => k.Id.ToString()).Aggregate((r, g) => r + "," + g) + ")");
+            return _pl[0];
+        }
+
         private List<YoutubePlaylist> GetLists(SQLiteConnection db, string where = "")
         {
             var lookups = Support.GetPlaylistVidLookups(db);
-            var vids = Support.GetAllVideos(db);
+            var vids = Support.GetVideos(db);
             List<YoutubePlaylist> Lists = new List<YoutubePlaylist>();
             string sql = string.Format("select * from list " + where);
             SQLiteCommand command = new SQLiteCommand(sql, db);
@@ -499,7 +562,7 @@ After Login is complete close the browser window.    To forego this process and 
             string sql = string.Format("delete from list where id = {0}", item.Id);
             SQLiteCommand command = new SQLiteCommand(sql, db);
             command.ExecuteNonQuery();
-            Lists = GetLists(this.db);
+            SyncLists(null, null, null, item);
             NotifyPropertyChanged("Lists");
         }
         private YoutubePlaylist GetMainPlayList()
@@ -567,12 +630,12 @@ After Login is complete close the browser window.    To forego this process and 
         private void RefreshLists(bool getLists = false, YoutubePlaylist list = null, Vid vid = null)
         {
             if (InvokeAsyncIfNecessary(new voidBoolYoutubePlaylistVidDelegate(RefreshLists), getLists, list, vid)) return;
-            if (getLists) Lists = GetLists(this.db);
+            if (getLists) SyncLists(GetLists(this.db), list, null, null);
             var sel = win.lvVideos.SelectedItem;
             var lsel = win.lvLists.SelectedItem;
 
 
-           ListsView.Refresh();
+            ListsView.Refresh();
 
             if (SelectedPlaylist != null)
             {
@@ -598,8 +661,11 @@ After Login is complete close the browser window.    To forego this process and 
             else
                 NotifyPropertyChanged("Lists");
             var lv = win.lvLists;
-            win.lvLists.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
-            win.lvVideos.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
+            
+            //win.lvLists.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
+            //win.lvVideos.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
+            
+            
             //((ComboBox)sender).GetBindingExpression(ComboBox.ItemsSourceProperty)
             //         .UpdateTarget();
 
@@ -612,25 +678,25 @@ After Login is complete close the browser window.    To forego this process and 
         }
         private void impmine()
         {
-            (new Thread((h) =>
-            {
-                int g = 0;
-                int f = 0;
-                Lists.ForEach(k =>
-                {
-                    k.Videos.Where(r => !File.Exists(r.FilePath)).ToList().ForEach(r =>
-                    {
-                        g++;
-                        Func<string, double, bool> progress = (t, d) => { return UpdateProgress(r, k, t, d); };
-                        if (Support.GetVideo(GrabFolder, k, Support.GetVideoIdFromUrl(r.Url), ref r, progress, CookieJar))
-                        {
-                            f++;
-                        }
-                    });
-                });
-                message(string.Format("Missing videos: {0}, Grabbed {1}", g, f));
-            }) { ApartmentState = ApartmentState.STA }).Start();
-            
+            //(new Thread((h) =>
+            //{
+            //    int g = 0;
+            //    int f = 0;
+            //    Lists.ForEach(k =>
+            //    {
+            //        k.Videos.Where(r => !File.Exists(r.FilePath)).ToList().ForEach(r =>
+            //        {
+            //            g++;
+            //            Func<string, double, bool> progress = (t, d) => { return UpdateProgress(r, k, t, d); };
+            //            if (Support.GetVideo(GrabFolder, k, Support.GetVideoIdFromUrl(r.Url), ref r, progress, CookieJar))
+            //            {
+            //                f++;
+            //            }
+            //        });
+            //    });
+            //    message(string.Format("Missing videos: {0}, Grabbed {1}", g, f));
+            //}) { ApartmentState = ApartmentState.STA }).Start();
+
         }
         private delegate void voidDelegate();
         private delegate void voidUpdateDelegate(Update d);
@@ -663,7 +729,8 @@ After Login is complete close the browser window.    To forego this process and 
             //Debug.WriteLine(r);
             //NotifyPropertyChanged(r);
             //ListsView.Refresh();
-            RefreshLists(false, last.pl);
+            //RefreshLists(false, last.pl);
+            SyncLists(null, last.pl, null, null);
             //todo: fix this not refreshing the view...
         }
         private class Update
@@ -915,7 +982,7 @@ After Login is complete close the browser window.    To forego this process and 
                     File.Copy(filename, tmpf);
                     var edb = new SQLiteConnection("Data Source='" + tmpf + "';Version=3;");
                     edb.Open();
-                    var vids = Support.GetAllVideos(edb);
+                    var vids = Support.GetVideos(edb);
                     edb.Close();
                     vids.ForEach(k =>
                     {
@@ -1027,7 +1094,7 @@ After Login is complete close the browser window.    To forego this process and 
             {
                 vid.Watched = true;
                 Support.updateVideoData(db, vid);
-                RefreshLists(false, null, vid);
+                RefreshLists(false, SelectedPlaylist, vid);
                 Process process = new Process();
                 process.StartInfo.FileName = vid.FilePath;
                 process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;

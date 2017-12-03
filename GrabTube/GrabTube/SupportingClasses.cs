@@ -1,12 +1,14 @@
 ﻿using HtmlAgilityPack;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data.SQLite;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -583,7 +585,7 @@ namespace GrabTube
         }
         internal static void ReLocate(SQLiteConnection db, string From, string To)
         {
-            var allvids = GetAllVideos(db);
+            var allvids = GetVideos(db);
             allvids.ToList().ForEach(k =>
             {
                 if (k.FilePath.StartsWith(From) || k.FilePathThumb.StartsWith(From))
@@ -605,7 +607,7 @@ namespace GrabTube
         }
         internal static void BrandFilenames(SQLiteConnection db)
         {
-            var allvids = GetAllVideos(db);
+            var allvids = GetVideos(db);
             allvids.ToList().ForEach(k =>
             {
                 var vidid = "";
@@ -641,7 +643,7 @@ namespace GrabTube
         }
         internal static void UpgradeThumbnails(SQLiteConnection db)
         {
-            var allvids = GetAllVideos(db);
+            var allvids = GetVideos(db);
             allvids.ToList().ForEach(k =>
             {
                 FileInfo fi = new FileInfo(k.FilePathThumb);
@@ -893,10 +895,10 @@ namespace GrabTube
             if (t.Count() > 0) return t.First();
             return v;
         }
-        internal static List<Vid> GetAllVideos(SQLiteConnection db)
+        internal static List<Vid> GetVideos(SQLiteConnection db, string where = "")
         {
             List<Vid> Vids = new List<Vid>();
-            string sql = string.Format("select * from video");
+            string sql = string.Format("select * from video" + where);
             SQLiteCommand command = new SQLiteCommand(sql, db);
             SQLiteDataReader reader = command.ExecuteReader();
             while (reader.Read())
@@ -922,10 +924,10 @@ namespace GrabTube
             }
             return Vids;
         }
-        internal static List<PlaylistVidLookup> GetPlaylistVidLookups(SQLiteConnection db)
+        internal static List<PlaylistVidLookup> GetPlaylistVidLookups(SQLiteConnection db, string where = "")
         {
             List<PlaylistVidLookup> lists = new List<PlaylistVidLookup>();
-            string sql = string.Format("select * from list_video_lookup");
+            string sql = string.Format("select * from list_video_lookup" + where);
             SQLiteCommand command = new SQLiteCommand(sql, db);
             SQLiteDataReader reader = command.ExecuteReader();
             while (reader.Read())
@@ -1270,8 +1272,12 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             this.ListId = ListId;
         }
     }
-    public class YoutubePlaylist
+    public class YoutubePlaylist : INotifyPropertyChanged
     {
+        public override int GetHashCode()
+        {
+            return Id;
+        }
         public override bool Equals(object obj)
         {
             if (obj.GetType() != typeof(YoutubePlaylist)) return false;
@@ -1280,11 +1286,13 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         public int Id { get; set; }
         public string Name { get; set; }
         public string Url { get; set; }
-        public int NumVideos { get; set; }
+        public int _NumVideos = 0;
+        public int NumVideos { get { return _NumVideos; } set { _NumVideos = value; OnNotifyPropertyChanged(); } }
         public List<string> MetaInfo { get; set; }
         public List<Vid> Videos { get; set; }
         public string UrlThumb { get; set; }
-        public string Status { get; set; }
+        private string _Status = string.Empty;
+        public string Status { get { return _Status; } set { _Status = value; OnNotifyPropertyChanged(); } }
         public int Type { get; set; }
         public bool Grab { get; set; }
         public YoutubePlaylist(int Id, string Name, string Url, int NumVideos, List<string> MetaInfo, string UrlThumb, bool grab)
@@ -1312,9 +1320,26 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         {
             return string.Format("Playlist \"{0}\", Entries: {1}, Status: \"{2}\"", Name, NumVideos, Status);
         }
+
+        #region Events
+        public event PropertyChangedEventHandler PropertyChanged;
+        #endregion
+
+        protected void OnNotifyPropertyChanged([CallerMemberName] string memberName = "")
+        {
+            if (PropertyChanged != null)
+            {
+                PropertyChanged(this, new PropertyChangedEventArgs(memberName));
+            }
+        }
+
     }
-    public class Vid
+    public class Vid : INotifyPropertyChanged
     {
+        public override int GetHashCode()
+        {
+            return Id;
+        }
         public override bool Equals(object obj)
         {
             if (obj.GetType() != typeof(Vid)) return false;
@@ -1336,7 +1361,8 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 return null;
             }
         }
-        public bool Watched { get; set; }
+        public bool _Watched = false;
+        public bool Watched { get { return _Watched; } set { _Watched = value; OnNotifyPropertyChanged(); } }
         public bool Downloaded { get; set; }
         public string Author { get; set; }
         public string Keywords { get; set; }
@@ -1414,6 +1440,18 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 Author = match.Groups[1].Value;
                 Title = match.Groups[2].Value;
                 Url = Support.GetVideoUrlFromId(match.Groups[3].Value);
+            }
+        }
+
+        #region Events
+        public event PropertyChangedEventHandler PropertyChanged;
+        #endregion
+
+        protected void OnNotifyPropertyChanged([CallerMemberName] string memberName = "")
+        {
+            if (PropertyChanged != null)
+            {
+                PropertyChanged(this, new PropertyChangedEventArgs(memberName));
             }
         }
     }
