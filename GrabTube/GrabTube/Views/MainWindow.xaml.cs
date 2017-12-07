@@ -76,10 +76,7 @@ namespace GrabTube.Views
             ViewModel.ListsColumnClicked(col);
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-            ViewModel.Search();
-        }
+       
 
        
     }

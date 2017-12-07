@@ -100,18 +100,28 @@
             <TabItem Header="Videos">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="18"/>
+                        <RowDefinition Height="20"/>
                         <RowDefinition/>
                         <RowDefinition Height="6"/>
                         <RowDefinition/>
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal" Grid.Row="0">
-                        <TextBox Text="{Binding SearchInput}" Width="100"/>
-                        <Button Click="Button_Click" Content="Search"/>
-                        <Separator Margin="3"/>
-                        <TextBlock Text="{Binding Path=SelectedPlaylist}"/>
+                        
+                        <TextBox Width="100" Name="SearchInputTextBox">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" 
+                                    Command="{Binding SearchCommand}"
+                                    CommandParameter="{Binding ElementName=SearchInputTextBox, Path=Text}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        
+                        <Button Content="Search" Margin="0,0,3,0" VerticalAlignment="Center" HorizontalAlignment="Stretch" 
+                                Command="{Binding SearchCommand}" 
+                                CommandParameter="{Binding ElementName=SearchInputTextBox, Path=Text}"/>
+                        
+                        <TextBlock Text="{Binding Path=SelectedPlaylist}" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+                        
                     </StackPanel>
-                    
                     <ListView Grid.Row="1" Name="lvVideos" SelectionMode="Single" SelectionChanged="lvVideos_SelectionChanged" ItemsSource="{Binding Path=SelectedPlaylist.Videos}">
                         <ListView.View>
                             <GridView>
@@ -231,8 +241,8 @@
                                     <MultiBinding 
                                     ConverterParameter=" {0} - {1}"
                                     Converter="{StaticResource FormattedMultiStringsValueConverter}">
-                                        <Binding Path="SelectedVideo.Author" />
-                                        <Binding Path="SelectedVideo.Title" />
+                                        <Binding Path="SelectedVideo.Author" FallbackValue=""/>
+                                        <Binding Path="SelectedVideo.Title" FallbackValue=""/>
                                     </MultiBinding>
                                 </TextBox.Text>
                             </TextBox>

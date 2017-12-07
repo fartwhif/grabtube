@@ -103,17 +103,15 @@ namespace GrabTube.ViewModels
             win.fdrDescription.MouseWheel += fdrDescription_MouseWheel;
             win.fdrDescription.PreviewMouseWheel += fdrDescription_PreviewMouseWheel;
         }
-
-        public string SearchInput { get; set; }
-        public void Search()
+        public void Search(string SearchInput)
         {
-            if (string.IsNullOrWhiteSpace(SearchInput)) return;
+            if (string.IsNullOrWhiteSpace(SearchInput)) { SetSelectedPlaylist(null); return; }
             var inp = SearchInput.Trim().ToLower();
-            
-            var SearchResults = Videos.Where(k =>
-            {
-                return k.Author.ToLower().Contains(inp) || k.Description.Contains(inp) || k.Keywords.ToLower().Contains(inp);
-            }).ToList();
+            var Videos = Lists.SelectMany(k => k.Videos).ToList();
+            var SearchResults = Videos.Where(k => { return k.Author.ToLower().Contains(inp) || k.Description.Contains(inp) || k.Keywords.ToLower().Contains(inp); })
+                .GroupBy(k => k.Id)
+                .Select(g => g.First())
+                .ToList();
             YoutubePlaylist pl = new YoutubePlaylist() { Name = "Search Results" };
             pl.Videos = SearchResults;
             pl.NumVideos = pl.Videos.Count;
@@ -544,13 +542,6 @@ After Login is complete close the browser window.    To forego this process and 
             var _pl = GetLists(db, " where id=" + pl.Id);
             _pl[0].Videos = Support.GetVideos(db, " where list_id in (" + lookups.Select(k => k.Id.ToString()).Aggregate((r, g) => r + "," + g) + ")");
             return _pl[0];
-        }
-        private List<Vid> Videos
-        {
-            get
-            {
-                return Lists.SelectMany(k => k.Videos).ToList();
-            }
         }
         private List<YoutubePlaylist> GetLists(SQLiteConnection db, string where = "")
         {

@@ -24,7 +24,7 @@ namespace GrabTube.ViewModels
         bool CanAbout { get { return true; } } RelayCommand _AboutCommand; public ICommand AboutCommand { get { if (_AboutCommand == null) { _AboutCommand = new RelayCommand(param => this.About(), param => this.CanAbout); } return _AboutCommand; } }
         bool Canimpmine { get { return true; } } RelayCommand _impmineCommand; public ICommand impmineCommand { get { if (_impmineCommand == null) { _impmineCommand = new RelayCommand(param => this.impmine(), param => this.Canimpmine); } return _impmineCommand; } }
 
-      
+        bool CanSearch { get { return true; } } RelayCommand _SearchCommand; public ICommand SearchCommand { get { if (_SearchCommand == null) { _SearchCommand = new RelayCommand(param => this.Search((string)param), param => this.CanSearch); } return _SearchCommand; } }
 
 
       

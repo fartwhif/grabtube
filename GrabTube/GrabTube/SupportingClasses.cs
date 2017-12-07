@@ -1318,7 +1318,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         public override string ToString()
         {
-            return string.Format("Playlist \"{0}\", Entries: {1}, Status: \"{2}\"", Name, NumVideos, Status);
+            return string.Format("Playlist \"{0}\", Entries: {1}", Name, NumVideos, Status);
         }
 
         #region Events
