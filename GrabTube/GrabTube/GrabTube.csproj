@@ -133,6 +133,7 @@
     <Compile Include="ViewModels\RelayCommand.cs" />
     <Compile Include="ViewModels\MainWindowPresenter.cs" />
     <Compile Include="ViewModels\Presenter.cs" />
+    <Compile Include="ViewModels\SortAdorner.cs" />
     <Compile Include="ViewModels\StringInputWindowPresenter.cs" />
     <Compile Include="Views\AboutWindow.xaml.cs">
       <DependentUpon>AboutWindow.xaml</DependentUpon>

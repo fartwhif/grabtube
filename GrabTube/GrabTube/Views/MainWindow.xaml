@@ -5,7 +5,7 @@
         xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity" 
         Title="GrabTube" Height="659" Width="969" MinHeight="280" MinWidth="402" Icon="/;component/Resources/Icons/Icon1.ico">
     <Grid>
-        
+
         <Grid.RowDefinitions>
             <RowDefinition Height="18"/>
             <RowDefinition Height="*"/>
@@ -25,7 +25,7 @@
                 <!--<MenuItem Header="Import Database" Command="{Binding ImportDatabaseCommand}"/>-->
                 <MenuItem Header="Groom Metadata &amp; update filenames" Command="{Binding GroomDataCommand}"/>
                 <!--<MenuItem Header="Grab missing videos" Command="{Binding impmineCommand}"/>-->
-                
+
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="About" Command="{Binding AboutCommand}"/>
@@ -43,10 +43,11 @@
                         <Separator Style="{DynamicResource VerticalSeparatorStyle}"/>
                         <Button Content="Delete List" Command="{Binding DeleteListCommand}"/>
                     </StackPanel>
-                    <ListView Grid.Row="1" Name="lvLists" SelectionMode="Single" SelectionChanged="lvLists_SelectionChanged"><!--ItemsSource="{Binding Lists}"-->
+                    <ListView Grid.Row="1" Name="lvLists" SelectionMode="Single" SelectionChanged="lvLists_SelectionChanged">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="Name">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Name" Click="GridViewColumnHeader_Lists">Name</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Path=Name}"/>
@@ -60,21 +61,24 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="NumVideos">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="NumVideos" Click="GridViewColumnHeader_Lists">NumVideos</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Path=NumVideos}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Grabbed">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Videos.Count" Click="GridViewColumnHeader_Lists">Grabbed</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Path=Videos.Count}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Grab">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Grab" Click="GridViewColumnHeader_Lists">Grab</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <CheckBox IsChecked="{Binding Path=Grab}" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked"  Tag="{Binding .}"/>
@@ -101,25 +105,34 @@
                         <RowDefinition Height="6"/>
                         <RowDefinition/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="{Binding Path=SelectedPlaylist}"/>
+                    <StackPanel Orientation="Horizontal" Grid.Row="0">
+                        <TextBox Text="{Binding SearchInput}" Width="100"/>
+                        <Button Click="Button_Click" Content="Search"/>
+                        <Separator Margin="3"/>
+                        <TextBlock Text="{Binding Path=SelectedPlaylist}"/>
+                    </StackPanel>
+                    
                     <ListView Grid.Row="1" Name="lvVideos" SelectionMode="Single" SelectionChanged="lvVideos_SelectionChanged" ItemsSource="{Binding Path=SelectedPlaylist.Videos}">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="Author">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Author" Click="GridViewColumnHeader_Videos">Author</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Author}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Title">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Title" Click="GridViewColumnHeader_Videos">Title</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Title}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Uploaded">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="UploadedDT" Click="GridViewColumnHeader_Videos">Uploaded</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding UploadedDT, StringFormat=d}"/>
@@ -147,35 +160,40 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Downloaded">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="TimeDownloadedDT" Click="GridViewColumnHeader_Videos">Downloaded</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding TimeDownloadedDT}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Length">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Length" Click="GridViewColumnHeader_Videos">Length</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding LengthTS}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Watched">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Watched" Click="GridViewColumnHeader_Videos">Watched</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Watched}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Views">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Views" Click="GridViewColumnHeader_Videos">Views</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Views}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Rating">
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Rating" Click="GridViewColumnHeader_Videos">Rating</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Rating}"/>
@@ -208,16 +226,16 @@
                         </i:Interaction.Behaviors>
                         <StackPanel>
                             <Image Source="{Binding Path=SelectedVideo.ThumbImage}" Width="240" Height="180" HorizontalAlignment="Left"/>
-                            <TextBlock FontWeight="Bold" FontSize="16" >
-                                <TextBlock.Text>
+                            <TextBox FontWeight="Bold" FontSize="16" IsReadOnly="True" >
+                                <TextBox.Text>
                                     <MultiBinding 
                                     ConverterParameter=" {0} - {1}"
                                     Converter="{StaticResource FormattedMultiStringsValueConverter}">
                                         <Binding Path="SelectedVideo.Author" />
                                         <Binding Path="SelectedVideo.Title" />
                                     </MultiBinding>
-                                </TextBlock.Text>
-                            </TextBlock>
+                                </TextBox.Text>
+                            </TextBox>
                             <FlowDocumentReader Name="fdrDescription" HorizontalContentAlignment="Stretch" Zoom="80" ViewingMode="Scroll">
 
                             </FlowDocumentReader>

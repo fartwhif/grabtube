@@ -42,12 +42,8 @@ namespace GrabTube.ViewModels
                 .Load();
             this.win.Loaded += win_Loaded;
             this.win.Closing += win_Closing;
-
             Lists = new ObservableCollection<YoutubePlaylist>();
-
         }
-
-
         private void win_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
             if (db != null)
@@ -88,14 +84,10 @@ namespace GrabTube.ViewModels
                     }
                 }
             }
-
             if (CookieJar == null)
                 FillCookieJar();
-
             win.lvLists.ItemsSource = Lists;
-
             ListsView = CollectionViewSource.GetDefaultView(Lists);
-
             if (!GrabFolderExists)
                 SetGrabFolder(true);
             else OpenDb();
@@ -103,27 +95,72 @@ namespace GrabTube.ViewModels
             //Lists.Clear();
             //Lishts.ForEach(k => Lists.Add(k));
             SyncLists(Lishts, null, null, null);
-
             updateTimer = new Timer((r) =>
             {
                 tick();
             });
             updateTimer.Change(0, 1000);
-
             win.fdrDescription.MouseWheel += fdrDescription_MouseWheel;
             win.fdrDescription.PreviewMouseWheel += fdrDescription_PreviewMouseWheel;
-
-
-
-
         }
-        ICollectionView ListsView = null;
-        void fdrDescription_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+
+        public string SearchInput { get; set; }
+        public void Search()
+        {
+            if (string.IsNullOrWhiteSpace(SearchInput)) return;
+            var inp = SearchInput.Trim().ToLower();
+            
+            var SearchResults = Videos.Where(k =>
+            {
+                return k.Author.ToLower().Contains(inp) || k.Description.Contains(inp) || k.Keywords.ToLower().Contains(inp);
+            }).ToList();
+            YoutubePlaylist pl = new YoutubePlaylist() { Name = "Search Results" };
+            pl.Videos = SearchResults;
+            pl.NumVideos = pl.Videos.Count;
+            SetSelectedPlaylist(pl);
+        }
+        private GridViewColumnHeader listViewSortCol_Videos = null;
+        private SortAdorner listViewSortAdorner_Videos = null;
+        private GridViewColumnHeader listViewSortCol_Lists = null;
+        private SortAdorner listViewSortAdorner_Lists = null;
+        public void VideosColumnClicked(GridViewColumnHeader column)
+        {
+            string sortBy = column.Tag.ToString();
+            if (listViewSortCol_Videos != null)
+            {
+                AdornerLayer.GetAdornerLayer(listViewSortCol_Videos).Remove(listViewSortAdorner_Videos);
+                win.lvVideos.Items.SortDescriptions.Clear();
+            }
+            ListSortDirection newDir = ListSortDirection.Ascending;
+            if (listViewSortCol_Videos == column && listViewSortAdorner_Videos.Direction == newDir)
+                newDir = ListSortDirection.Descending;
+            listViewSortCol_Videos = column;
+            listViewSortAdorner_Videos = new SortAdorner(listViewSortCol_Videos, newDir);
+            AdornerLayer.GetAdornerLayer(listViewSortCol_Videos).Add(listViewSortAdorner_Videos);
+            win.lvVideos.Items.SortDescriptions.Add(new SortDescription(sortBy, newDir));
+        }
+        public void ListsColumnClicked(GridViewColumnHeader column)
+        {
+            string sortBy = column.Tag.ToString();
+            if (listViewSortCol_Lists != null)
+            {
+                AdornerLayer.GetAdornerLayer(listViewSortCol_Lists).Remove(listViewSortAdorner_Lists);
+                win.lvLists.Items.SortDescriptions.Clear();
+            }
+            ListSortDirection newDir = ListSortDirection.Ascending;
+            if (listViewSortCol_Lists == column && listViewSortAdorner_Lists.Direction == newDir)
+                newDir = ListSortDirection.Descending;
+            listViewSortCol_Lists = column;
+            listViewSortAdorner_Lists = new SortAdorner(listViewSortCol_Lists, newDir);
+            AdornerLayer.GetAdornerLayer(listViewSortCol_Lists).Add(listViewSortAdorner_Lists);
+            win.lvLists.Items.SortDescriptions.Add(new SortDescription(sortBy, newDir));
+        }
+        private ICollectionView ListsView = null;
+        private void fdrDescription_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
         {
             throw new NotImplementedException();
         }
-
-        void fdrDescription_MouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+        private void fdrDescription_MouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
         {
             //win.svDescription.ScrollToVerticalOffset(e.o)
             //ScrollView.ScrollToVerticalOffset(ScrollView.VerticalOffset - e.GetCurrentPoint(ScrollView).Properties.MouseWheelDelta);
@@ -188,7 +225,6 @@ namespace GrabTube.ViewModels
                 if (string.IsNullOrWhiteSpace(url)) return;
                 (new Thread((r) => { SingleGrab(url); }) { ApartmentState = ApartmentState.STA }).Start();
             }
-
         }
         private delegate void voidStringDelegate(string str);
         private void message(string msg)
@@ -293,7 +329,6 @@ namespace GrabTube.ViewModels
                                 Thread.Sleep(dif);
                             sw.Reset();
                             sw.Start();
-
                             IEnumerable<VideoInfo> infos = DownloadUrlResolver.GetDownloadUrls(vid.Url);
                             var info = Support.GetBest(infos);
                             vid.SetInfo(info);
@@ -313,7 +348,6 @@ namespace GrabTube.ViewModels
                     }
                 });
                 vids = Support.GetVideos(db);
-
                 vids.ForEach(vid =>
                 {
                     int i = 0;
@@ -330,18 +364,14 @@ namespace GrabTube.ViewModels
                             sw.Reset();
                             sw.Start();
                             Support.GetDescription(vid.FilePathThumb, vid.FilePath, Support.GetVideoIdFromUrl(vid.Url), vid);
-
                             var p = string.Copy(vid.Description);
-
                             if (!string.IsNullOrWhiteSpace(p) && string.IsNullOrWhiteSpace(p))
                             {
-
                             }
                             else
                             {
                                 Support.updateVideoData(db, vid);
                             }
-
                             Debug.WriteLine(vid.ToString());
                             return;
                         }
@@ -352,11 +382,9 @@ namespace GrabTube.ViewModels
                         }
                     }
                 });
-
             }
             catch (Exception ex)
             {
-
             }
             RefreshLists(true);
         }
@@ -408,7 +436,6 @@ After Login is complete close the browser window.    To forego this process and 
                 {
                     var ie = new IE(Constants.subscriptionsUrl, Support.browserInProc);
                     Disposables.Add(ie);
-
                 }) { ApartmentState = ApartmentState.STA }).Start();
             }
             else
@@ -416,7 +443,6 @@ After Login is complete close the browser window.    To forego this process and 
                 MessageBox.Show(win, msg1);
                 using (var browser = new IE(Constants.subscriptionsUrl, Support.browserInProc))
                 {
-
                     try
                     {
                         while (true)
@@ -427,10 +453,8 @@ After Login is complete close the browser window.    To forego this process and 
                     }
                     catch (Exception ex)
                     {
-
                     }
-
-                    //browser.AutoClose = false; 
+                    //browser.AutoClose = false;
                     //while(browser)
                 }
                 FillCookieJar();
@@ -475,20 +499,15 @@ After Login is complete close the browser window.    To forego this process and 
             var add = new List<YoutubePlaylist>();
             if (addMany != null) add.AddRange(addMany);
             if (addSingle != null) add.Add(addSingle);
-
             var remove = new List<YoutubePlaylist>();
             if (removeMany != null) remove.AddRange(removeMany);
             if (removeSingle != null) remove.Add(removeSingle);
-
             var sel = win.lvVideos.SelectedItem;
             var lsel = win.lvLists.SelectedItem;
-
             if (remove.Contains(lsel)) lsel = null;
-            
             var removeIds = remove.Select(k => k.Id);
             var toRemove = Lists.Where(k => removeIds.Contains(k.Id)).ToList();
             toRemove.ForEach(k => Lists.Remove(k));
-
             if (toRemove.Count > 0)
                 NotifyPropertyChanged("Lists");
             add.ForEach(k =>
@@ -509,7 +528,6 @@ After Login is complete close the browser window.    To forego this process and 
                 win.lvLists.SelectedItem = lsel;
             if (win.lvVideos.SelectedItem != sel)
                 win.lvVideos.SelectedItem = sel;
-
         }
         private readonly object updateListSync = new object();
         public ObservableCollection<YoutubePlaylist> Lists { get; set; }
@@ -520,7 +538,6 @@ After Login is complete close the browser window.    To forego this process and 
                 return lists[0];
             return null;
         }
-
         private YoutubePlaylist BuildList(YoutubePlaylist pl)
         {
             var lookups = Support.GetPlaylistVidLookups(db, " where list_id = " + pl.Id);
@@ -528,7 +545,13 @@ After Login is complete close the browser window.    To forego this process and 
             _pl[0].Videos = Support.GetVideos(db, " where list_id in (" + lookups.Select(k => k.Id.ToString()).Aggregate((r, g) => r + "," + g) + ")");
             return _pl[0];
         }
-
+        private List<Vid> Videos
+        {
+            get
+            {
+                return Lists.SelectMany(k => k.Videos).ToList();
+            }
+        }
         private List<YoutubePlaylist> GetLists(SQLiteConnection db, string where = "")
         {
             var lookups = Support.GetPlaylistVidLookups(db);
@@ -633,16 +656,12 @@ After Login is complete close the browser window.    To forego this process and 
             if (getLists) SyncLists(GetLists(this.db), list, null, null);
             var sel = win.lvVideos.SelectedItem;
             var lsel = win.lvLists.SelectedItem;
-
-
             ListsView.Refresh();
-
             if (SelectedPlaylist != null)
             {
                 ICollectionView view2 = CollectionViewSource.GetDefaultView(SelectedPlaylist.Videos);
                 view2.Refresh();
             }
-
             if (vid != null && !getLists)
             {
                 var r = "SelectedPlaylist.Videos[" + SelectedPlaylist.Videos.IndexOf(vid) + "]";
@@ -651,7 +670,6 @@ After Login is complete close the browser window.    To forego this process and 
             }
             else
                 NotifyPropertyChanged("SelectedPlaylist.Videos");
-
             if (list != null && !getLists)
             {
                 var r = "Lists[" + Lists.IndexOf(list) + "]";
@@ -661,20 +679,14 @@ After Login is complete close the browser window.    To forego this process and 
             else
                 NotifyPropertyChanged("Lists");
             var lv = win.lvLists;
-            
             //win.lvLists.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
             //win.lvVideos.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
-            
-            
             //((ComboBox)sender).GetBindingExpression(ComboBox.ItemsSourceProperty)
             //         .UpdateTarget();
-
             if (win.lvLists.SelectedItem != lsel)
                 win.lvLists.SelectedItem = lsel;
             if (win.lvVideos.SelectedItem != sel)
                 win.lvVideos.SelectedItem = sel;
-
-
         }
         private void impmine()
         {
@@ -696,14 +708,12 @@ After Login is complete close the browser window.    To forego this process and 
             //    });
             //    message(string.Format("Missing videos: {0}, Grabbed {1}", g, f));
             //}) { ApartmentState = ApartmentState.STA }).Start();
-
         }
         private delegate void voidDelegate();
         private delegate void voidUpdateDelegate(Update d);
         private void tick(Update last = null)
         {
             if (last == null && (DateTime.Now - latestUpdate > new TimeSpan(0, 0, 2) || updates.Count < 1)) return;
-
             if (last == null)
             {
                 Update g = null;
@@ -711,7 +721,6 @@ After Login is complete close the browser window.    To forego this process and 
                 g = upds.Last();
                 if (InvokeAsyncIfNecessary(new voidUpdateDelegate(tick), g)) return;
             }
-
             if (last.d == 100)
             {
                 last.pl.Status = string.Empty;
@@ -724,7 +733,6 @@ After Login is complete close the browser window.    To forego this process and 
                     last.pl.Status = string.Format("{0:F1}% {1}", last.d, last.blurb);
             }
             //ICollectionView view = CollectionViewSource.GetDefaultView(Lists);
-
             //var r = "Lists[" + Lists.IndexOf(last.pl) + "].Status";
             //Debug.WriteLine(r);
             //NotifyPropertyChanged(r);
@@ -855,7 +863,6 @@ After Login is complete close the browser window.    To forego this process and 
                                     g.TimeDownloadedDT = DateTime.Now;
                                     g.UploadedDT = new FileInfo(existingFile).CreationTime;
                                 }
-
                                 Support.updateVideoData(db, g);
                                 Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, g.Id, pl.Id));
                                 pl.Videos.Add(d);
@@ -988,15 +995,11 @@ After Login is complete close the browser window.    To forego this process and 
                     {
                         Support.updateVideoData(db, k);//nope, need to do a merge
                     });
-
                     var looks = Support.GetPlaylistVidLookups(edb);
                     looks.ForEach(k =>
                     {
                         Support.InsertListVideoLookup(db, k);//nope, need to do a merge
                     });
-
-
-
                     MessageBox.Show(string.Format("video metadata imported for {0} videos", vids.Count));
                 }
             }
@@ -1056,14 +1059,14 @@ After Login is complete close the browser window.    To forego this process and 
                 win.fdrDescription.Document = null;
             NotifyPropertyChanged("SelectedVideo");
         }
-        void SubscribeToAllHyperlinks(FlowDocument flowDocument)
+        private void SubscribeToAllHyperlinks(FlowDocument flowDocument)
         {
             //http://stackoverflow.com/questions/5465667/handle-all-hyperlinks-mouseenter-event-in-a-loaded-loose-flowdocument
             var hyperlinks = Support.GetVisuals(flowDocument).OfType<Hyperlink>();
             foreach (var link in hyperlinks)
                 link.RequestNavigate += new System.Windows.Navigation.RequestNavigateEventHandler(link_RequestNavigate);
         }
-        void link_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+        private void link_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
         {
             //http://stackoverflow.com/questions/2288999/how-can-i-get-a-flowdocument-hyperlink-to-launch-browser-and-go-to-url-in-a-wpf
             var url = e.Uri.OriginalString;

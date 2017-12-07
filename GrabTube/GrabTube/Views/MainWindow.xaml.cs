@@ -62,6 +62,25 @@ namespace GrabTube.Views
             ViewModel.UpdateList(pl);
         }
 
+        private void GridViewColumnHeader_Videos(object sender, RoutedEventArgs e)
+        {
+            if (sender == null) return;
+            var col = (GridViewColumnHeader)sender;
+            ViewModel.VideosColumnClicked(col);
+        }
+
+        private void GridViewColumnHeader_Lists(object sender, RoutedEventArgs e)
+        {
+            if (sender == null) return;
+            var col = (GridViewColumnHeader)sender;
+            ViewModel.ListsColumnClicked(col);
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            ViewModel.Search();
+        }
+
        
     }
 }
