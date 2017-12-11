@@ -727,7 +727,7 @@ namespace GrabTube
                 v.Description = "";
                 v.Url = GetVideoUrlFromId(u);
                 GetDescription(fpThumb, fpVid, u, v);
-                
+
                 return true;
             }
             return false;
@@ -1040,30 +1040,17 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 return lastID;
             }
         }
-        internal static void playMedia(string inf1)
+        internal static Process playMedia(string inf1)
         {
-            if (!File.Exists(inf1)) return;
-            //already playing check comes before invocation, not after, so to download during playback
-            while (true)
-            {
-                Process[] pname = Process.GetProcessesByName("mpc-hc64");
-                if (pname.Length == 0) break;
-                Thread.Sleep(1000);
-                //if (Console.KeyAvailable)
-                //{
-                //    var cin = Console.ReadKey();
-                //    if (cin.Key == ConsoleKey.Spacebar)
-                //    {
-                //        return;
-                //    }
-                //}
-            }
+            if (!File.Exists(inf1)) return null;
+            
             Process process = new Process();
             // Configure the process using the StartInfo properties.
-            process.StartInfo.FileName = @"C:\Program Files (x86)\K-Lite Codec Pack\MPC-HC64\mpc-hc64.exe";
+            process.StartInfo.FileName = Constants.GetMPCPath();// @"C:\Program Files (x86)\K-Lite Codec Pack\MPC-HC64\mpc-hc64.exe";
             process.StartInfo.Arguments = string.Format("\"{0}\" /fullscreen /nofocus /play /close /monitor 1", inf1);
             process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
             process.Start();
+            return process;
             //process.WaitForExit();// Waits here for the process to exit.
         }
         internal static List<YoutubePlaylist> getPlaylists(string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
@@ -1181,7 +1168,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             }
             return GetLibraryUrlResult.CouldNotFindLink;
         }
-        internal static void TubeScroll(IE browser, ref bool cancelled, Func<string, double, bool> progress)
+        internal static void TubeScroll(IE browser, ref bool cancelled, Func<string, double, bool> progress, int pageLimit = -1)
         {
             HtmlDocument doc = null;
             int page = 0;
@@ -1199,7 +1186,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                     var el = Find.By("data-uix-load-more-target-id", "pl-load-more-destination");
                     var btn = browser.Button(el);
                     btn.ClickNoWait();
-                    page++;
+                    page++; if (pageLimit > -1 && page == pageLimit) break;
                     progress(string.Empty, page);
                     Thread.Sleep(2000);
                 }
@@ -1211,7 +1198,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                         var el = Find.By("data-scrolldetect-offset", "600");
                         var btn = browser.Button(el);
                         btn.ClickNoWait();
-                        page++;
+                        page++; if (pageLimit > -1 && page == pageLimit) break;
                         progress(string.Empty, page);
                         Thread.Sleep(2000);
                     }
@@ -1224,7 +1211,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         public static bool browserInProc = true;
         public static bool showBrowser = false;
-        internal static List<string> getVideoIds(string url, ref bool cancelled, Func<string, double, bool> progress)
+        internal static List<string> getVideoIds(string url, ref bool cancelled, Func<string, double, bool> progress, int pageLimit)
         {
             Settings.AutoMoveMousePointerToTopLeft = false;
             try
@@ -1235,7 +1222,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                     progress("Getting Videos, Page 1", 0);
                     Thread.Sleep(1000);
                     Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Videos, Page " + d, 0); };
-                    TubeScroll(browser, ref cancelled, progress2);
+                    TubeScroll(browser, ref cancelled, progress2, pageLimit);
                     if (cancelled) return new List<string>();
                     Thread.Sleep(500);
                     var doc = new HtmlDocument();
