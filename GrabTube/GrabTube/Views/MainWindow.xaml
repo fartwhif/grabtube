@@ -21,6 +21,9 @@
                 <MenuItem Header="Cancel" Command="{Binding CancelCommand}"/>
                 <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
             </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="Options" Command="{Binding OptionsCommand}"/>
+            </MenuItem>
             <MenuItem Header="_Maintenance">
                 <MenuItem Header="Export Database" Command="{Binding ExportDatabaseCommand}"/>
                 <!--<MenuItem Header="Import Database" Command="{Binding ImportDatabaseCommand}"/>-->
@@ -146,7 +149,7 @@
                                     <GridViewColumnHeader Tag="UploadedDT" Click="GridViewColumnHeader_Videos">Uploaded</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding UploadedDT, StringFormat=d}"/>
+                                            <TextBlock Text="{Binding UploadedDT}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>

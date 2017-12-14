@@ -723,11 +723,13 @@ namespace GrabTube
                 v.FilePathThumb = fpThumb;
                 v.FilePath = fpVid;
                 v.Downloaded = true;
-                v.TimeDownloaded = (Int32)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
+                v.TimeDownloadedDT = DateTime.Now;// = (Int32)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
                 v.Description = "";
                 v.Url = GetVideoUrlFromId(u);
+                //try { v.Uploaded = int.Parse(info.Uploaded); }
+                //catch { }
                 GetDescription(fpThumb, fpVid, u, v);
-
+                
                 return true;
             }
             return false;
@@ -760,26 +762,30 @@ namespace GrabTube
                             {
                                 var date = att.Value;
                                 var dt = DateTime.Parse(date);
-                                v.Uploaded = (Int32)(dt.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
-                                try
-                                {
-                                    if (File.Exists(fpVid))
-                                    {
-                                        File.SetCreationTime(fpVid, dt);
-                                        File.SetLastWriteTime(fpVid, dt);
-                                        File.SetLastAccessTime(fpVid, DateTime.Now);
-                                    }
-                                    if (File.Exists(fpThumb))
-                                    {
-                                        File.SetCreationTime(fpThumb, dt);
-                                        File.SetLastWriteTime(fpThumb, dt);
-                                        File.SetLastAccessTime(fpThumb, DateTime.Now);
-                                    }
-                                }
-                                catch { }
+                                if (v.Uploaded == 0) v.UploadedDT = dt;
+                                SetTimesOnFiles(v);
                             }
                         }
                     }
+                }
+            }
+            catch { }
+        }
+        internal static void SetTimesOnFiles(Vid v)
+        {
+            try
+            {
+                if (File.Exists(v.FilePath))
+                {
+                    File.SetCreationTime(v.FilePath, v.UploadedDT);
+                    File.SetLastWriteTime(v.FilePath, v.UploadedDT);
+                    File.SetLastAccessTime(v.FilePath, DateTime.Now);
+                }
+                if (File.Exists(v.FilePathThumb))
+                {
+                    File.SetCreationTime(v.FilePathThumb, v.UploadedDT);
+                    File.SetLastWriteTime(v.FilePathThumb, v.UploadedDT);
+                    File.SetLastAccessTime(v.FilePathThumb, DateTime.Now);
                 }
             }
             catch { }
@@ -1040,14 +1046,14 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 return lastID;
             }
         }
-        internal static Process playMedia(string inf1)
+        internal static Process playMedia(string inf1, int monitorNumber)
         {
             if (!File.Exists(inf1)) return null;
-            
+
             Process process = new Process();
             // Configure the process using the StartInfo properties.
             process.StartInfo.FileName = Constants.GetMPCPath();// @"C:\Program Files (x86)\K-Lite Codec Pack\MPC-HC64\mpc-hc64.exe";
-            process.StartInfo.Arguments = string.Format("\"{0}\" /fullscreen /nofocus /play /close /monitor 1", inf1);
+            process.StartInfo.Arguments = string.Format("\"{0}\" /fullscreen /nofocus /play /close /monitor " + monitorNumber.ToString(), inf1);
             process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
             process.Start();
             return process;
@@ -1211,7 +1217,12 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         public static bool browserInProc = true;
         public static bool showBrowser = false;
-        internal static List<string> getVideoIds(string url, ref bool cancelled, Func<string, double, bool> progress, int pageLimit)
+        internal class VideoId
+        {
+            public string url { get; set; }
+            public TimeSpan UploadedTimeOffset = TimeSpan.MaxValue;
+        }
+        internal static List<VideoId> getVideoIds(string url, ref bool cancelled, Func<string, double, bool> progress, int pageLimit)
         {
             Settings.AutoMoveMousePointerToTopLeft = false;
             try
@@ -1223,20 +1234,44 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                     Thread.Sleep(1000);
                     Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Videos, Page " + d, 0); };
                     TubeScroll(browser, ref cancelled, progress2, pageLimit);
-                    if (cancelled) return new List<string>();
+                    if (cancelled) return new List<VideoId>();
                     Thread.Sleep(500);
                     var doc = new HtmlDocument();
                     doc.LoadHtml(browser.Html);
-                    List<string> linkies = new List<string>();
+                    List<VideoId> linkies = new List<VideoId>();
                     foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                     {
                         string link2 = HttpUtility.HtmlDecode(link.GetAttributeValue("href", string.Empty));
                         var vid = "";
                         if (GetVideoIdFromUrl(link2, ref vid))
-                            linkies.Add(vid);
+                        {
+                            var vidid = new VideoId() { url = vid };
+                            //grab exactly when it was posted, more recent = higher rez
+                            foreach (var node in link.ParentNode.ParentNode.SelectNodes(".//li"))
+                            {
+                                var txt = node.InnerText;
+                                if (!string.IsNullOrWhiteSpace(txt))
+                                {
+                                    var mat = Regex.Match(txt, "(\\d+)\\s(\\w+)\\sago");
+                                    var mat2 = Regex.Match(txt, "just\\snow");
+                                    if (mat.Success)
+                                    {
+                                        var number = mat.Groups[1].Value;
+                                        var unit = mat.Groups[2].Value;
+                                        vidid.UploadedTimeOffset = ParseFancyTime(number, unit);
+                                        break;
+                                    }
+                                    else if (mat2.Success)
+                                    {
+                                        vidid.UploadedTimeOffset = TimeSpan.Zero;
+                                    }
+                                }
+                            }
+                            linkies.Add(vidid);
+                        }
                     }
                     progress("Getting Videos", 100);
-                    return linkies.Distinct().ToList();
+                    return linkies.GroupBy(k => k.url).Select(g => g.First()).ToList();
                 }
             }
             catch (Exception ex)
@@ -1244,6 +1279,30 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 Console.WriteLine(ex.ToString());
                 return null;
             }
+        }
+        internal static TimeSpan ParseFancyTime(string number, string unit)
+        {
+            try
+            {
+                int r = int.Parse(number);
+                switch (unit.ToLower())
+                {
+                    case "second":
+                        return new TimeSpan(0, 0, r);
+                    case "seconds":
+                        return new TimeSpan(0, 0, r);
+                    case "minute":
+                        return new TimeSpan(0, r, 0);
+                    case "minutes":
+                        return new TimeSpan(0, r, 0);
+                    case "hour":
+                        return new TimeSpan(r, 0, 0);
+                    case "hours":
+                        return new TimeSpan(r, 0, 0);
+                }
+            }
+            catch { }
+            return TimeSpan.MaxValue;
         }
     }
     public class PlaylistVidLookup

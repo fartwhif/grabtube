@@ -11,11 +11,12 @@ namespace GrabTube.Views
     public partial class MainWindow : Window
     {
 
-        public MainWindowPresenter ViewModel = null;
+        public MainWindowPresenter _ViewModel = null;
+        public MainWindowPresenter ViewModel { get { return _ViewModel; } }
         public MainWindow()
         {
             InitializeComponent();
-            ViewModel = new MainWindowPresenter(this);
+            _ViewModel = new MainWindowPresenter(this);
             DataContext = ViewModel;
         }
 

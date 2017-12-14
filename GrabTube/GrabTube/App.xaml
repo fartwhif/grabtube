@@ -5,6 +5,7 @@
              StartupUri="Views\MainWindow.xaml">
     <Application.Resources>
         <cvt:FormattedMultiStringsValueConverter x:Key="FormattedMultiStringsValueConverter" />
+        <cvt:IntegerToStringValueConverter x:Key="IntegerToStringValueConverter" />
         <Style x:Key="VerticalSeparatorStyle" 
        TargetType="{x:Type Separator}"
        BasedOn="{StaticResource {x:Type Separator}}">
