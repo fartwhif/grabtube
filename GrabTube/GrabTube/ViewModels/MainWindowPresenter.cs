@@ -56,11 +56,15 @@ namespace GrabTube.ViewModels
             FeedWatchCanceller.Set();
             _Settings.Save(cfg);
             cfg.Save();
+            browser.Dispose();
         }
         private bool closed = false;
         private CookieContainer CookieJar = null;
         private void win_Loaded(object sender, System.Windows.RoutedEventArgs e)
         {
+            browser = new IE(Constants.browserInProc);
+            browser.Visible = Constants.showBrowser;
+
             var newDb = false;
             if (!GrabDbExists)
             {
@@ -72,7 +76,7 @@ namespace GrabTube.ViewModels
             {
                 Login();
                 YoutubePlaylist pl = null;
-                var r = Support.GetLibraryUrl(ref pl);
+                var r = Support.GetLibraryUrl(browser, ref pl);
                 if (r == Support.GetLibraryUrlResult.DocumentNotLoading)
                 {
                     MessageBox.Show(win, "Problem loading Youtube homepage, try again later.");
@@ -89,7 +93,7 @@ namespace GrabTube.ViewModels
                 }
             }
             if (CookieJar == null)
-                FillCookieJar();
+                FillCookieJar(browser);
             win.lvLists.ItemsSource = Lists;
             ListsView = CollectionViewSource.GetDefaultView(Lists);
             if (!GrabFolderExists)
@@ -107,6 +111,7 @@ namespace GrabTube.ViewModels
             win.fdrDescription.MouseWheel += fdrDescription_MouseWheel;
             win.fdrDescription.PreviewMouseWheel += fdrDescription_PreviewMouseWheel;
         }
+        private IE browser = null;
         public void Search(string SearchInput)
         {
             if (string.IsNullOrWhiteSpace(SearchInput)) { SetSelectedPlaylist(null); return; }
@@ -442,30 +447,29 @@ After Login is complete close the browser window.    To forego this process and 
                 MessageBox.Show(win, msg1);
                 (new Thread(() =>
                 {
-                    var ie = new IE(Constants.subscriptionsUrl, Support.browserInProc);
+                    var ie = new IE(Constants.subscriptionsUrl, Constants.browserInProc);
                     Disposables.Add(ie);
                 }) { ApartmentState = ApartmentState.STA }).Start();
             }
             else
             {
                 MessageBox.Show(win, msg1);
-                using (var browser = new IE(Constants.subscriptionsUrl, Support.browserInProc))
+                using (var br = new IE(Constants.subscriptionsUrl, Constants.browserInProc))
                 {
                     try
                     {
                         while (true)
                         {
-                            var r = browser.hWnd;
+                            var r = br.hWnd;
                             Thread.Sleep(100);
                         }
                     }
                     catch (Exception ex)
                     {
                     }
-                    //browser.AutoClose = false;
-                    //while(browser)
+                    FillCookieJar(br);
                 }
-                FillCookieJar();
+
             }
         }
         public YoutubePlaylist UpdateList(YoutubePlaylist lis = null)
@@ -609,7 +613,7 @@ After Login is complete close the browser window.    To forego this process and 
                         var j = mainplaylist.Url;
                         if (j.StartsWith("/channel"))
                             j = Constants.urlTube + j;
-                        foundPlaylists = Support.getPlaylists(j, ref cancelled, progress2);
+                        foundPlaylists = Support.getPlaylists(browser, j, ref cancelled, progress2);
                         if (cancelled) { Busy = false; return new List<YoutubePlaylist>(); }
                     }
                     catch
@@ -787,7 +791,7 @@ After Login is complete close the browser window.    To forego this process and 
                 foreach (YoutubePlaylist pl in listsGrab)
                 {
                     if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
-                    GrabList(pl);
+                    GrabList(browser, pl);
                 }
             }
             catch (Exception ex)
@@ -799,7 +803,7 @@ After Login is complete close the browser window.    To forego this process and 
             return;
 
         }
-        private void GrabList(YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true)
+        private void GrabList(IE browser, YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true)
         {
 
             Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, pl, t, d); };
@@ -807,12 +811,12 @@ After Login is complete close the browser window.    To forego this process and 
             if (urlPl.EndsWith("=")) urlPl = pl.Url;
             Console.WriteLine(pl.ToString());
             DateTime GrabVideoIdsTime = DateTime.Now;
-            var vids = Support.getVideoIds(urlPl, ref cancelled, progress2, pageLimit);
+            var vids = Support.getVideoIds(browser, urlPl, ref cancelled, progress2, pageLimit);
             if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
             while (vids == null)
             {
                 GrabVideoIdsTime = DateTime.Now;
-                vids = Support.getVideoIds(urlPl, ref cancelled, progress2, pageLimit);
+                vids = Support.getVideoIds(browser, urlPl, ref cancelled, progress2, pageLimit);
                 if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                 Thread.Sleep(1000);
             }
@@ -912,9 +916,11 @@ After Login is complete close the browser window.    To forego this process and 
                 }
             });
             Console.WriteLine("{0}, Pending: {1}", pl.ToString(), pending.Count);
+            bool gotVidKeepGoing = true;
             pending.ForEach(u =>
             {
-                if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
+                if (!gotVidKeepGoing) { return; }
+                if (cancelled ) { pl.Status = string.Empty; Busy = false; return; }
                 Func<string, double, bool> progress = (t, d) => { return UpdateProgress(u.Item1, pl, t, d); };
                 var p = u.Item1;
                 if (Support.GetVideo(GrabFolder, pl, u.Item1.Url, ref p, progress, CookieJar))
@@ -932,7 +938,7 @@ After Login is complete close the browser window.    To forego this process and 
                     if (pl.NumVideos < pl.Videos.Count) pl.NumVideos = pl.Videos.Count;
                     RefreshLists(false, pl);
                     if (gotVid != null)
-                        if (!gotVid(p)) { pl.Status = string.Empty; Busy = false; return; }
+                        gotVidKeepGoing = gotVid(p);
                 }
                 else
                     if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
@@ -943,7 +949,6 @@ After Login is complete close the browser window.    To forego this process and 
         {
             (new Thread((r) => { FeedWatch(); }) { ApartmentState = ApartmentState.STA, Priority = ThreadPriority.BelowNormal }).Start();
         }
-
         private class Player : IDisposable
         {
             public Process PlayerProcess = null;
@@ -959,14 +964,11 @@ After Login is complete close the browser window.    To forego this process and 
                 get
                 {
                     if (PlayerProcess != null) return !PlayerProcess.HasExited;
-
-
                     Process[] pname = Process.GetProcessesByName("mpc-hc64");
                     Process[] pname2 = Process.GetProcessesByName("mpc-hc64_nvo");
                     Process[] pname3 = Process.GetProcessesByName("mpc-hc");
                     Process[] pname4 = Process.GetProcessesByName("mpc-hc_nvo");
                     if (pname.Length == 0 && pname2.Length == 0 && pname3.Length == 0 && pname4.Length == 0) return false;
-
                     return true;
                 }
             }
@@ -978,16 +980,21 @@ After Login is complete close the browser window.    To forego this process and 
                         try { PlayerProcess.Kill(); }
                         catch (Exception ex) { }
             }
-
+            public TimeSpan Remaining
+            {
+                get
+                {
+                    if (!Playing) return TimeSpan.Zero;
+                    return CurrentlyPlaying.LengthTS - PlayTimer.Elapsed;
+                }
+            }
             public Stopwatch PlayTimer = new Stopwatch();
             public Vid CurrentlyPlaying = null;
-
             public void Dispose()
             {
                 //Stop();
             }
         }
-        //private ;
         private void FeedWatch()
         {
             if (Constants.GetMPCPath() == null)
@@ -998,42 +1005,56 @@ After Login is complete close the browser window.    To forego this process and 
             Busy = true;
             cancelled = false;
             var pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "subscriptions", Type = 2, Url = Constants.subscriptionsUrl });
-
-            (new Thread((r) =>
+            using (var ie = new IE(Constants.showBrowser))
             {
+                ie.Visible = false;
                 using (var player = new Player())
                 {
+                    (new Thread((r) =>
+                    {
+                        while (true)
+                        {
+                            if (!player.Playing)
+                            {
+                                var vid = pl.Videos.Where(k => !k.Watched).FirstOrDefault();
+                                if (vid != null)
+                                {
+                                    player.Play(vid, Settings.MonitorNumber);
+                                    vid.Watched = true;
+                                    Support.updateVideoData(db, vid);
+                                    RefreshLists(false, SelectedPlaylist, vid);
+                                }
+                            }
+                            Thread.Sleep(1000);
+                            if (cancelled) return;
+                        }
+                    }) { ApartmentState = ApartmentState.STA }).Start();
+                    DateTime tim = DateTime.Now - new TimeSpan(100, 0, 0);
+                    TimeSpan goodround = new TimeSpan(0, 10, 0);
+                    TimeSpan goodness = TimeSpan.Zero;
+                    int good = 0;
                     while (true)
                     {
-                        if (!player.Playing)
+                        if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
+                        GrabList(ie, pl, 1, new GotVid((vid) =>
                         {
-                            var vid = pl.Videos.Where(k => !k.Watched).FirstOrDefault();
-                            if (vid != null)
-                            {
-                                player.Play(vid, Settings.MonitorNumber);
-                                vid.Watched = true;
-                                Support.updateVideoData(db, vid);
-                                RefreshLists(false, SelectedPlaylist, vid);
-                            }
-                        }
-                        Thread.Sleep(1000);
-                        if (cancelled) return;
+                            if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }
+                            good++;
+                            goodness += vid.LengthTS;
+                            //if (!player.Playing) return true;
+                            return (good > 5 || goodness > goodround) ? false : true;
+                        }), true);
+
+                        Thread.Sleep(1100);
+                        updates.Enqueue(new Update() { vid = null, pl = pl, d = 0, blurb = "Waiting for new videos." });
+                        FeedWatchCanceller.WaitOne(30000);
+                        pl.Status = string.Empty;
+                        RefreshLists(false, pl);
+                        goodness = TimeSpan.Zero;
+                        good = 0;
+                        if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                     }
                 }
-            }) { ApartmentState = ApartmentState.STA }).Start();
-
-
-            DateTime tim = DateTime.Now - new TimeSpan(100, 0, 0);
-            while (true)
-            {
-                if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
-                GrabList(pl, 1, new GotVid((vid) =>
-                {
-                    if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }
-                    return true;
-                }), true);
-                FeedWatchCanceller.WaitOne(30000);
-                if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
             }
         }
         private AutoResetEvent FeedWatchCanceller = new AutoResetEvent(false);

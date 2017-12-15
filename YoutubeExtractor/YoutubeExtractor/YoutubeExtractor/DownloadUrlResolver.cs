@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
+using System.Diagnostics;
 
 namespace YoutubeExtractor
 {
@@ -71,6 +72,7 @@ namespace YoutubeExtractor
         /// An error occurred while downloading the YouTube page html.
         /// </exception>
         /// <exception cref="YoutubeParseException">The Youtube page could not be parsed.</exception>
+        [DebuggerHidden]
         public static IEnumerable<VideoInfo> GetDownloadUrls(string videoUrl, bool decryptSignature = true)
         {
             if (videoUrl == null)
@@ -179,7 +181,7 @@ namespace YoutubeExtractor
 
             return true;
         }
-
+        [DebuggerHidden]
         private static IEnumerable<ExtractionInfo> ExtractDownloadUrls(JObject json)
         {
             string[] splitByUrls = GetStreamMap(json).Split(',');
@@ -242,10 +244,14 @@ namespace YoutubeExtractor
         private static string GetHtml5PlayerVersion(JObject json)
         {
             var regex = new Regex(@"player-(.+?).js");
+            var regex2 = new Regex(@"player_ias-(.+?).js");
 
             string js = json["assets"]["js"].ToString();
-
-            return regex.Match(js).Result("$1");
+            if (regex.Match(js).Success)
+                return regex.Match(js).Result("$1");
+            else if (regex2.Match(js).Success)
+                return regex2.Match(js).Result("$1");
+            else return string.Empty;
         }
 
         private static string GetStreamMap(JObject json)
@@ -388,6 +394,7 @@ namespace YoutubeExtractor
             return JObject.Parse(extractedJson);
         }
 
+        [DebuggerHidden]
         private static void ThrowYoutubeParseException(Exception innerException, string videoUrl)
         {
             throw new YoutubeParseException("Could not parse the Youtube page for URL " + videoUrl + "\n" +

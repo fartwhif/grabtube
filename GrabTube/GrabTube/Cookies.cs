@@ -14,36 +14,32 @@ namespace GrabTube.ViewModels
 {
     public partial class MainWindowPresenter : Presenter
     {
-        private void FillCookieJar()
+        private void FillCookieJar(IE ie)
         {
             return;//until later
             (new Thread(() =>
             {
                 Busy = true;
-                using (var ie = new IE(Constants.subscriptionsUrl, Support.browserInProc))
-                {
-                    ie.Visible = Support.showBrowser;
-                    Support.WaitForLoad(ie);
-                    ie.WaitForComplete();
-                    // CookieJar = ie.GetCookieContainerForUrl(new Uri(Constants.subscriptionsUrl));//doesn't work
-                    // var f = GetCookieString(Constants.subscriptionsUrl); //doesn't work
-                    // var u = GetUriCookieContainer(new Uri(Constants.subscriptionsUrl));
-                    var c = FullWebBrowserCookie.GetCookieInternal(new Uri(Constants.subscriptionsUrl), false);
-                    //Debug.WriteLine(c);
-                    CookieJar = new CookieContainer();
-                    CookieJar.SetCookies(new Uri(Constants.subscriptionsUrl), c.Replace(';', ','));
+                ie.GoTo(Constants.subscriptionsUrl);
 
-                    var scj = YoutubeExtractor.SingleCookieJar.Instance;
+                Support.WaitForLoad(ie);
+                ie.WaitForComplete();
+                // CookieJar = ie.GetCookieContainerForUrl(new Uri(Constants.subscriptionsUrl));//doesn't work
+                // var f = GetCookieString(Constants.subscriptionsUrl); //doesn't work
+                // var u = GetUriCookieContainer(new Uri(Constants.subscriptionsUrl));
+                var c = FullWebBrowserCookie.GetCookieInternal(new Uri(Constants.subscriptionsUrl), false);
+                //Debug.WriteLine(c);
+                CookieJar = new CookieContainer();
+                CookieJar.SetCookies(new Uri(Constants.subscriptionsUrl), c.Replace(';', ','));
 
-                    scj.CookieJar = CookieJar;
-                    scj.CookieString = c;
-                    //var k = ie.Eval("document.cookie");
-                    //CookieJar = GetCc(k, Constants.tubeDomain);
-                    //YoutubeExtractor.SingleCookieJar.Instance.CookieJar = CookieJar;
-                    ie.Close();
-                }
+                var scj = YoutubeExtractor.SingleCookieJar.Instance;
 
-
+                scj.CookieJar = CookieJar;
+                scj.CookieString = c;
+                //var k = ie.Eval("document.cookie");
+                //CookieJar = GetCc(k, Constants.tubeDomain);
+                //YoutubeExtractor.SingleCookieJar.Instance.CookieJar = CookieJar;
+                ie.Close();
                 Busy = false;
             }) { ApartmentState = ApartmentState.STA }).Start();
         }

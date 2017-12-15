@@ -34,5 +34,7 @@ namespace GrabTube
             }
             return null;
         }
+        public const bool browserInProc = true;
+        public const bool showBrowser = false;
     }
 }

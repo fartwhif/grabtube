@@ -336,12 +336,10 @@ namespace GrabTube
             video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mp4 && info.Resolution == bestQuality.Resolution); if (video != null) return video;
             return bestQuality;
         }
-
         public static string MakeValidFileName(Vid vid)
         {
             return MakeVideoFileNameSuggestion(vid.Author, vid.Title, GetVideoIdFromUrl(vid.Url));
         }
-
         public static string MakeValidFileName(string name)
         {
             //string invalidChars = Regex.Escape(new string(System.IO.Path.GetInvalidFileNameChars()));
@@ -446,6 +444,7 @@ namespace GrabTube
             }
             return ret;
         }
+        [DebuggerHidden]
         public static bool Download(string url, string savePath, Func<string, double, bool> progress, ref VideoInfo video, ref string fpMediaCoverArt, ref string fpVid, CookieContainer cookieJar)
         {
             IEnumerable<VideoInfo> videoInfos = DownloadUrlResolver.GetDownloadUrls(url);
@@ -541,6 +540,7 @@ namespace GrabTube
             if (t.StartsWith("https://") || t.StartsWith("http://")) return playlistId;
             return Constants.urlViewPlUrl + playlistId;
         }
+        [DebuggerHidden]
         internal static bool GetVideo(string dataFolder, string playlistName, string videoId, ref VideoInfo info, ref string fpThumb, ref string fpVid, Func<string, double, bool> progress, CookieContainer cookieJar)
         {
             //var progress = new ProgressBar();
@@ -729,7 +729,7 @@ namespace GrabTube
                 //try { v.Uploaded = int.Parse(info.Uploaded); }
                 //catch { }
                 GetDescription(fpThumb, fpVid, u, v);
-                
+
                 return true;
             }
             return false;
@@ -1059,54 +1059,52 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             return process;
             //process.WaitForExit();// Waits here for the process to exit.
         }
-        internal static List<YoutubePlaylist> getPlaylists(string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
+        internal static List<YoutubePlaylist> getPlaylists(IE browser, string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
         {
             Settings.AutoMoveMousePointerToTopLeft = false;
-            using (var browser = new IE(urlPlaylistList, browserInProc))
+            browser.GoTo(urlPlaylistList);
+            progress("Getting Playlists, Page 1", 0);
+            Thread.Sleep(1000);
+            Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Playlists, Page " + d, 0); };
+            TubeScroll(browser, ref cancelled, progress2);
+            if (cancelled) return new List<YoutubePlaylist>();
+            List<YoutubePlaylist> playlists = new List<YoutubePlaylist>();
+            var doc = new HtmlDocument();
+            doc.LoadHtml(browser.Html);
+            foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
             {
-                browser.Visible = showBrowser;
-                progress("Getting Playlists, Page 1", 0);
-                Thread.Sleep(1000);
-                Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Playlists, Page " + d, 0); };
-                TubeScroll(browser, ref cancelled, progress2);
-                if (cancelled) return new List<YoutubePlaylist>();
-                List<YoutubePlaylist> playlists = new List<YoutubePlaylist>();
-                var doc = new HtmlDocument();
-                doc.LoadHtml(browser.Html);
-                foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
+                string link2 = link.GetAttributeValue("href", string.Empty);
+                //Debug.WriteLine(link2);
+                if (link2.Contains("/watch?"))
                 {
-                    string link2 = link.GetAttributeValue("href", string.Empty);
-                    //Debug.WriteLine(link2);
-                    if (link2.Contains("/watch?"))
-                    {
-                        YoutubePlaylist list = new YoutubePlaylist();
+                    YoutubePlaylist list = new YoutubePlaylist();
 
-                        var g = link.ParentNode.ParentNode;
-                        var t = g.SelectNodes(".//a[@class='yt-uix-sessionlink yt-uix-tile-link  spf-link  yt-ui-ellipsis yt-ui-ellipsis-2']");
-                        list.Name = HttpUtility.HtmlDecode(t.FirstOrDefault().InnerText);
-                        list.Grab = (list.Name.ToLower() != "liked videos");
-                        var e = g.SelectSingleNode(".//span[@class='formatted-video-count-label']");
-                        var u = e.InnerText.Trim();
-                        var f = Regex.Match(u, "(\\d+)\\s.+");
-                        if (f.Success)
-                            list.NumVideos = int.Parse(f.Groups[1].Value);
-                        var a = g.SelectNodes(".//ul[@class='yt-lockup-meta-info']");
-                        if (a != null)
-                            foreach (var mi in a)
-                                list.MetaInfo.Add(mi.InnerText);
-                        var h = g.SelectSingleNode(".//img");
-                        if (h != null)
-                            list.UrlThumb = HttpUtility.HtmlDecode(h.GetAttributeValue("src", string.Empty));
-                        list.Url = HttpUtility.HtmlDecode(link2);
-                        var match = Regex.Match(list.Url, "list=([a-zA-Z0-9\\-_]+)");
-                        if (match.Success)
-                            list.Url = match.Groups[1].Value;
-                        playlists.Add(list);
-                    }
+                    var g = link.ParentNode.ParentNode;
+                    var t = g.SelectNodes(".//a[@class='yt-uix-sessionlink yt-uix-tile-link  spf-link  yt-ui-ellipsis yt-ui-ellipsis-2']");
+                    list.Name = HttpUtility.HtmlDecode(t.FirstOrDefault().InnerText);
+                    list.Grab = (list.Name.ToLower() != "liked videos");
+                    var e = g.SelectSingleNode(".//span[@class='formatted-video-count-label']");
+                    var u = e.InnerText.Trim();
+                    var f = Regex.Match(u, "(\\d+)\\s.+");
+                    if (f.Success)
+                        list.NumVideos = int.Parse(f.Groups[1].Value);
+                    var a = g.SelectNodes(".//ul[@class='yt-lockup-meta-info']");
+                    if (a != null)
+                        foreach (var mi in a)
+                            list.MetaInfo.Add(mi.InnerText);
+                    var h = g.SelectSingleNode(".//img");
+                    if (h != null)
+                        list.UrlThumb = HttpUtility.HtmlDecode(h.GetAttributeValue("src", string.Empty));
+                    list.Url = HttpUtility.HtmlDecode(link2);
+                    var match = Regex.Match(list.Url, "list=([a-zA-Z0-9\\-_]+)");
+                    if (match.Success)
+                        list.Url = match.Groups[1].Value;
+                    playlists.Add(list);
                 }
-                progress("Getting Playlists", 100);
-                return playlists;
             }
+            progress("Getting Playlists", 100);
+            return playlists;
+
         }
         internal static bool WaitForLoad(IE browser)
         {
@@ -1127,46 +1125,43 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             CouldNotFindLink,
             Unknown
         }
-        internal static GetLibraryUrlResult GetLibraryUrl(ref YoutubePlaylist pl)
+        internal static GetLibraryUrlResult GetLibraryUrl(IE browser, ref YoutubePlaylist pl)
         {
             try
             {
                 pl = null;
-                using (var browser = new IE(Constants.urlTube, browserInProc))
+                browser.GoTo(Constants.urlTube);
+                if (!Support.WaitForLoad(browser)) return GetLibraryUrlResult.DocumentNotLoading;
+                var doc = new HtmlDocument();
+                var source = browser.Html;
+                doc.LoadHtml(source);
+                foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                 {
-                    browser.Visible = showBrowser;
-                    if (!Support.WaitForLoad(browser)) return GetLibraryUrlResult.DocumentNotLoading;
-                    var doc = new HtmlDocument();
-                    var source = browser.Html;
-                    doc.LoadHtml(source);
-                    foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
+                    HtmlAttribute url2 = link.Attributes["href"];
+                    if (url2.Value.EndsWith("/playlists"))
                     {
-                        HtmlAttribute url2 = link.Attributes["href"];
-                        if (url2.Value.EndsWith("/playlists"))
-                        {
-                            pl = new YoutubePlaylist() { Url = url2.Value, Grab = false };
-                            break;
-                        }
+                        pl = new YoutubePlaylist() { Url = url2.Value, Grab = false };
+                        break;
                     }
-                    if (pl == null) return GetLibraryUrlResult.CouldNotFindLink;
-                    string z = "";
-
-                    var token1 = "\"user_display_name\":\"";
-                    var token2 = "\",\"";
-                    var i = source.IndexOf(token1);
-                    if (i != -1)
-                    {
-                        var g = source.IndexOf(token2, i);
-                        if (g != -1)
-                        {
-                            var r = source.Substring(i + token1.Length, (g - i) - token1.Length);
-                            z = r + "'s library";
-                        }
-                    }
-                    if (z == "") z = "library";
-                    pl.Name = z;
-                    return GetLibraryUrlResult.FoundLink;
                 }
+                if (pl == null) return GetLibraryUrlResult.CouldNotFindLink;
+                string z = "";
+
+                var token1 = "\"user_display_name\":\"";
+                var token2 = "\",\"";
+                var i = source.IndexOf(token1);
+                if (i != -1)
+                {
+                    var g = source.IndexOf(token2, i);
+                    if (g != -1)
+                    {
+                        var r = source.Substring(i + token1.Length, (g - i) - token1.Length);
+                        z = r + "'s library";
+                    }
+                }
+                if (z == "") z = "library";
+                pl.Name = z;
+                return GetLibraryUrlResult.FoundLink;
             }
             catch (Exception ex)
             {
@@ -1215,64 +1210,61 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 if (float.Parse(c) == 1) break;
             }
         }
-        public static bool browserInProc = true;
-        public static bool showBrowser = false;
+
+
         internal class VideoId
         {
             public string url { get; set; }
             public TimeSpan UploadedTimeOffset = TimeSpan.MaxValue;
         }
-        internal static List<VideoId> getVideoIds(string url, ref bool cancelled, Func<string, double, bool> progress, int pageLimit)
+        internal static List<VideoId> getVideoIds(IE browser, string url, ref bool cancelled, Func<string, double, bool> progress, int pageLimit)
         {
             Settings.AutoMoveMousePointerToTopLeft = false;
             try
             {
-                using (var browser = new IE(url, browserInProc))
+                browser.GoTo(url);
+                progress("Getting Videos, Page 1", 0);
+                Thread.Sleep(1000);
+                Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Videos, Page " + d, 0); };
+                TubeScroll(browser, ref cancelled, progress2, pageLimit);
+                if (cancelled) return new List<VideoId>();
+                Thread.Sleep(500);
+                var doc = new HtmlDocument();
+                doc.LoadHtml(browser.Html);
+                List<VideoId> linkies = new List<VideoId>();
+                foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                 {
-                    browser.Visible = showBrowser;
-                    progress("Getting Videos, Page 1", 0);
-                    Thread.Sleep(1000);
-                    Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Videos, Page " + d, 0); };
-                    TubeScroll(browser, ref cancelled, progress2, pageLimit);
-                    if (cancelled) return new List<VideoId>();
-                    Thread.Sleep(500);
-                    var doc = new HtmlDocument();
-                    doc.LoadHtml(browser.Html);
-                    List<VideoId> linkies = new List<VideoId>();
-                    foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
+                    string link2 = HttpUtility.HtmlDecode(link.GetAttributeValue("href", string.Empty));
+                    var vid = "";
+                    if (GetVideoIdFromUrl(link2, ref vid))
                     {
-                        string link2 = HttpUtility.HtmlDecode(link.GetAttributeValue("href", string.Empty));
-                        var vid = "";
-                        if (GetVideoIdFromUrl(link2, ref vid))
+                        var vidid = new VideoId() { url = vid };
+                        //grab exactly when it was posted, more recent = higher rez
+                        foreach (var node in link.ParentNode.ParentNode.SelectNodes(".//li"))
                         {
-                            var vidid = new VideoId() { url = vid };
-                            //grab exactly when it was posted, more recent = higher rez
-                            foreach (var node in link.ParentNode.ParentNode.SelectNodes(".//li"))
+                            var txt = node.InnerText;
+                            if (!string.IsNullOrWhiteSpace(txt))
                             {
-                                var txt = node.InnerText;
-                                if (!string.IsNullOrWhiteSpace(txt))
+                                var mat = Regex.Match(txt, "(\\d+)\\s(\\w+)\\sago");
+                                var mat2 = Regex.Match(txt, "just\\snow");
+                                if (mat.Success)
                                 {
-                                    var mat = Regex.Match(txt, "(\\d+)\\s(\\w+)\\sago");
-                                    var mat2 = Regex.Match(txt, "just\\snow");
-                                    if (mat.Success)
-                                    {
-                                        var number = mat.Groups[1].Value;
-                                        var unit = mat.Groups[2].Value;
-                                        vidid.UploadedTimeOffset = ParseFancyTime(number, unit);
-                                        break;
-                                    }
-                                    else if (mat2.Success)
-                                    {
-                                        vidid.UploadedTimeOffset = TimeSpan.Zero;
-                                    }
+                                    var number = mat.Groups[1].Value;
+                                    var unit = mat.Groups[2].Value;
+                                    vidid.UploadedTimeOffset = ParseFancyTime(number, unit);
+                                    break;
+                                }
+                                else if (mat2.Success)
+                                {
+                                    vidid.UploadedTimeOffset = TimeSpan.Zero;
                                 }
                             }
-                            linkies.Add(vidid);
                         }
+                        linkies.Add(vidid);
                     }
-                    progress("Getting Videos", 100);
-                    return linkies.GroupBy(k => k.url).Select(g => g.First()).ToList();
                 }
+                progress("Getting Videos", 100);
+                return linkies.GroupBy(k => k.url).Select(g => g.First()).ToList();
             }
             catch (Exception ex)
             {
