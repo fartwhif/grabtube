@@ -968,10 +968,13 @@ namespace GrabTube
             }
             return Vids;
         }
-        internal static List<Vid> VideoDownloaded(string id, SQLiteConnection db)
+        internal static List<Vid> VideoDownloaded(string id, SQLiteConnection db, bool checkforfile = true)
         {
             var vids = GetExistingRows(id, db);
-            return vids.Where(k => k.Downloaded && File.Exists(k.FilePath)).ToList();
+            if (checkforfile)
+                return vids.Where(k => k.Downloaded && File.Exists(k.FilePath)).ToList();
+            else
+                return vids.Where(k => k.Downloaded).ToList();
         }
         internal static string VideoDownloadedInfer(string dataFolder, string url)
         {
@@ -1207,6 +1210,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 var a = browser.Eval("document.documentElement.scrollTop;");//position
                 var b = browser.Eval("document.documentElement.scrollHeight - document.documentElement.clientHeight;");//maximum value for scrollTop
                 var c = browser.Eval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
+                if (c == null) break;
                 if (float.Parse(c) == 1) break;
             }
         }

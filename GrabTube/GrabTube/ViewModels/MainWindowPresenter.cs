@@ -803,7 +803,7 @@ After Login is complete close the browser window.    To forego this process and 
             return;
 
         }
-        private void GrabList(IE browser, YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true)
+        private void GrabList(IE browser, YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true, ConfirmGetVid shouldGet = null)
         {
 
             Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, pl, t, d); };
@@ -830,7 +830,7 @@ After Login is complete close the browser window.    To forego this process and 
                 Vid v = Support.GetExistingData(u.url, db);
                 if (string.IsNullOrWhiteSpace(v.Url))
                     v.Url = Support.GetVideoUrlFromId(u.url);
-                var cached = Support.VideoDownloaded(u.url, db);
+                var cached = Support.VideoDownloaded(u.url, db, checkForLocalFile);
                 bool foundFile = false;
                 var existingFile = "";
                 if (cached.Count < 1)
@@ -917,10 +917,18 @@ After Login is complete close the browser window.    To forego this process and 
             });
             Console.WriteLine("{0}, Pending: {1}", pl.ToString(), pending.Count);
             bool gotVidKeepGoing = true;
-            pending.ForEach(u =>
+
+            //pending = pending.GroupBy(k => k.Item2.UploadedTimeOffset).SelectMany(k => k.Reverse()).ToList();
+
+            foreach (var u in pending)
             {
+                if (shouldGet != null)
+                {
+                    if (!shouldGet(u.Item2))
+                        return;
+                }
                 if (!gotVidKeepGoing) { return; }
-                if (cancelled ) { pl.Status = string.Empty; Busy = false; return; }
+                if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                 Func<string, double, bool> progress = (t, d) => { return UpdateProgress(u.Item1, pl, t, d); };
                 var p = u.Item1;
                 if (Support.GetVideo(GrabFolder, pl, u.Item1.Url, ref p, progress, CookieJar))
@@ -942,8 +950,9 @@ After Login is complete close the browser window.    To forego this process and 
                 }
                 else
                     if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
-            });
+            };
         }
+        private delegate bool ConfirmGetVid(Support.VideoId vidid);
         private delegate bool GotVid(Vid vid);
         private void FeedWatchStart()
         {
@@ -1032,19 +1041,53 @@ After Login is complete close the browser window.    To forego this process and 
                     DateTime tim = DateTime.Now - new TimeSpan(100, 0, 0);
                     TimeSpan goodround = new TimeSpan(0, 10, 0);
                     TimeSpan goodness = TimeSpan.Zero;
+                    TimeSpan futureGoodness = TimeSpan.Zero;
                     int good = 0;
                     while (true)
                     {
                         if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
+
+                        var timeVidListGrabbed = DateTime.Now;
+                        var decider = new ConfirmGetVid((vidid) =>
+                        {
+
+                            var vidTimeStamp = (vidid.UploadedTimeOffset != TimeSpan.MaxValue) ? timeVidListGrabbed - vidid.UploadedTimeOffset : timeVidListGrabbed;
+
+                            //futureGoodness = new TimeSpan(0, 0, pl.Videos.Where(k => !k.Watched).Sum(k => k.Length));
+
+                            var vidGraph1 = pl.Videos.Where(k => !k.Watched).ToList();
+                            vidGraph1.Add(new Vid() { Url = vidid.url, UploadedDT = vidTimeStamp });
+                            vidGraph1 = vidGraph1.OrderByDescending(k => k.UploadedDT).ToList();
+
+                            var timeIn = TimeSpan.Zero;
+
+                            foreach (var r in vidGraph1)
+                            {
+                                if (r.Url.Contains(vidid.url))
+                                    break;
+                                timeIn = timeIn.Add(r.LengthTS);
+                            }
+
+
+                            //if (futureGoodness < goodround)
+                            //    return true;
+                            if (timeIn < goodround)
+                                return true;
+
+                            return false;
+                        });
+
+                        timeVidListGrabbed = DateTime.Now;
                         GrabList(ie, pl, 1, new GotVid((vid) =>
                         {
-                            if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }
-                            good++;
-                            goodness += vid.LengthTS;
-                            //if (!player.Playing) return true;
-                            return (good > 5 || goodness > goodround) ? false : true;
-                        }), true);
-
+                            return true;
+                            //if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }
+                            //good++;
+                            //goodness += vid.LengthTS;
+                            //futureGoodness = new TimeSpan(0, 0, pl.Videos.Where(k => !k.Watched).Sum(k => k.Length));
+                            //return (futureGoodness < goodround) ? true : false;
+                        }), false, decider);
+                        if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                         Thread.Sleep(1100);
                         updates.Enqueue(new Update() { vid = null, pl = pl, d = 0, blurb = "Waiting for new videos." });
                         FeedWatchCanceller.WaitOne(30000);
@@ -1052,6 +1095,7 @@ After Login is complete close the browser window.    To forego this process and 
                         RefreshLists(false, pl);
                         goodness = TimeSpan.Zero;
                         good = 0;
+                        futureGoodness = TimeSpan.Zero;
                         if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                     }
                 }
