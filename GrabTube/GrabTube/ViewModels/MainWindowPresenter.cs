@@ -961,10 +961,10 @@ After Login is complete close the browser window.    To forego this process and 
         private class Player : IDisposable
         {
             public Process PlayerProcess = null;
-            public void Play(Vid vid, int monitorNumber)
+            public void Play(Vid vid, Options options)
             {
                 Stop();
-                PlayerProcess = Support.playMedia(vid.FilePath, monitorNumber);
+                PlayerProcess = Support.playMedia(vid.FilePath, options);
                 CurrentlyPlaying = vid;
                 PlayTimer.Restart();
             }
@@ -1028,7 +1028,7 @@ After Login is complete close the browser window.    To forego this process and 
                                 var vid = pl.Videos.Where(k => !k.Watched).FirstOrDefault();
                                 if (vid != null)
                                 {
-                                    player.Play(vid, Settings.MonitorNumber);
+                                    player.Play(vid, Settings);
                                     vid.Watched = true;
                                     Support.updateVideoData(db, vid);
                                     RefreshLists(false, SelectedPlaylist, vid);

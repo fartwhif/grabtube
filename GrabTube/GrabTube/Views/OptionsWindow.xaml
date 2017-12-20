@@ -11,9 +11,11 @@
             <TextBlock>
                 Monitor Number to play videos during FeedWatch:
             </TextBlock>
-
             <TextBox Text="{Binding Path=MainWin.ViewModel.Settings.MonitorNumber,Converter={StaticResource IntegerToStringValueConverter}}" PreviewKeyDown="NumericEditPreviewKeyDown"/>
+            <CheckBox Content="Start rendering in D3D fullscreen mode" IsChecked="{Binding MainWin.ViewModel.Settings.D3dfs}"/>
+            <CheckBox Content="Open the default video device" IsChecked="{Binding MainWin.ViewModel.Settings.DefaultVidDev}"/>
         </StackPanel>
+        
         <Button Content="OK" Grid.Row="1" Width="100" Click="Button_Click"/>
     </Grid>
 </Window>

@@ -1049,14 +1049,16 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 return lastID;
             }
         }
-        internal static Process playMedia(string inf1, int monitorNumber)
+        internal static Process playMedia(string inf1,GrabTube.ViewModels.Options options)
         {
             if (!File.Exists(inf1)) return null;
 
             Process process = new Process();
+            var swD3dfs = (options.D3dfs) ? " /d3dfs" : "";
+            var swMon = " /monitor " + options.MonitorNumber.ToString();
             // Configure the process using the StartInfo properties.
             process.StartInfo.FileName = Constants.GetMPCPath();// @"C:\Program Files (x86)\K-Lite Codec Pack\MPC-HC64\mpc-hc64.exe";
-            process.StartInfo.Arguments = string.Format("\"{0}\" /fullscreen /nofocus /play /close /monitor " + monitorNumber.ToString(), inf1);
+            process.StartInfo.Arguments = string.Format("\"{0}\" /fullscreen /nofocus /play /close" + swMon + swD3dfs, inf1);
             process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
             process.Start();
             return process;
