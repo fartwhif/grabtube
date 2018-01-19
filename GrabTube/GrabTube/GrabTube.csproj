@@ -53,6 +53,9 @@
       <HintPath>..\packages\HtmlAgilityPack.1.6.4\lib\Net45\HtmlAgilityPack.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="HttpMachine">
+      <HintPath>..\..\httpmachine\src\HttpMachine\bin\Debug\HttpMachine.dll</HintPath>
+    </Reference>
     <Reference Include="Interop.SHDocVw">
       <HintPath>..\..\WatiN-2.1.0.1196\bin\net40\Interop.SHDocVw.dll</HintPath>
       <EmbedInteropTypes>False</EmbedInteropTypes>
@@ -126,6 +129,7 @@
     <Compile Include="Cookies.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Server.cs" />
     <Compile Include="ViewModels\AboutWindowPresenter.cs" />
     <Compile Include="ViewModels\Converters\IntegerToStringValueConverter.cs" />
     <Compile Include="ViewModels\Converters\TwoStringValueConverter.cs" />
@@ -204,6 +208,9 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="server\app.js" />
+    <EmbeddedResource Include="server\jquery.min.js" />
+    <EmbeddedResource Include="server\stream.html" />
     <Resource Include="Resources\Images\swirl2.png" />
     <Resource Include="convertHTML\copied.txt" />
     <Content Include="ffmpeg.exe">

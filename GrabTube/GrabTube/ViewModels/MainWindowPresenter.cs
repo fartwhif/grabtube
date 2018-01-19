@@ -1004,6 +1004,122 @@ After Login is complete close the browser window.    To forego this process and 
                 //Stop();
             }
         }
+
+        private void FeedWatchServerStart()
+        {
+            (new Thread((r) => { FeedWatchServer(); }) { ApartmentState = ApartmentState.STA, Priority = ThreadPriority.BelowNormal }).Start();
+        }
+        private void FeedWatchServer()
+        {
+            Busy = true;
+            cancelled = false;
+            var pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "subscriptions", Type = 2, Url = Constants.subscriptionsUrl });
+            using (var ie = new IE(Constants.showBrowser))
+            {
+                ie.Visible = false;
+                using (var server = new Server())
+                {
+                    (new Thread((r) =>
+                    {
+                        server.Listen(() =>
+                        {
+                            //client asking if "next" button should be enabled
+                            return false;
+                        }, () =>
+                        {
+                            //client finished playing
+                            //var vid = pl.Videos.Where(k => !k.Watched).FirstOrDefault();
+                            //if (vid != null)
+                            //{
+                            //}
+                        });
+
+                        while (true)
+                        {
+                            if (!server.Playing)
+                            {
+                                var vid = pl.Videos.Where(k => !k.Watched).FirstOrDefault();
+                                if (vid != null)
+                                {
+                                    server.FilePath = vid.FilePath;
+                                    server.Reset = true;
+                                    server.Playing = true;
+                                    //vid.Watched = true;
+                                    Support.updateVideoData(db, vid);
+                                    RefreshLists(false, SelectedPlaylist, vid);
+                                }
+                            }
+                            Thread.Sleep(1000);
+                            if (cancelled) return;
+                        }
+                    }) { ApartmentState = ApartmentState.STA }).Start();
+                    DateTime tim = DateTime.Now - new TimeSpan(100, 0, 0);
+                    TimeSpan goodround = new TimeSpan(0, 10, 0);
+                    TimeSpan goodness = TimeSpan.Zero;
+                    TimeSpan futureGoodness = TimeSpan.Zero;
+                    int good = 0;
+                    while (true)
+                    {
+                        if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
+
+                        var timeVidListGrabbed = DateTime.Now;
+                        var decider = new ConfirmGetVid((vidid) =>
+                        {
+
+                            var vidTimeStamp = (vidid.UploadedTimeOffset != TimeSpan.MaxValue) ? timeVidListGrabbed - vidid.UploadedTimeOffset : timeVidListGrabbed;
+
+                            //futureGoodness = new TimeSpan(0, 0, pl.Videos.Where(k => !k.Watched).Sum(k => k.Length));
+
+                            var vidGraph1 = pl.Videos.Where(k => !k.Watched).ToList();
+                            vidGraph1.Add(new Vid() { Url = vidid.url, UploadedDT = vidTimeStamp });
+                            vidGraph1 = vidGraph1.OrderByDescending(k => k.UploadedDT).ToList();
+
+                            var timeIn = TimeSpan.Zero;
+
+                            foreach (var r in vidGraph1)
+                            {
+                                if (r.Url.Contains(vidid.url))
+                                    break;
+                                timeIn = timeIn.Add(r.LengthTS);
+                            }
+
+
+                            //if (futureGoodness < goodround)
+                            //    return true;
+                            if (timeIn < goodround)
+                                return true;
+
+                            return false;
+                        });
+
+                        timeVidListGrabbed = DateTime.Now;
+                        GrabList(ie, pl, 1, new GotVid((vid) =>
+                        {
+                            return true;
+                            //if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }
+                            //good++;
+                            //goodness += vid.LengthTS;
+                            //futureGoodness = new TimeSpan(0, 0, pl.Videos.Where(k => !k.Watched).Sum(k => k.Length));
+                            //return (futureGoodness < goodround) ? true : false;
+                        }), false, decider);
+                        if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
+                        Thread.Sleep(1100);
+                        updates.Enqueue(new Update() { vid = null, pl = pl, d = 0, blurb = "Waiting for new videos." });
+                        FeedWatchCanceller.WaitOne(30000);
+                        pl.Status = string.Empty;
+                        RefreshLists(false, pl);
+                        goodness = TimeSpan.Zero;
+                        good = 0;
+                        futureGoodness = TimeSpan.Zero;
+                        if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
+                    }
+                }
+            }
+
+            ;
+
+
+        }
         private void FeedWatch()
         {
             if (Constants.GetMPCPath() == null)

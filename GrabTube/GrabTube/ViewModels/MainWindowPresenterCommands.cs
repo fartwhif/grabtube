@@ -30,6 +30,8 @@ namespace GrabTube.ViewModels
 
         bool CanOptions { get { return true; } } RelayCommand _OptionsCommand; public ICommand OptionsCommand { get { if (_OptionsCommand == null) { _OptionsCommand = new RelayCommand(param => this.Options(), param => this.CanOptions); } return _OptionsCommand; } }
 
-       
+        bool CanFeedWatchServer { get { return !Busy; } } RelayCommand _FeedWatchServerCommand; public ICommand FeedWatchServerCommand { get { if (_FeedWatchServerCommand == null) { _FeedWatchServerCommand = new RelayCommand(param => this.FeedWatchServerStart(), param => this.CanFeedWatchServer); } return _FeedWatchServerCommand; } }
+
+
     }
 }

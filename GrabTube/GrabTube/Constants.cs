@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -36,5 +37,128 @@ namespace GrabTube
         }
         public const bool browserInProc = true;
         public const bool showBrowser = false;
+
+        public class FileServer
+        {
+            public enum Files
+            {
+                AppJs,
+                Jquery,
+                StreamingPage
+            }
+            public static byte[] GetFileBytes(Files which)
+            {
+                switch (which)
+                {
+                    case Files.AppJs:
+                        return AppJsBytes;
+                    case Files.Jquery:
+                        return JQueryBytes;
+                    case Files.StreamingPage:
+                        return StreamingPageBytes;
+                }
+                return null;
+            }
+            public static string GetFileString(Files which)
+            {
+                switch (which)
+                {
+                    case Files.AppJs:
+                        return AppJs;
+                    case Files.Jquery:
+                        return JQuery;
+                    case Files.StreamingPage:
+                        return StreamingPage;
+                }
+                return null;
+            }
+            private static string _AppJs = null;
+            private static byte[] _AppJsBytes = null;
+            public static byte[] AppJsBytes
+            {
+                get
+                {
+                    if (_AppJsBytes != null)
+                        return _AppJsBytes;
+                    _AppJsBytes = Encoding.UTF8.GetBytes(AppJs);
+                    return _AppJsBytes;
+                }
+            }
+            public static string AppJs
+            {
+                get
+                {
+                    if (_AppJs != null)
+                        return _AppJs;
+                    var assembly = Assembly.GetExecutingAssembly();
+                    using (Stream stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".server.app.js"))
+                    using (StreamReader reader = new StreamReader(stream))
+                    {
+                        var file = reader.ReadToEnd();
+                        _AppJs = file;
+
+                        return _AppJs;
+                    }
+                }
+            }
+            private static string _JQuery = null;
+            private static byte[] _JQueryBytes = null;
+            public static byte[] JQueryBytes
+            {
+                get
+                {
+                    if (_JQueryBytes != null)
+                        return _JQueryBytes;
+                    _JQueryBytes = Encoding.UTF8.GetBytes(JQuery);
+                    return _JQueryBytes;
+                }
+            }
+            public static string JQuery
+            {
+                get
+                {
+                    if (_JQuery != null)
+                        return _JQuery;
+                    var assembly = Assembly.GetExecutingAssembly();
+                    using (Stream stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".server.jquery.min.js"))
+                    using (StreamReader reader = new StreamReader(stream))
+                    {
+                        var file = reader.ReadToEnd();
+                        _JQuery = file;
+
+                        return _JQuery;
+                    }
+                }
+            }
+            private static string _StreamingPage = null;
+            private static byte[] _StreamingPageBytes = null;
+            public static byte[] StreamingPageBytes
+            {
+                get
+                {
+                    if (_StreamingPageBytes != null)
+                        return _StreamingPageBytes;
+                    _StreamingPageBytes = Encoding.UTF8.GetBytes(StreamingPage);
+                    return _StreamingPageBytes;
+                }
+            }
+            public static string StreamingPage
+            {
+                get
+                {
+                    if (_StreamingPage != null)
+                        return _StreamingPage;
+                    var assembly = Assembly.GetExecutingAssembly();
+                    using (Stream stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".server.stream.html"))
+                    using (StreamReader reader = new StreamReader(stream))
+                    {
+                        var file = reader.ReadToEnd();
+                        _StreamingPage = file;
+
+                        return _StreamingPage;
+                    }
+                }
+            }
+        }
     }
 }

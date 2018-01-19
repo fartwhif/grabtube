@@ -1,4 +1,5 @@
 ﻿using GrabTube.ViewModels;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -75,6 +76,19 @@ namespace GrabTube.Views
             if (sender == null) return;
             var col = (GridViewColumnHeader)sender;
             ViewModel.ListsColumnClicked(col);
+        }
+
+        private void btnWeb_Click_1(object sender, RoutedEventArgs e)
+        {
+            //if (Directory.Exists())
+            //{
+            //    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo()
+            //    {
+            //        FileName = "C:\\teste",
+            //        UseShellExecute = true,
+            //        Verb = "open"
+            //    });
+            //}
         }
 
        

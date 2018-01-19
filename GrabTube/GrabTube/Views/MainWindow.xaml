@@ -18,6 +18,7 @@
                 <MenuItem Header="Gather Lists" Command="{Binding GatherListsCommand}"/>
                 <MenuItem Header="Start" Command="{Binding StartCommand}"/>
                 <MenuItem Header="FeedWatch" Command="{Binding FeedWatchCommand}"/>
+                <MenuItem Header="FeedWatch Server" Command="{Binding FeedWatchServerCommand}"/>
                 <MenuItem Header="Cancel" Command="{Binding CancelCommand}"/>
                 <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
             </MenuItem>
@@ -171,6 +172,13 @@
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <Button Content="Web" Name="btnWeb" Click="btnWeb_Click"  Tag="{Binding .}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Open Folder">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Web" Name="btnWeb" Click="btnWeb_Click_1" Tag="{Binding .}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
