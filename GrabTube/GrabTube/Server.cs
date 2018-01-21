@@ -1,6 +1,7 @@
 ﻿using HttpMachine;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
@@ -14,6 +15,7 @@ using System.Web;
 
 namespace GrabTube
 {
+
     internal class Server : IDisposable
     {
         public void Dispose()
@@ -21,95 +23,43 @@ namespace GrabTube
             server.ContinueListen = false;
             server.server.Stop();
         }
-        public string FilePath = string.Empty;
+
         SocketServer server = null;
-        public bool Playing = true;
-        private class ClientUpdate
+        YoutubePlaylist pl = null;
+        private static Dictionary<string, string> GetCookies(Server.SocketServer.HttpRequest req)
         {
-            public bool Playing { get; set; }
-        }
-        private ClientUpdate ParseUpdate(string queryStr)
-        {
-            var cu = new ClientUpdate();
-            NameValueCollection data = HttpUtility.ParseQueryString(queryStr);
-            foreach (String s in data.AllKeys)
+            if (req.Headers.ContainsKey("Cookie"))
             {
-                if (s == "playing")
-                    Playing = (data[s] == "true");
+                return req.Headers["Cookie"].Split(';')
+                    .Where(i => i.Contains("="))
+                    .Select(i => i.Trim().Split('='))
+                    .ToDictionary(i => i.First(), i => i.Last());
             }
-            return cu;
+            return new Dictionary<string, string>();
         }
-        public class Availability
+        public void Listen(YoutubePlaylist pl)
         {
-            public bool MoreAvailable { get; set; }
-            public bool Reset { get; set; }
-        }
-        public bool Reset = false;
-        public void Listen(Func<bool> nextAvailableGetter, Action donePlaying)
-        {
-            //string fp = "E:\\from youtube\\Watch later\\Wretched - CRAZY AL PRESENTS_ CRAZY AL_S CHRISTMAS DEALS [IpMhunIqEe8].mp4";
+            this.pl = pl;
             server = new SocketServer();
             //server.onLogMessage += (what) => { Console.WriteLine(what); };
             server.RequestHandler = (req) =>
             {
                 try
                 {
-                    switch (req.Path)
+                    var cookies = GetCookies(req);
+                    if (!cookies.ContainsKey("session") || StrSvrMan.GetSession(cookies["session"]) == null)
                     {
-                        case "/":
-                            serveFile(Constants.FileServer.Files.StreamingPage, req.NetworkStream);
-                            break;
-                        case "/update":
-                            ParseUpdate(req.QueryString);
-                            var avail = new Availability() { MoreAvailable = nextAvailableGetter() };
-                            if (Reset)
-                            {
-                                Reset = false;
-                                avail.Reset = true;
-                            }
-                            serveContent(JsonConvert.SerializeObject(avail), req.NetworkStream);
-                            break;
-                        case "/jquery.min.js":
-                            serveFile(Constants.FileServer.Files.Jquery, req.NetworkStream);
-                            break;
-                        case "/app.js":
-                            serveFile(Constants.FileServer.Files.AppJs, req.NetworkStream);
-                            break;
-                        case "/stream.mp4":
-                            if (!File.Exists(FilePath))
-                            {
-                                var byaResp4 = Encoding.UTF8.GetBytes(@"HTTP/1.1 500 Server Error
+                        var newSess = StrSvrMan.GetSession();
+                        newSess.pl = this.pl;
+                        var sessset = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
+Set-Cookie: session=" + newSess.Name + @";path=/
+Location: /
 
 ");
-                                req.NetworkStream.Write(byaResp4, 0, byaResp4.Length);
-                                break;
-                            }
-                            using (var fs = File.Open(FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
-                            {
-                                var byaResp2 = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
-Content-Type: video/mp4
-Content-Length: " + fs.Length.ToString() + @"
-
-");
-                                req.NetworkStream.Write(byaResp2, 0, byaResp2.Length);
-                                while (fs.Position < fs.Length && req.Client.Connected)
-                                {
-                                    byte[] buf = new byte[8192];
-                                    int a = fs.Read(buf, 0, 8192);
-                                    if (a > 0)
-                                    {
-                                        req.NetworkStream.Write(buf, 0, a);
-                                    }
-                                }
-                            }
-                            break;
-                        default:
-                            var byaResp3 = Encoding.UTF8.GetBytes(@"HTTP/1.1 404 Not Found
-
-");
-                            req.NetworkStream.Write(byaResp3, 0, byaResp3.Length);
-                            break;
+                        req.NetworkStream.Write(sessset, 0, sessset.Length);
                     }
+                    else
+                        StrSvrMan.GetSession(cookies["session"]).HandleRequest(req);
                     if (req.Client.Connected)
                         req.NetworkStream.Dispose();
                 }
@@ -123,26 +73,8 @@ Content-Length: " + fs.Length.ToString() + @"
             };
             server.Listen();
         }
-        private static void serveContent(string content, NetworkStream ns, string contentType = "application/json")
-        {
-            var byaContent = Encoding.UTF8.GetBytes(content);
-            var byaResp = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
-Content-Type: " + contentType + @"
-Content-Length: " + byaContent.Length + @"
 
-" + content);
-            ns.Write(byaResp, 0, byaResp.Length);
-        }
-        private static void serveFile(Constants.FileServer.Files whichFile, NetworkStream ns)
-        {
-            var byaResp = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
-Content-Type: text/html
-Content-Length: " + Constants.FileServer.GetFileBytes(whichFile).Length + @"
-
-" + Constants.FileServer.GetFileString(whichFile));
-            ns.Write(byaResp, 0, byaResp.Length);
-        }
-        class SocketServer
+        public class SocketServer
         {
             public Action<HttpRequest> RequestHandler = null;
             public delegate void logDelegate(string what);

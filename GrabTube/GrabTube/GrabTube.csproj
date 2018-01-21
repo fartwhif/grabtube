@@ -130,6 +130,7 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Server.cs" />
+    <Compile Include="StrSvrMan.cs" />
     <Compile Include="ViewModels\AboutWindowPresenter.cs" />
     <Compile Include="ViewModels\Converters\IntegerToStringValueConverter.cs" />
     <Compile Include="ViewModels\Converters\TwoStringValueConverter.cs" />
@@ -208,6 +209,7 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="server\style.css" />
     <EmbeddedResource Include="server\app.js" />
     <EmbeddedResource Include="server\jquery.min.js" />
     <EmbeddedResource Include="server\stream.html" />

@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -1049,7 +1050,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 return lastID;
             }
         }
-        internal static Process playMedia(string inf1,GrabTube.ViewModels.Options options)
+        internal static Process playMedia(string inf1, GrabTube.ViewModels.Options options)
         {
             if (!File.Exists(inf1)) return null;
 
@@ -1377,6 +1378,9 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             }
         }
 
+
+
+
     }
     public class Vid : INotifyPropertyChanged
     {
@@ -1496,6 +1500,28 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             if (PropertyChanged != null)
             {
                 PropertyChanged(this, new PropertyChangedEventArgs(memberName));
+            }
+        }
+
+        private static readonly string salt = "V3L2oBHsHszVnigZTvKjEc9hY742UXpZIC9";
+
+        public bool Streamed { get; set; }
+        private string _ExternalId = null;
+        public string ExternalId
+        {
+            get
+            {
+                if (this.Url == null) return null;
+                if (this._ExternalId != null) return _ExternalId;
+                var md5 = MD5.Create();
+                byte[] inputBytes = Encoding.ASCII.GetBytes(this.Url + salt);
+                byte[] hash = md5.ComputeHash(inputBytes);
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < hash.Length; i++)
+                    sb.Append(hash[i].ToString("X2"));
+                var t= sb.ToString();
+                _ExternalId = t;
+                return t;
             }
         }
     }

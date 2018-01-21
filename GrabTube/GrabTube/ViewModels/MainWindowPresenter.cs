@@ -1019,45 +1019,11 @@ After Login is complete close the browser window.    To forego this process and 
                 ie.Visible = false;
                 using (var server = new Server())
                 {
-                    (new Thread((r) =>
-                    {
-                        server.Listen(() =>
-                        {
-                            //client asking if "next" button should be enabled
-                            return false;
-                        }, () =>
-                        {
-                            //client finished playing
-                            //var vid = pl.Videos.Where(k => !k.Watched).FirstOrDefault();
-                            //if (vid != null)
-                            //{
-                            //}
-                        });
-
-                        while (true)
-                        {
-                            if (!server.Playing)
-                            {
-                                var vid = pl.Videos.Where(k => !k.Watched).FirstOrDefault();
-                                if (vid != null)
-                                {
-                                    server.FilePath = vid.FilePath;
-                                    server.Reset = true;
-                                    server.Playing = true;
-                                    //vid.Watched = true;
-                                    Support.updateVideoData(db, vid);
-                                    RefreshLists(false, SelectedPlaylist, vid);
-                                }
-                            }
-                            Thread.Sleep(1000);
-                            if (cancelled) return;
-                        }
-                    }) { ApartmentState = ApartmentState.STA }).Start();
                     DateTime tim = DateTime.Now - new TimeSpan(100, 0, 0);
                     TimeSpan goodround = new TimeSpan(0, 10, 0);
                     TimeSpan goodness = TimeSpan.Zero;
                     TimeSpan futureGoodness = TimeSpan.Zero;
-                    int good = 0;
+                    server.Listen(pl);
                     while (true)
                     {
                         if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
@@ -1070,7 +1036,7 @@ After Login is complete close the browser window.    To forego this process and 
 
                             //futureGoodness = new TimeSpan(0, 0, pl.Videos.Where(k => !k.Watched).Sum(k => k.Length));
 
-                            var vidGraph1 = pl.Videos.Where(k => !k.Watched).ToList();
+                            var vidGraph1 = pl.Videos.Where(k => !k.Streamed).ToList();
                             vidGraph1.Add(new Vid() { Url = vidid.url, UploadedDT = vidTimeStamp });
                             vidGraph1 = vidGraph1.OrderByDescending(k => k.UploadedDT).ToList();
 
@@ -1109,7 +1075,6 @@ After Login is complete close the browser window.    To forego this process and 
                         pl.Status = string.Empty;
                         RefreshLists(false, pl);
                         goodness = TimeSpan.Zero;
-                        good = 0;
                         futureGoodness = TimeSpan.Zero;
                         if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                     }

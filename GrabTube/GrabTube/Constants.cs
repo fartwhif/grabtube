@@ -44,12 +44,15 @@ namespace GrabTube
             {
                 AppJs,
                 Jquery,
-                StreamingPage
+                StreamingPage,
+                style
             }
             public static byte[] GetFileBytes(Files which)
             {
                 switch (which)
                 {
+                    case Files.style:
+                        return StyleBytes;
                     case Files.AppJs:
                         return AppJsBytes;
                     case Files.Jquery:
@@ -63,6 +66,8 @@ namespace GrabTube
             {
                 switch (which)
                 {
+                    case Files.style:
+                        return Style;
                     case Files.AppJs:
                         return AppJs;
                     case Files.Jquery:
@@ -71,6 +76,35 @@ namespace GrabTube
                         return StreamingPage;
                 }
                 return null;
+            }
+            private static string _Style = null;
+            private static byte[] _StyleBytes = null;
+            public static byte[] StyleBytes
+            {
+                get
+                {
+                    if (_StyleBytes != null)
+                        return _StyleBytes;
+                    _StyleBytes = Encoding.UTF8.GetBytes(Style);
+                    return _StyleBytes;
+                }
+            }
+            public static string Style
+            {
+                get
+                {
+                    if (_Style != null)
+                        return _Style;
+                    var assembly = Assembly.GetExecutingAssembly();
+                    using (Stream stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".server.style.css"))
+                    using (StreamReader reader = new StreamReader(stream))
+                    {
+                        var file = reader.ReadToEnd();
+                        _Style = file;
+
+                        return _Style;
+                    }
+                }
             }
             private static string _AppJs = null;
             private static byte[] _AppJsBytes = null;
