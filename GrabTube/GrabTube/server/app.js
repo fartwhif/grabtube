@@ -1,4 +1,5 @@
 function next() {
+    $("#nextBtn").prop("disabled", true);
     if (choices && choices.length > 1) {
         vid = choices[0];
         $('#streamPlayer source').attr('src', "stream.mp4?vid=" + vid);
