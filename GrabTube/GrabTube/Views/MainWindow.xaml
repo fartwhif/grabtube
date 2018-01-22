@@ -18,7 +18,7 @@
                 <MenuItem Header="Gather Lists" Command="{Binding GatherListsCommand}"/>
                 <MenuItem Header="Start" Command="{Binding StartCommand}"/>
                 <MenuItem Header="FeedWatch" Command="{Binding FeedWatchCommand}"/>
-                <MenuItem Header="FeedWatch Server" Command="{Binding FeedWatchServerCommand}"/>
+                <MenuItem Header="FeedWatch Streaming Server" Command="{Binding FeedWatchServerCommand}"/>
                 <MenuItem Header="Cancel" Command="{Binding CancelCommand}"/>
                 <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
             </MenuItem>

@@ -1023,7 +1023,7 @@ After Login is complete close the browser window.    To forego this process and 
                     TimeSpan goodround = new TimeSpan(0, 10, 0);
                     TimeSpan goodness = TimeSpan.Zero;
                     TimeSpan futureGoodness = TimeSpan.Zero;
-                    server.Listen(pl);
+                    server.Listen(Settings,pl);
                     while (true)
                     {
                         if (cancelled) { pl.Status = string.Empty; Busy = false; return; }

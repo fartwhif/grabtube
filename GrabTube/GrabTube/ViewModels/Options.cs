@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -12,8 +13,12 @@ namespace GrabTube.ViewModels
         public int MonitorNumber { get; set; }
         public bool D3dfs { get; set; }
         public bool DefaultVidDev { get; set; }
+        public int FeedWatchServerPort { get; set; }
+        public string FeedWatchServerListenIP { get; set; }
         public Options()
         {
+            FeedWatchServerListenIP = "0.0.0.0";
+            FeedWatchServerPort = 80;
             MonitorNumber = 1;
             D3dfs = false;
         }
@@ -21,6 +26,8 @@ namespace GrabTube.ViewModels
         {
             try
             {
+                cfg.Set("FeedWatchServerListenIP", FeedWatchServerListenIP);
+                cfg.Set("FeedWatchServerPort", FeedWatchServerPort);
                 cfg.Set("MonitorNumber", MonitorNumber);
                 cfg.Set("D3dfs", D3dfs);
                 cfg.Set("DefaultVidDev", D3dfs);
@@ -34,6 +41,17 @@ namespace GrabTube.ViewModels
         {
             try
             {
+                FeedWatchServerListenIP = cfg.Get<string>("FeedWatchServerListenIP");
+                if (string.IsNullOrEmpty(FeedWatchServerListenIP))
+                    FeedWatchServerListenIP = "0.0.0.0";
+                IPAddress r = null;
+                if (!IPAddress.TryParse(FeedWatchServerListenIP, out r))
+                    FeedWatchServerListenIP = "0.0.0.0";
+                FeedWatchServerPort = cfg.Get<int>("FeedWatchServerPort");
+                if (FeedWatchServerPort == 0)
+                    FeedWatchServerPort = 80;
+                if (FeedWatchServerPort > 65534)
+                    FeedWatchServerPort = 80;
                 MonitorNumber = cfg.Get<int>("MonitorNumber");
                 D3dfs = cfg.Get<bool>("D3dfs");
                 D3dfs = cfg.Get<bool>("DefaultVidDev");

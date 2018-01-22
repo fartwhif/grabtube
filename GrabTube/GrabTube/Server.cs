@@ -1,4 +1,5 @@
-﻿using HttpMachine;
+﻿using GrabTube.ViewModels;
+using HttpMachine;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Concurrent;
@@ -21,7 +22,12 @@ namespace GrabTube
         public void Dispose()
         {
             server.ContinueListen = false;
-            server.server.Stop();
+            try
+            {
+                server.server.Stop();
+            }
+            catch(Exception ex) { }
+            StrSvrMan.Shutdown = true;
         }
 
         SocketServer server = null;
@@ -37,8 +43,9 @@ namespace GrabTube
             }
             return new Dictionary<string, string>();
         }
-        public void Listen(YoutubePlaylist pl)
+        public void Listen(Options Settings, YoutubePlaylist pl)
         {
+            StrSvrMan.Shutdown = false;
             this.pl = pl;
             server = new SocketServer();
             //server.onLogMessage += (what) => { Console.WriteLine(what); };
@@ -51,12 +58,7 @@ namespace GrabTube
                     {
                         var newSess = StrSvrMan.GetSession();
                         newSess.pl = this.pl;
-                        var sessset = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
-Set-Cookie: session=" + newSess.Name + @";path=/
-Location: /
-
-");
-                        req.NetworkStream.Write(sessset, 0, sessset.Length);
+                        newSess.HandleRequest(req, new Tuple<string, string>[] { new Tuple<string, string>("Set-Cookie", "session=" + newSess.Name + @";path=/") });
                     }
                     else
                         StrSvrMan.GetSession(cookies["session"]).HandleRequest(req);
@@ -71,7 +73,7 @@ Location: /
                     //Console.WriteLine(ex.Message);
                 }
             };
-            server.Listen();
+            server.Listen(Settings);
         }
 
         public class SocketServer
@@ -86,12 +88,12 @@ Location: /
             }
             public bool ContinueListen = true;
             public TcpListener server = null;
-            public void Listen()
+            public void Listen(Options settings)
             {
 
                 try
                 {
-                    server = new TcpListener(IPAddress.Parse("0.0.0.0"), 80);
+                    server = new TcpListener(IPAddress.Parse(settings.FeedWatchServerListenIP), settings.FeedWatchServerPort);
                     server.Start();
 
                 }
@@ -142,32 +144,50 @@ Location: /
                 }
             }
             // Process the client connection.
-            public void DoAcceptTcpClientCallback(IAsyncResult ar)
+            public void DoAcceptTcpClientCallback(IAsyncResult iar)
             {
                 // Get the listener that handles the client request.
-                TcpListener listener = (TcpListener)ar.AsyncState;
-                // End the operation and display the received data on 
-                // the console.
-                TcpClient client = listener.EndAcceptTcpClient(ar);
-                new Thread((r) =>
+                //TcpListener listener = (TcpListener)ar.AsyncState;
+
+                TcpListener l = (TcpListener)iar.AsyncState;
+                TcpClient c;
+                try
                 {
-                    try
+                    c = l.EndAcceptTcpClient(iar);
+                    new Thread((r) =>
                     {
-                        parlay((TcpClient)r);
-                    }
-                    catch (Exception ex)
-                    {
-                        if (client.Connected)
-                            try { client.Close(); }
-                            catch { }
-                        log(ex.Message);
-                    }
-                }).Start(client);
-                // Process the connection here. (Add the client to a
-                // server table, read data, etc.)
-                //Console.WriteLine("Client connected completed");
-                // Signal the calling thread to continue.
-                tcpClientConnected.Set();
+                        try
+                        {
+                            parlay((TcpClient)c);
+                        }
+                        catch (Exception ex)
+                        {
+                            if (c.Connected)
+                                try { c.Close(); }
+                                catch { }
+                            log(ex.Message);
+                        }
+                    }).Start(c);
+                    tcpClientConnected.Set();
+                }
+                catch (SocketException ex)
+                {
+                    //Console.WriteLine("Error accepting TCP connection: {0}", ex.Message);
+
+                    // unrecoverable
+                    //_doneEvent.Set();
+                    tcpClientConnected.Set();
+                    return;
+                }
+                catch (ObjectDisposedException)
+                {
+                    // The listener was Stop()'d, disposing the underlying socket and
+                    // triggering the completion of the callback. We're already exiting,
+                    // so just return.
+                    //Console.WriteLine("Listen canceled.");
+                    tcpClientConnected.Set();
+                    return;
+                }
             }
             private void parlay(TcpClient clnt)
             {

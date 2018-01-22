@@ -34,8 +34,8 @@ namespace GrabTube.Views
 
         private void NumericEditPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            bool isNumPadNumeric = (e.Key >= Key.NumPad0 && e.Key <= Key.NumPad9) || e.Key == Key.Decimal;
-            bool isNumeric = (e.Key >= Key.D0 && e.Key <= Key.D9) || e.Key == Key.OemPeriod;
+            bool isNumPadNumeric = (e.Key >= Key.NumPad0 && e.Key <= Key.NumPad9);// || e.Key == Key.Decimal;
+            bool isNumeric = (e.Key >= Key.D0 && e.Key <= Key.D9);// || e.Key == Key.OemPeriod;
 
             if ((isNumeric || isNumPadNumeric) && Keyboard.Modifiers != ModifierKeys.None)
             {

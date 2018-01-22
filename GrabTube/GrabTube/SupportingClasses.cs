@@ -529,6 +529,20 @@ namespace GrabTube
             process.WaitForExit();// Waits here for the process to exit.
             progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 100);
         }
+        public static void vidTranscodeLow(string inf, string ouf, Func<string, double, bool> progress)
+        {
+            Process process = new Process();
+            // Configure the process using the StartInfo properties.
+            process.StartInfo.FileName = "ffmpeg.exe";
+            process.StartInfo.Arguments = string.Format("-i \"{0}\" -acodec copy -profile:v baseline -vcodec libx264 -level:v 1.2 -vf scale=256:144 \"{1}\"", inf, ouf);
+            progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 0);
+            process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
+            process.Start();
+            process.PriorityClass = ProcessPriorityClass.BelowNormal;
+            process.WaitForExit();// Waits here for the process to exit.
+            progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 100);
+        }
+
         internal static string GetVideoUrlFromId(string videoId)
         {
             var t = videoId.Trim();
@@ -1519,10 +1533,57 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < hash.Length; i++)
                     sb.Append(hash[i].ToString("X2"));
-                var t= sb.ToString();
+                var t = sb.ToString();
                 _ExternalId = t;
                 return t;
             }
         }
+
+        public string FilePathByBitrate(Bitrate bitrate)
+        {
+            switch (bitrate)
+            {
+                case Bitrate.High:
+                    return FilePath;
+                case Bitrate.Low:
+                    return Path.GetDirectoryName(FilePath) + "\\" + Path.GetFileNameWithoutExtension(FilePath) + ".low.mp4";
+                //case Bitrate.SoundOnly:
+                //    return Path.GetDirectoryName(FilePath) + Path.GetFileNameWithoutExtension(FilePath) + ".aac";
+            }
+            return string.Empty;
+        }
+
+        public void EnsureQuality(Bitrate bitrate)
+        {
+            if (!File.Exists(FilePath)) return;
+            var fp = FilePathByBitrate(bitrate);
+            var fileLock = fp + ".lock";
+            DateTime st = DateTime.Now;
+
+            if (bitrate == Bitrate.Low)
+            {
+                lock (lockLow)
+                {
+                    if (!File.Exists(fp))
+                    {
+                        Support.vidTranscodeLow(FilePath, fp, (t, g) => { return true; });
+                        File.SetCreationTime(fp, UploadedDT);
+                        File.SetLastWriteTime(fp, UploadedDT);
+                        File.SetLastAccessTime(fp, DateTime.Now);
+                    }
+                }
+            }
+
+
+        }
+        public object lockLow = new object();
+        //public object lockSoundOnly = new object();
+
+    }
+    public enum Bitrate
+    {
+        High,
+        Low,
+        //SoundOnly
     }
 }
