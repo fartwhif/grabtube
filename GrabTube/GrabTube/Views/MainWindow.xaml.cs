@@ -1,5 +1,7 @@
 ﻿using GrabTube.ViewModels;
+using System;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -80,15 +82,13 @@ namespace GrabTube.Views
 
         private void btnWeb_Click_1(object sender, RoutedEventArgs e)
         {
-            //if (Directory.Exists())
-            //{
-            //    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo()
-            //    {
-            //        FileName = "C:\\teste",
-            //        UseShellExecute = true,
-            //        Verb = "open"
-            //    });
-            //}
+            try
+            {
+                var vid = (Vid)((FrameworkElement)sender).Tag;
+                if (!File.Exists(vid.FilePath)) return;
+                Process.Start("explorer.exe", "/select, \"" + vid.FilePath + "\"");
+            }
+            catch (Exception ex) { }
         }
 
        

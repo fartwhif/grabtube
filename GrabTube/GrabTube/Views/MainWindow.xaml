@@ -175,10 +175,10 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Open Folder">
+                                <GridViewColumn Header="Find">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Content="Web" Name="btnWeb" Click="btnWeb_Click_1" Tag="{Binding .}"/>
+                                            <Button Content="Find" Name="btnWeb" Click="btnWeb_Click_1" Tag="{Binding .}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
