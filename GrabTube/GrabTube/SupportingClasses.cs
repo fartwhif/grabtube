@@ -328,20 +328,17 @@ namespace GrabTube
             if (maxFramerate > 0)
                 selection = selection.Where(k => k.FrameRate == maxFramerate);
 
-            video = selection.FirstOrDefault(info => info.Resolution == 1080); if (video != null) return GetPreferredFormat(video, selection);
-            video = selection.FirstOrDefault(info => info.Resolution == 720); if (video != null) return GetPreferredFormat(video, selection);
-            video = selection.FirstOrDefault(info => info.Resolution == 480); if (video != null) return GetPreferredFormat(video, selection);
-            video = selection.FirstOrDefault(info => info.Resolution == 360); if (video != null) return GetPreferredFormat(video, selection);
-            video = selection.FirstOrDefault(info => info.Resolution == 240); if (video != null) return GetPreferredFormat(video, selection);
-            video = selection.FirstOrDefault(info => info.Resolution == 144); if (video != null) return GetPreferredFormat(video, selection);
-            video = selection.FirstOrDefault(info => info.Resolution == 0); if (video != null) return GetPreferredFormat(video, selection);
+            var maxRes = selection.GroupBy(k => k.Resolution).Select(k => k.First()).Max(k => k.Resolution);
+
+            if (maxRes > 0)
+                selection = selection.Where(k => k.Resolution == maxRes);
+
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mp4); if (video != null) return video;
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.WebM); if (video != null) return video;
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mobile); if (video != null) return video;
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Flash); if (video != null) return video;
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Unknown); if (video != null) return video;
             return selection.FirstOrDefault();
-        }
-        public static VideoInfo GetPreferredFormat(VideoInfo bestQuality, IEnumerable<VideoInfo> selection)
-        {
-            VideoInfo video = null;
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mp4 && info.Resolution == bestQuality.Resolution); if (video != null) return video;
-            return bestQuality;
         }
         public static string MakeValidFileName(Vid vid)
         {
@@ -381,6 +378,9 @@ namespace GrabTube
         public const string validFileChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ _-[].01234567890";
         public static string MakeValidFileName(VideoInfo vid, string url)
         {
+            var normalUrl = "";
+            if (DownloadUrlResolver.TryNormalizeYoutubeUrl(url, out normalUrl))
+                url = normalUrl;
             return MakeVideoFileNameSuggestion(vid.Author, vid.Title, GetVideoIdFromUrl(url));
             //return MakeValidFileName(string.Format("{0} - {1}", vid.Author, vid.Title)) + " [" + GetVideoIdFromUrl(url) + "]";
         }
