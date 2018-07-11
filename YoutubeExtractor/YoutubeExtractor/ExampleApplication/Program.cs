@@ -88,8 +88,8 @@ namespace ExampleApplication
         private static void Main()
         {
             // Our test youtube link
-            const string link = "https://www.youtube.com/watch?v=YQHsXMglC9A";
-
+            //const string link = "https://www.youtube.com/watch?v=YQHsXMglC9A";
+            const string link = "https://youtu.be/JoxzinKG6XU";
             /*
              * Get the available video formats.
              * We'll work with them in the video and audio download examples.

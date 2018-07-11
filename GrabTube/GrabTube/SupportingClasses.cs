@@ -322,6 +322,12 @@ namespace GrabTube
         public static VideoInfo GetBest(IEnumerable<VideoInfo> selection)
         {
             VideoInfo video = null;
+
+            var maxFramerate = selection.GroupBy(k => k.FrameRate).Select(k => k.First()).Max(k=>k.FrameRate);
+
+            if (maxFramerate > 0)
+                selection = selection.Where(k => k.FrameRate == maxFramerate);
+
             video = selection.FirstOrDefault(info => info.Resolution == 1080); if (video != null) return GetPreferredFormat(video, selection);
             video = selection.FirstOrDefault(info => info.Resolution == 720); if (video != null) return GetPreferredFormat(video, selection);
             video = selection.FirstOrDefault(info => info.Resolution == 480); if (video != null) return GetPreferredFormat(video, selection);

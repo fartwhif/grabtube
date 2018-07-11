@@ -7,68 +7,82 @@ namespace YoutubeExtractor
         public VideoInfo() { }
         internal static IEnumerable<VideoInfo> Defaults = new List<VideoInfo>
         {
-            /* Non-adaptive */
-            new VideoInfo(5, VideoType.Flash, 240, false, AudioType.Mp3, 64, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(6, VideoType.Flash, 270, false, AudioType.Mp3, 64, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(13, VideoType.Mobile, 0, false, AudioType.Aac, 0, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(17, VideoType.Mobile, 144, false, AudioType.Aac, 24, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(18, VideoType.Mp4, 360, false, AudioType.Aac, 96, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(22, VideoType.Mp4, 720, false, AudioType.Aac, 192, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(34, VideoType.Flash, 360, false, AudioType.Aac, 128, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(35, VideoType.Flash, 480, false, AudioType.Aac, 128, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(36, VideoType.Mobile, 240, false, AudioType.Aac, 38, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(37, VideoType.Mp4, 1080, false, AudioType.Aac, 192, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(38, VideoType.Mp4, 3072, false, AudioType.Aac, 192, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(43, VideoType.WebM, 360, false, AudioType.Vorbis, 128, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(44, VideoType.WebM, 480, false, AudioType.Vorbis, 128, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(45, VideoType.WebM, 720, false, AudioType.Vorbis, 192, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(46, VideoType.WebM, 1080, false, AudioType.Vorbis, 192, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
+ /* Non-adaptive */
+            new VideoInfo(5, VideoType.Flash, 240, false, AudioType.Mp3, 64, AdaptiveType.None),
+            new VideoInfo(6, VideoType.Flash, 270, false, AudioType.Mp3, 64, AdaptiveType.None),
+            new VideoInfo(13, VideoType.Mobile, 0, false, AudioType.Aac, 0, AdaptiveType.None),
+            new VideoInfo(17, VideoType.Mobile, 144, false, AudioType.Aac, 24, AdaptiveType.None),
+            new VideoInfo(18, VideoType.Mp4, 360, false, AudioType.Aac, 96, AdaptiveType.None),
+            new VideoInfo(22, VideoType.Mp4, 720, false, AudioType.Aac, 192, AdaptiveType.None),
+            new VideoInfo(34, VideoType.Flash, 360, false, AudioType.Aac, 128, AdaptiveType.None),
+            new VideoInfo(35, VideoType.Flash, 480, false, AudioType.Aac, 128, AdaptiveType.None),
+            new VideoInfo(36, VideoType.Mobile, 240, false, AudioType.Aac, 38, AdaptiveType.None),
+            new VideoInfo(37, VideoType.Mp4, 1080, false, AudioType.Aac, 192, AdaptiveType.None),
+            new VideoInfo(38, VideoType.Mp4, 3072, false, AudioType.Aac, 192, AdaptiveType.None),
+            new VideoInfo(43, VideoType.WebM, 360, false, AudioType.Vorbis, 128, AdaptiveType.None),
+            new VideoInfo(44, VideoType.WebM, 480, false, AudioType.Vorbis, 128, AdaptiveType.None),
+            new VideoInfo(45, VideoType.WebM, 720, false, AudioType.Vorbis, 192, AdaptiveType.None),
+            new VideoInfo(46, VideoType.WebM, 1080, false, AudioType.Vorbis, 192, AdaptiveType.None),
 
             /* 3d */
-            new VideoInfo(82, VideoType.Mp4, 360, true, AudioType.Aac, 96, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(83, VideoType.Mp4, 240, true, AudioType.Aac, 96, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(84, VideoType.Mp4, 720, true, AudioType.Aac, 152, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(85, VideoType.Mp4, 520, true, AudioType.Aac, 152, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(100, VideoType.WebM, 360, true, AudioType.Vorbis, 128, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(101, VideoType.WebM, 360, true, AudioType.Vorbis, 192, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(102, VideoType.WebM, 720, true, AudioType.Vorbis, 192, AdaptiveType.None,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
+            new VideoInfo(82, VideoType.Mp4, 360, true, AudioType.Aac, 96, AdaptiveType.None),
+            new VideoInfo(83, VideoType.Mp4, 240, true, AudioType.Aac, 96, AdaptiveType.None),
+            new VideoInfo(84, VideoType.Mp4, 720, true, AudioType.Aac, 152, AdaptiveType.None),
+            new VideoInfo(85, VideoType.Mp4, 520, true, AudioType.Aac, 152, AdaptiveType.None),
+            new VideoInfo(100, VideoType.WebM, 360, true, AudioType.Vorbis, 128, AdaptiveType.None),
+            new VideoInfo(101, VideoType.WebM, 360, true, AudioType.Vorbis, 192, AdaptiveType.None),
+            new VideoInfo(102, VideoType.WebM, 720, true, AudioType.Vorbis, 192, AdaptiveType.None),
 
             /* Adaptive (aka DASH) - Video */
-            new VideoInfo(133, VideoType.Mp4, 240, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(134, VideoType.Mp4, 360, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(135, VideoType.Mp4, 480, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(136, VideoType.Mp4, 720, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(137, VideoType.Mp4, 1080, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(138, VideoType.Mp4, 2160, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(160, VideoType.Mp4, 144, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(242, VideoType.WebM, 240, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(243, VideoType.WebM, 360, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(244, VideoType.WebM, 480, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(247, VideoType.WebM, 720, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(248, VideoType.WebM, 1080, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(264, VideoType.Mp4, 1440, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(271, VideoType.WebM, 1440, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(272, VideoType.WebM, 2160, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(278, VideoType.WebM, 144, false, AudioType.Unknown, 0, AdaptiveType.Video,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
+            new VideoInfo(133, VideoType.Mp4, 240, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(134, VideoType.Mp4, 360, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(135, VideoType.Mp4, 480, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(136, VideoType.Mp4, 720, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(137, VideoType.Mp4, 1080, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(138, VideoType.Mp4, 2160, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(160, VideoType.Mp4, 144, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(242, VideoType.WebM, 240, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(243, VideoType.WebM, 360, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(244, VideoType.WebM, 480, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(247, VideoType.WebM, 720, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(248, VideoType.WebM, 1080, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(264, VideoType.Mp4, 1440, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(271, VideoType.WebM, 1440, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(272, VideoType.WebM, 2160, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(278, VideoType.WebM, 144, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(302, VideoType.WebM, 720, false, AudioType.Unknown, 0, AdaptiveType.Video, 60),
+            new VideoInfo(303, VideoType.WebM, 1080, false, AudioType.Unknown, 0, AdaptiveType.Video, 60),
+            new VideoInfo(308, VideoType.WebM, 1440, false, AudioType.Unknown, 0, AdaptiveType.Video, 60),
+            new VideoInfo(313, VideoType.WebM, 2160, false, AudioType.Unknown, 0, AdaptiveType.Video),
+            new VideoInfo(315, VideoType.WebM, 2160, false, AudioType.Unknown, 0, AdaptiveType.Video, 60),
+            new VideoInfo(298, VideoType.Mp4, 720, false, AudioType.Unknown, 0, AdaptiveType.Video, 60),
+            new VideoInfo(299, VideoType.Mp4, 1080, false, AudioType.Unknown, 0, AdaptiveType.Video, 60),
+            new VideoInfo(266, VideoType.Mp4, 2160, false, AudioType.Unknown, 0, AdaptiveType.Video),
 
             /* Adaptive (aka DASH) - Audio */
-            new VideoInfo(139, VideoType.Mp4, 0, false, AudioType.Aac, 48, AdaptiveType.Audio,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(140, VideoType.Mp4, 0, false, AudioType.Aac, 128, AdaptiveType.Audio,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(141, VideoType.Mp4, 0, false, AudioType.Aac, 256, AdaptiveType.Audio,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(171, VideoType.WebM, 0, false, AudioType.Vorbis, 128, AdaptiveType.Audio,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty),
-            new VideoInfo(172, VideoType.WebM, 0, false, AudioType.Vorbis, 192, AdaptiveType.Audio,string.Empty, string.Empty, string.Empty, string.Empty, string.Empty)
+            new VideoInfo(139, VideoType.Mp4, 0, false, AudioType.Aac, 48, AdaptiveType.Audio),
+            new VideoInfo(140, VideoType.Mp4, 0, false, AudioType.Aac, 128, AdaptiveType.Audio),
+            new VideoInfo(141, VideoType.Mp4, 0, false, AudioType.Aac, 256, AdaptiveType.Audio),
+            new VideoInfo(171, VideoType.WebM, 0, false, AudioType.Vorbis, 128, AdaptiveType.Audio),
+            new VideoInfo(172, VideoType.WebM, 0, false, AudioType.Vorbis, 192, AdaptiveType.Audio),
+            new VideoInfo(249, VideoType.WebM, 0, false, AudioType.Opus, 50, AdaptiveType.Audio),
+            new VideoInfo(250, VideoType.WebM, 0, false, AudioType.Opus, 70, AdaptiveType.Audio),
+            new VideoInfo(251, VideoType.WebM, 0, false, AudioType.Opus, 160, AdaptiveType.Audio),
         };
 
         internal VideoInfo(int formatCode)
-            : this(formatCode, VideoType.Unknown, 0, false, AudioType.Unknown, 0, AdaptiveType.None, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty)
+            : this(formatCode, VideoType.Unknown, 0, false, AudioType.Unknown, 0, AdaptiveType.None, 0)
         { }
 
         internal VideoInfo(VideoInfo info)
-            : this(info.FormatCode, info.VideoType, info.Resolution, info.Is3D, info.AudioType, info.AudioBitrate, info.AdaptiveType, info.Keywords, info.AvgRating, info.Uploaded, info.Views, info.Length)
+            : this(info.FormatCode, info.VideoType, info.Resolution, info.Is3D, info.AudioType, info.AudioBitrate, info.AdaptiveType, info.FrameRate)
         { }
 
-        private VideoInfo(int formatCode, VideoType videoType, int resolution, bool is3D, AudioType audioType, int audioBitrate, AdaptiveType adaptiveType,
-            string keywords, string rating, string uploaded, string views, string length)
+        private VideoInfo(int formatCode, VideoType videoType, int resolution, bool is3D, AudioType audioType, int audioBitrate, AdaptiveType adaptiveType)
+            : this(formatCode, videoType, resolution, is3D, audioType, audioBitrate, adaptiveType, 0)
+        { }
+
+        private VideoInfo(int formatCode, VideoType videoType, int resolution, bool is3D, AudioType audioType, int audioBitrate, AdaptiveType adaptiveType, int frameRate)
         {
             this.FormatCode = formatCode;
             this.VideoType = videoType;
@@ -77,11 +91,7 @@ namespace YoutubeExtractor
             this.AudioType = audioType;
             this.AudioBitrate = audioBitrate;
             this.AdaptiveType = adaptiveType;
-            this.Keywords = keywords;
-            this.AvgRating = rating;
-            this.Uploaded = uploaded;
-            this.Views = views;
-            this.Length = length;
+            this.FrameRate = frameRate;
         }
 
 
@@ -90,6 +100,11 @@ namespace YoutubeExtractor
         public string Uploaded { get; set; }
         public string Views { get; set; }
         public string Length { get; set; }
+
+        /// <summary>
+        /// Gets the size of the stream in bytes.
+        /// </summary>
+        public long FileSize { get; internal set; }
 
 
         /// <summary>
@@ -175,6 +190,11 @@ namespace YoutubeExtractor
         public int Resolution { get; set; }
 
         /// <summary>
+        /// The frame rate of the video, usually 60 or 0 for unspecified.
+        /// </summary>
+        public int FrameRate { get; internal set; }
+
+        /// <summary>
         /// Gets the video title.
         /// </summary>
         public string Title { get; set; }
@@ -230,7 +250,8 @@ namespace YoutubeExtractor
 
         public override string ToString()
         {
-            return string.Format("Full Title: {0}, Type: {1}, Resolution: {2}p", this.Title + this.VideoExtension, this.VideoType, this.Resolution);
+            string frames = (FrameRate != 0) ? ", " + FrameRate.ToString() + " FPS" : "";
+            return string.Format("Full Title: {0}, Type: {1}, Resolution: {2}p" + frames, this.Title + this.VideoExtension, this.VideoType, this.Resolution);
         }
     }
 }

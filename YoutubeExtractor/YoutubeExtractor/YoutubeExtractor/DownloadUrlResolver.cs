@@ -5,6 +5,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using System.Diagnostics;
+using System.Xml;
 
 namespace YoutubeExtractor
 {
@@ -72,7 +73,7 @@ namespace YoutubeExtractor
         /// An error occurred while downloading the YouTube page html.
         /// </exception>
         /// <exception cref="YoutubeParseException">The Youtube page could not be parsed.</exception>
-        [DebuggerHidden]
+        //[DebuggerHidden]
         public static IEnumerable<VideoInfo> GetDownloadUrls(string videoUrl, bool decryptSignature = true)
         {
             if (videoUrl == null)
@@ -97,14 +98,54 @@ namespace YoutubeExtractor
                 string videoUploaded = GetUploaded(json);
                 string videoViews = GetViews(json);
                 string videoLength = GetLength(json);
-
+                string dashManifestUrl = GetDashManifest(json);
+                string htmlPlayerVersion = GetHtml5PlayerVersion(json);
                 string urlCoverArt = GetVideoURLCoverArt(json);
 
                 IEnumerable<ExtractionInfo> downloadUrls = ExtractDownloadUrls(json);
 
-                IEnumerable<VideoInfo> infos = GetVideoInfos(downloadUrls, videoTitle, videoAuthor, urlCoverArt, videoKeywords, videoAvgRating, videoUploaded, videoViews, videoLength).ToList();
+                List<VideoInfo> infos = GetVideoInfos(downloadUrls).ToList();
 
-                string htmlPlayerVersion = GetHtml5PlayerVersion(json);
+                infos.ForEach(k => {
+                    k.Title = videoTitle;
+                    //k.RequiresDecryption = requiresDecryption;
+                    //k.FileSize = fileSize;
+                    k.Author = videoAuthor;
+                    k.CoverArt = urlCoverArt;
+                    k.Keywords = videoKeywords;
+                    k.AvgRating = videoAvgRating;
+                    k.Uploaded = videoUploaded;
+                    k.Views = videoViews;
+                    k.Length = videoLength;
+                });
+
+                // Query dash manifest URL for additional formats
+                if (!string.IsNullOrEmpty(dashManifestUrl))
+                {
+                    string signature = ExtractSignatureFromManifest(dashManifestUrl);
+                    if (!string.IsNullOrEmpty(signature))
+                    {
+                        string decrypt = GetDecipheredSignature(signature, htmlPlayerVersion);
+                        dashManifestUrl = dashManifestUrl.Replace(signature, decrypt).Replace("/s/", "/signature/");
+                    }
+                    ParseDashManifest(dashManifestUrl, infos);
+                    infos.ForEach(k =>
+                    {
+                        k.Title = videoTitle;
+                        k.Author = videoAuthor;
+                        k.CoverArt = urlCoverArt;
+                        k.Keywords = videoKeywords;
+                        k.AvgRating = videoAvgRating;
+                        k.Uploaded = videoUploaded;
+                        k.Views = videoViews;
+                        k.Length = videoLength;
+                    });
+                }
+
+           
+            
+
+
 
                 foreach (VideoInfo info in infos)
                 {
@@ -131,7 +172,71 @@ namespace YoutubeExtractor
 
             return null; // Will never happen, but the compiler requires it
         }
+        private static void ParseDashManifest(string dashManifestUrl, List<VideoInfo> previousFormats)
+        {
+            string pageSource = HttpHelper.DownloadString(dashManifestUrl);
 
+            XmlDocument doc = new XmlDocument();
+            XmlNamespaceManager docNamespace = new XmlNamespaceManager(doc.NameTable);
+            docNamespace.AddNamespace("urn", "urn:mpeg:DASH:schema:MPD:2011");
+            docNamespace.AddNamespace("yd", "http://youtube.com/yt/2012/10/10");
+            doc.LoadXml(pageSource);
+            XmlNodeList ManifestList = doc.SelectNodes("//urn:Representation", docNamespace);
+            foreach (XmlElement item in ManifestList)
+            {
+                int FormatCode = int.Parse(item.GetAttribute("id"));
+                XmlNode BaseUrl = item.GetElementsByTagName("BaseURL").Item(0);
+                VideoInfo info = GetSingleVideoInfo(FormatCode, BaseUrl.InnerText);
+                if (item.HasAttribute("height"))
+                    info.Resolution = int.Parse(item.GetAttribute("height"));
+                if (item.HasAttribute("frameRate"))
+                    info.FrameRate = int.Parse(item.GetAttribute("frameRate"));
+
+                VideoInfo DeleteItem = previousFormats.SingleOrDefault(v => v.FormatCode == FormatCode);
+                if (DeleteItem != null)
+                    previousFormats.Remove(DeleteItem);
+                previousFormats.Add(info);
+            }
+        }
+        public static VideoInfo GetSingleVideoInfo(int formatCode, string queryUrl)
+        {
+            var Params = HttpHelper.ParseQueryString(queryUrl);
+
+            VideoInfo info = VideoInfo.Defaults.SingleOrDefault(videoInfo => videoInfo.FormatCode == formatCode);
+
+            if (info != null)
+            {
+                long fileSize = Params.ContainsKey("clen") ? long.Parse(Params["clen"]) : 0;
+                info = new VideoInfo(info)
+                {
+                    DownloadUrl = queryUrl
+                };
+            }
+            else
+            {
+                info = new VideoInfo(formatCode)
+                {
+                    DownloadUrl = queryUrl
+                };
+            }
+
+            return info;
+        }
+        /// <summary>
+        /// Extracts the signature from the DASH Manifest which is located after /s/.
+        /// </summary>
+        /// <param name="manifestUrl">The DASH Manifest URL to extract from.</param>
+        /// <returns>The extracted signature.</returns>
+        private static string ExtractSignatureFromManifest(string manifestUrl)
+        {
+            string[] Params = manifestUrl.Split('/');
+            for (int i = 0; i < Params.Length; i++)
+            {
+                if (Params[i] == "s" && i < Params.Length - 1)
+                    return Params[i + 1];
+            }
+            return string.Empty;
+        }
 #if PORTABLE
 
         public static System.Threading.Tasks.Task<IEnumerable<VideoInfo>> GetDownloadUrlsAsync(string videoUrl, bool decryptSignature = true)
@@ -253,7 +358,14 @@ namespace YoutubeExtractor
                 return regex2.Match(js).Result("$1");
             else return string.Empty;
         }
+        //private static string GetHtml5PlayerVersion(JObject json)
+        //{
+        //    var regex = new Regex(@"player-(.+?).js");
 
+        //    string js = json["assets"]["js"].ToString();
+
+        //    return regex.Match(js).Result("$1");
+        //}
         private static string GetStreamMap(JObject json)
         {
             JToken streamMap = json["args"]["url_encoded_fmt_stream_map"];
@@ -268,8 +380,7 @@ namespace YoutubeExtractor
             return streamMapString;
         }
 
-        private static IEnumerable<VideoInfo> GetVideoInfos(IEnumerable<ExtractionInfo> extractionInfos, string videoTitle, string videoAuthor, string urlCoverArt,
-            string keywords, string rating, string uploaded, string views, string length)
+        private static IEnumerable<VideoInfo> GetVideoInfos(IEnumerable<ExtractionInfo> extractionInfos)
         {
 
 
@@ -287,16 +398,7 @@ namespace YoutubeExtractor
                 {
                     info = new VideoInfo(info)
                     {
-                        DownloadUrl = extractionInfo.Uri.ToString(),
-                        Title = videoTitle,
-                        Author = videoAuthor,
-                        CoverArt = urlCoverArt,
-                        RequiresDecryption = extractionInfo.RequiresDecryption,
-                        Keywords = keywords,
-                        AvgRating = rating,
-                        Uploaded = uploaded,
-                        Views = views,
-                        Length = length
+                        DownloadUrl = extractionInfo.Uri.ToString()
                     };
                 }
 
@@ -342,6 +444,13 @@ namespace YoutubeExtractor
             JToken ca = json["args"]["timestamp"];
             if (ca != null) return ca.ToString();
             return String.Empty;
+        }
+
+        private static string GetDashManifest(JObject json)
+        {
+            JToken manifest = json["args"]["dashmpd"];
+
+            return manifest == null ? String.Empty : manifest.ToString();
         }
         private static string GetViews(JObject json)
         {
