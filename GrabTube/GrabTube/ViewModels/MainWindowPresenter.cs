@@ -57,6 +57,7 @@ namespace GrabTube.ViewModels
             _Settings.Save(cfg);
             cfg.Save();
             browser.Dispose();
+            Support.KillMyIE();
         }
         private bool closed = false;
         private CookieContainer CookieJar = null;
@@ -258,8 +259,10 @@ namespace GrabTube.ViewModels
                 else
                 {
                     Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, v.Id, pl.Id));
-                    pl = BuildList(pl);
-                    RefreshLists(false, pl, v);
+                    //pl = BuildList(pl);
+                    //RefreshLists(false, pl, v);
+                    pl.Videos.Add(v);
+                    RefreshLists(false, pl);
                     Busy = false;
                     return;
                 }
@@ -271,8 +274,12 @@ namespace GrabTube.ViewModels
                 //pl.Videos.Add(v);
                 //pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
                 //if (pl.NumVideos < pl.Videos.Count) pl.NumVideos = pl.Videos.Count;
-                pl = BuildList(pl);
-                RefreshLists(true, pl);
+
+                //pl = BuildList(pl);
+                //RefreshLists(true, pl);
+
+                pl.Videos.Add(v);
+                RefreshLists(false, pl);
             }
             else if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
             Busy = false;
@@ -337,7 +344,7 @@ namespace GrabTube.ViewModels
                             sw.Reset();
                             sw.Start();
                             IEnumerable<VideoInfo> infos = DownloadUrlResolver.GetDownloadUrls(vid.Url);
-                            var info = Support.GetBest(infos);
+                            var info = Support.GetBestVideo(infos);
                             vid.SetInfo(info);
                             Support.updateVideoData(db, vid);
                             Debug.WriteLine(vid.ToString());
@@ -863,7 +870,7 @@ After Login is complete close the browser window.    To forego this process and 
                         try
                         {
                             IEnumerable<VideoInfo> videoInfos = DownloadUrlResolver.GetDownloadUrls(Support.GetVideoUrlFromId(u.url));
-                            var video = Support.GetBest(videoInfos);
+                            var video = Support.GetBestVideo(videoInfos);
                             d.SetInfo(video);
                             d.Downloaded = true;
                             d.TimeDownloadedDT = DateTime.Now;
@@ -1023,7 +1030,7 @@ After Login is complete close the browser window.    To forego this process and 
                     TimeSpan goodround = new TimeSpan(0, 10, 0);
                     TimeSpan goodness = TimeSpan.Zero;
                     TimeSpan futureGoodness = TimeSpan.Zero;
-                    server.Listen(Settings,pl);
+                    server.Listen(Settings, pl);
                     while (true)
                     {
                         if (cancelled) { pl.Status = string.Empty; Busy = false; return; }

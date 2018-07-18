@@ -52,8 +52,19 @@ namespace YoutubeExtractor
             // the following code is alternative, you may implement the function after your needs
             using (WebResponse response = request.GetResponse())
             {
+                if (File.Exists(this.SavePath))
+                {
+                    FileInfo fi = new FileInfo(SavePath);
+                    if (fi.Length == response.ContentLength)
+                    {
+                        this.DownloadProgressChanged(this, new ProgressEventArgs(100) { Cancel = true });
+                        this.OnDownloadFinished(EventArgs.Empty);
+                        return;
+                    }
+                }
                 using (Stream source = response.GetResponseStream())
                 {
+                 
                     bool cancel = false;
                     using (FileStream target = File.Open(this.SavePath, FileMode.Create, FileAccess.Write))
                     {
