@@ -1521,6 +1521,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 Thread.Sleep(500);
                 var doc = new HtmlDocument();
                 doc.LoadHtml(browser.Html);
+                browser.GoTo("about:blank");
                 List<VideoId> linkies = new List<VideoId>();
                 foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                 {

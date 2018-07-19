@@ -831,8 +831,13 @@ After Login is complete close the browser window.    To forego this process and 
             vids = vids.Distinct().ToList();
             if (pl.NumVideos != vids.Count) { pl.NumVideos = vids.Count; UpdateList(pl); }
             List<Tuple<Vid, Support.VideoId>> pending = new List<Tuple<Vid, Support.VideoId>>();
+            int cacheCheckN = vids.Count;
+            int cacheCheckI = 0;
             vids.ForEach(u =>
             {
+                cacheCheckI++;
+                if (cacheCheckI % 10 == 0)
+                { UpdateProgress(null, pl, "Checking grab folder for " + u.url, 100d*((double)cacheCheckI / (double)cacheCheckN)); }
                 if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                 Vid v = Support.GetExistingData(u.url, db);
                 if (string.IsNullOrWhiteSpace(v.Url))
@@ -925,7 +930,7 @@ After Login is complete close the browser window.    To forego this process and 
             Console.WriteLine("{0}, Pending: {1}", pl.ToString(), pending.Count);
             bool gotVidKeepGoing = true;
 
-            //pending = pending.GroupBy(k => k.Item2.UploadedTimeOffset).SelectMany(k => k.Reverse()).ToList();
+            pending = pending.GroupBy(k => k.Item2.UploadedTimeOffset).SelectMany(k => k.Reverse()).ToList();
 
             foreach (var u in pending)
             {
