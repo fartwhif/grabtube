@@ -134,12 +134,12 @@ namespace YoutubeExtractor
                 {
                     case AudioType.Aac:
                         return ".aac";
-
                     case AudioType.Mp3:
                         return ".mp3";
-
                     case AudioType.Vorbis:
                         return ".ogg";
+                    case AudioType.Opus:
+                        return ".opus";
                 }
 
                 return null;
@@ -251,7 +251,7 @@ namespace YoutubeExtractor
         public override string ToString()
         {
             string frames = (FrameRate != 0) ? ", " + FrameRate.ToString() + " FPS" : "";
-            return string.Format("Full Title: {0}, Type: {1}, Resolution: {2}p" + frames, this.Title + this.VideoExtension, this.VideoType, this.Resolution);
+            return string.Format("Full Title: {0}, Type: {1}, Resolution: {2}p{5}, Audio Type: {3}, Bitrate: {4}", this.Title + this.VideoExtension, this.VideoType, this.Resolution, this.AudioType, this.AudioBitrate, frames);
         }
     }
 }

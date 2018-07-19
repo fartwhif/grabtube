@@ -635,19 +635,17 @@ namespace GrabTube
 
             if (bestVideo.RequiresDecryption) DownloadUrlResolver.DecryptDownloadUrl(bestVideo);
             string mediaTitle = MakeValidFileName(bestVideo, url);
-            var filPthFinal = System.IO.Path.Combine(savePath, mediaTitle);
             var basePth = System.IO.Path.Combine(savePath, mediaTitle);
-            var vidExt = bestVideo.VideoExtension;
             var vidPath = fpVid;
             var vidExtr = basePth + "extractedVid" + bestVideo.VideoExtension;
             var vidCvt = basePth + "convertedVid.mp4";
             var audExtr = basePth + "extractedAud" + bestVideo.AudioExtension;
             var audCvt = basePth + "extractedConvertedAud.aac";
-            var _fpVid = basePth + "audsrc" + bestAudio.AudioExtension;
+            var _fpVid = basePth + "audsrc" + bestAudio.VideoExtension;
             fpVid = System.IO.Path.Combine(savePath, mediaTitle + bestVideo.VideoExtension);
             var comb = basePth + "combined.mp4";
             var fnl = basePth + ".mp4";
-            fpMediaCoverArt = filPthFinal + ".jpg";
+            fpMediaCoverArt = basePth + ".jpg";
             var vid = "";
 
             if (File.Exists(vidExtr))
@@ -672,8 +670,9 @@ namespace GrabTube
                 if (!progress("Downloading video: " + q, g.ProgressPercentage))
                     videoDownloader.cancelExecution = true;
             };
-            videoDownloader.Execute();
+            if (!videoDownloader.Execute()) return false;
             if (videoDownloader.cancelExecution) return false;
+            if (!File.Exists(fpVid)) return false;
 
             if (strat.Count > 1)
             {
@@ -683,16 +682,19 @@ namespace GrabTube
                     if (!progress("Downloading audio: " + bestAudio.ToString(), g.ProgressPercentage))
                         audioDownloader.cancelExecution = true;
                 };
-                audioDownloader.Execute();
+                if (!audioDownloader.Execute()) return false;
                 if (audioDownloader.cancelExecution) return false;
+                if (!File.Exists(_fpVid)) return false;
             }
 
             FFMPEG(string.Format("-i \"{0}\" -vcodec copy -an \"{1}\"", fpVid, vidExtr), (t, g) => { return progress("Extracting video: " + t, g); });
+            if (!File.Exists(vidExtr)) return false;
             rm.FinalVideo = vidExtr;
 
             if (strat[0].ConvertVideo)
             {
                 FFMPEG(string.Format("-i \"{0}\" -vcodec libx264 -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); });
+                if (!File.Exists(vidCvt)) return false;
                 rm.FinalVideo = vidCvt;
             }
 
@@ -700,12 +702,14 @@ namespace GrabTube
             {
                 audExtr = basePth + "extractedAud" + bestVideo.AudioExtension;
                 FFMPEG(string.Format("-i \"{0}\" -vn -acodec copy \"{1}\"", fpVid, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
+                if (!File.Exists(audExtr)) return false;
                 rm.FinalAudio = audExtr;
             }
 
             if (strat[0].KeepAudio && strat[0].ConvertAudio)
             {
                 FFMPEG(string.Format("-i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+                if (!File.Exists(audCvt)) return false;
                 rm.FinalAudio = audCvt;
             }
 
@@ -713,15 +717,18 @@ namespace GrabTube
             {
                 audExtr = basePth + "extractedAud" + bestAudio.AudioExtension;
                 FFMPEG(string.Format("-i \"{0}\" -vn -acodec copy \"{1}\"", _fpVid, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
+                if (!File.Exists(audExtr)) return false;
                 rm.FinalAudio = audExtr;
                 if (strat[1].ConvertAudio)
                 {
                     FFMPEG(string.Format("-i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+                    if (!File.Exists(audCvt)) return false;
                     rm.FinalAudio = audCvt;
                 }
             }
 
             FFMPEG(string.Format("-i \"{0}\" -i \"{1}\" -movflags faststart -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{2}\"", rm.FinalVideo, rm.FinalAudio, comb), (t, g) => { return progress("Combining video and audio: " + t, g); });
+            if (!File.Exists(comb)) return false;
 
             if (File.Exists(vidExtr))
                 File.Delete(vidExtr);

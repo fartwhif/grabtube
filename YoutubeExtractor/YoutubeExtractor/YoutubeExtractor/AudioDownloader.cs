@@ -63,11 +63,11 @@ namespace YoutubeExtractor
         /// </exception>
         /// <exception cref="AudioExtractionException">An error occured during audio extraction.</exception>
         /// <exception cref="WebException">An error occured while downloading the video.</exception>
-        public override void Execute()
+        public override bool Execute()
         {
             string tempPath = Path.GetTempFileName();
 
-            this.DownloadVideo(tempPath);
+            if (!this.DownloadVideo(tempPath)) return false;
 
             if (!this.isCanceled)
             {
@@ -75,9 +75,10 @@ namespace YoutubeExtractor
             }
 
             this.OnDownloadFinished(EventArgs.Empty);
+            return true;
         }
 
-        private void DownloadVideo(string path)
+        private bool DownloadVideo(string path)
         {
             var videoDownloader = new VideoDownloader(this.Video, path, this.BytesToDownload);
 
@@ -91,7 +92,7 @@ namespace YoutubeExtractor
                 }
             };
 
-            videoDownloader.Execute();
+            return videoDownloader.Execute();
         }
 
         private void ExtractAudio(string path)

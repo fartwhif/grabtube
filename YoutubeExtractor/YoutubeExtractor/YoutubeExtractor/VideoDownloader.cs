@@ -35,7 +35,7 @@ namespace YoutubeExtractor
         /// </summary>
         /// <exception cref="IOException">The video file could not be saved.</exception>
         /// <exception cref="WebException">An error occured while downloading the video.</exception>
-        public override void Execute()
+        public override bool Execute()
         {
             this.OnDownloadStarted(EventArgs.Empty);
 
@@ -59,7 +59,13 @@ namespace YoutubeExtractor
                     {
                         this.DownloadProgressChanged(this, new ProgressEventArgs(100) { Cancel = true });
                         this.OnDownloadFinished(EventArgs.Empty);
-                        return;
+                        return true;
+                    }
+                    else
+                    {
+                        this.DownloadProgressChanged(this, new ProgressEventArgs(100) { Cancel = true });
+                        this.OnDownloadFinished(EventArgs.Empty);
+                        return false;
                     }
                 }
                 using (Stream source = response.GetResponseStream())
@@ -118,12 +124,13 @@ namespace YoutubeExtractor
                             File.Delete(this.SavePath);
                         }
                         catch { Debug.WriteLine("Couldn't delete partial file" + this.SavePath); }
-                        return;
+                        return false;
                     }
                 }
             }
 
             this.OnDownloadFinished(EventArgs.Empty);
+            return true;
         }
     }
 }

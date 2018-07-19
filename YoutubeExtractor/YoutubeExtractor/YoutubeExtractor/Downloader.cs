@@ -55,7 +55,7 @@ namespace YoutubeExtractor
         /// <summary>
         /// Starts the work of the <see cref="Downloader"/>.
         /// </summary>
-        public abstract void Execute();
+        public abstract bool Execute();
 
         protected void OnDownloadFinished(EventArgs e)
         {
