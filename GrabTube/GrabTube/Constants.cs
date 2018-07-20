@@ -18,7 +18,7 @@ namespace GrabTube
         public const string tubeDomain = "youtube.com";
         public const string urlWatchUrl = "https://youtube.com/watch?v=";
         public const string urlViewPlUrl = "https://youtube.com/playlist?list=";
-        public const string version = "0.24";
+        public const string version = "0.25";
         public static string[] MPC = {
                                   "C:\\Program Files (x86)\\K-Lite Codec Pack\\MPC-HC64\\mpc-hc64_nvo.exe",
                                   "C:\\Program Files (x86)\\K-Lite Codec Pack\\MPC-HC\\mpc-hc_nvo.exe",

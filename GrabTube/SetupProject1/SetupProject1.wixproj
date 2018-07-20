@@ -16,14 +16,16 @@
     <WixVariables>
     </WixVariables>
     <Cultures />
+    <SuppressValidation>False</SuppressValidation>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
     <OutputPath>bin\$(Configuration)\</OutputPath>
     <IntermediateOutputPath>obj\$(Configuration)\</IntermediateOutputPath>
+    <DefineConstants>SourceDir=Harvest</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Components.wxs" />
     <Content Include="Transform.xsl" />
+    <Compile Include="Components.wxs" />
     <Compile Include="Product.wxs" />
   </ItemGroup>
   <Import Project="$(WixTargetsPath)" Condition=" '$(WixTargetsPath)' != '' " />

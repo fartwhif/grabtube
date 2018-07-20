@@ -219,7 +219,9 @@
     <Content Include="ffmpeg.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Resource Include="Resources\Icons\Icon1.ico" />
+    <Content Include="Resources\Icons\Icon1.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
@@ -239,5 +241,4 @@
   </Target>
   <Target Name="AfterBuild">
   </Target>
-
 </Project>
