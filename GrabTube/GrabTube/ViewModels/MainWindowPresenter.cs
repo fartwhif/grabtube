@@ -103,6 +103,7 @@ namespace GrabTube.ViewModels
             var Lishts = GetLists(this.db);
             //Lists.Clear();
             //Lishts.ForEach(k => Lists.Add(k));
+            Global.Instance.GrabFolder = GrabFolder;
             SyncLists(Lishts, null, null, null);
             updateTimer = new Timer((r) =>
             {
@@ -221,6 +222,9 @@ namespace GrabTube.ViewModels
                 return;
             }
             GrabFolder = dialog.SelectedPath;
+            Global.Instance.GrabFolder = dialog.SelectedPath;
+            //var vids = Support.GetVideos(db);
+
         }
         private void SingleGrabStart()
         {
@@ -284,8 +288,22 @@ namespace GrabTube.ViewModels
             else if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
             Busy = false;
         }
-        private void GroomData()
+        private void UpdateData2()
         {
+            var vids = Support.GetVideos(db);
+            foreach (var vid in vids)
+            {
+                vid.FilePath = Path.Combine(new DirectoryInfo(Path.GetDirectoryName(vid.FilePath)).Name, Path.GetFileName(vid.FilePath));
+                if (!string.IsNullOrWhiteSpace(vid.FilePathThumb))
+                vid.FilePathThumb = Path.Combine(new DirectoryInfo(Path.GetDirectoryName(vid.FilePathThumb)).Name, Path.GetFileName(vid.FilePathThumb));
+
+                Support.updateVideoData(db, vid);
+
+            }
+        }
+        private void UpdateData()
+        {
+            //UpdateData2(); return;
             if (MessageBox.Show(win, "EXPERIMENTAL!!!", "EXPERIMENTAL!!!", MessageBoxButton.OKCancel, MessageBoxImage.Exclamation, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
             try
             {
@@ -837,7 +855,7 @@ After Login is complete close the browser window.    To forego this process and 
             {
                 cacheCheckI++;
                 if (cacheCheckI % 10 == 0)
-                { UpdateProgress(null, pl, "Checking grab folder for " + u.url, 100d*((double)cacheCheckI / (double)cacheCheckN)); }
+                { UpdateProgress(null, pl, "Checking grab folder for " + u.url, 100d * ((double)cacheCheckI / (double)cacheCheckN)); }
                 if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                 Vid v = Support.GetExistingData(u.url, db);
                 if (string.IsNullOrWhiteSpace(v.Url))

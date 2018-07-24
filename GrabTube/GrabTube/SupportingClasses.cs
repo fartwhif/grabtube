@@ -662,7 +662,7 @@ namespace GrabTube
             if (!GetVideoIdFromUrl(url, ref vid))
                 vid = url;
             if (!DownloadThumbnail(fpMediaCoverArt, bestVideo.CoverArt, vid)) fpMediaCoverArt = "";
-            
+
             var videoDownloader = new VideoDownloader(bestVideo, fpVid) { CookieJar = cookieJar };
             var q = bestVideo.ToString();
             videoDownloader.DownloadProgressChanged += (sender, g) =>
@@ -1301,8 +1301,8 @@ namespace GrabTube
 author = '{5}', timedownloaded = {6}, filepaththumb = '{7}', keywords = '{8}',
 avg_rating = {9}, uploaded = {10}, view_count = {11}, length_seconds = {12}, description = '{13}'
 where id = {14}",
-                    v.Title, v.FilePath, (v.Watched) ? 1 : 0, (v.Downloaded) ? 1 : 0,
-                    null, v.Author, v.TimeDownloaded, v.FilePathThumb, v.Keywords,
+                    v.Title, v._FilePath, (v.Watched) ? 1 : 0, (v.Downloaded) ? 1 : 0,
+                    null, v.Author, v.TimeDownloaded, v._FilePathThumb, v.Keywords,
                     v.Rating, v.Uploaded, v.Views, v.Length, v.Description,
                     t.Id);
             }
@@ -1312,8 +1312,8 @@ where id = {14}",
                     @"insert into video (url,title,filepath,watched,downloaded,author,timedownloaded,
 filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
 ) values ('{0}','{1}','{2}',{3},{4},'{6}',{7},'{8}','{9}',{10},{11},{12},{13},'{14}')",
-                    v.Url, v.Title, v.FilePath, (v.Watched) ? 1 : 0, (v.Downloaded) ? 1 : 0,
-                    null, v.Author, v.TimeDownloaded, v.FilePathThumb, v.Keywords,
+                    v.Url, v.Title, v._FilePath, (v.Watched) ? 1 : 0, (v.Downloaded) ? 1 : 0,
+                    null, v.Author, v.TimeDownloaded, v._FilePathThumb, v.Keywords,
                     v.Rating, v.Uploaded, v.Views, v.Length, v.Description);
                 insert = true;
             }
@@ -1680,8 +1680,36 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         public int Id { get; set; }
         public string Url { get; set; }
         public string Title { get; set; }
-        public string FilePath { get; set; }
-        public string FilePathThumb { get; set; }
+        public string _FilePath { get; set; }
+        public string _FilePathThumb { get; set; }
+
+        public string FilePath
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(_FilePath)) return _FilePath;
+                return Path.Combine(Global.Instance.GrabFolder, _FilePath);
+            }
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value)) { _FilePath = value; return; }
+                _FilePath = Path.Combine(new DirectoryInfo(Path.GetDirectoryName(value)).Name, Path.GetFileName(value));
+            }
+        }
+        public string FilePathThumb
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(_FilePathThumb)) return _FilePathThumb;
+                return Path.Combine(Global.Instance.GrabFolder, _FilePathThumb);
+            }
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value)) { _FilePathThumb = value; return; }
+                _FilePathThumb = Path.Combine(new DirectoryInfo(Path.GetDirectoryName(value)).Name, Path.GetFileName(value));
+            }
+        }
+
         public ImageSource ThumbImage
         {
             get

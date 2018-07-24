@@ -130,6 +130,7 @@
     <Compile Include="Cookies.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Global.cs" />
     <Compile Include="Server.cs" />
     <Compile Include="StrSvrMan.cs" />
     <Compile Include="ViewModels\AboutWindowPresenter.cs" />
