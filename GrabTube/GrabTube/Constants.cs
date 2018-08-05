@@ -10,15 +10,17 @@ namespace GrabTube
 {
     internal class Constants
     {
+        public const string protocol = "https";
+
         public const string appName = "GrabTube";
-        public const string subscriptionsUrl = "https://youtube.com/feed/subscriptions";
-        public const string urlHistory = "https://youtube.com/feed/history";
-        public const string urlWatchLater = "https://youtube.com/playlist?list=WL";
-        public const string urlTube = "https://youtube.com";
+        public const string subscriptionsUrl = protocol + "://youtube.com/feed/subscriptions";
+        public const string urlHistory = protocol + "://youtube.com/feed/history";
+        public const string urlWatchLater = protocol + "://youtube.com/playlist?list=WL";
+        public const string urlTube = protocol + "://youtube.com";
         public const string tubeDomain = "youtube.com";
-        public const string urlWatchUrl = "https://youtube.com/watch?v=";
-        public const string urlViewPlUrl = "https://youtube.com/playlist?list=";
-        public const string version = "0.25";
+        public const string urlWatchUrl = protocol + "://youtube.com/watch?v=";
+        public const string urlViewPlUrl = protocol + "://youtube.com/playlist?list=";
+        public const string version = "0.26";
         public static string[] MPC = {
                                   "C:\\Program Files (x86)\\K-Lite Codec Pack\\MPC-HC64\\mpc-hc64_nvo.exe",
                                   "C:\\Program Files (x86)\\K-Lite Codec Pack\\MPC-HC\\mpc-hc_nvo.exe",
@@ -36,7 +38,7 @@ namespace GrabTube
             return null;
         }
         public const bool browserInProc = true;
-        public const bool showBrowser = false;
+        public const bool showBrowser = true;
 
         public class FileServer
         {

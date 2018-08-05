@@ -9,37 +9,30 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using WatiN.Core;
+using YoutubeExtractor;
 
 namespace GrabTube.ViewModels
 {
     public partial class MainWindowPresenter : Presenter
     {
-        private void FillCookieJar(IE ie)
+        private void FillCookieJar()
         {
-            return;//until later
+            //return;//until later
             (new Thread(() =>
             {
                 Busy = true;
-                ie.GoTo(Constants.subscriptionsUrl);
 
-                Support.WaitForLoad(ie);
-                ie.WaitForComplete();
-                // CookieJar = ie.GetCookieContainerForUrl(new Uri(Constants.subscriptionsUrl));//doesn't work
-                // var f = GetCookieString(Constants.subscriptionsUrl); //doesn't work
-                // var u = GetUriCookieContainer(new Uri(Constants.subscriptionsUrl));
-                var c = FullWebBrowserCookie.GetCookieInternal(new Uri(Constants.subscriptionsUrl), false);
-                //Debug.WriteLine(c);
-                CookieJar = new CookieContainer();
-                CookieJar.SetCookies(new Uri(Constants.subscriptionsUrl), c.Replace(';', ','));
+                var cook1 = CookieReader.GetCookie(Constants.subscriptionsUrl);
 
-                var scj = YoutubeExtractor.SingleCookieJar.Instance;
+                GTGlobal.Instance.browser.GoTo(Constants.subscriptionsUrl);
 
-                scj.CookieJar = CookieJar;
-                scj.CookieString = c;
-                //var k = ie.Eval("document.cookie");
-                //CookieJar = GetCc(k, Constants.tubeDomain);
-                //YoutubeExtractor.SingleCookieJar.Instance.CookieJar = CookieJar;
-                ie.Close();
+                GTGlobal.Instance.RunAction(() => { Support.WaitForLoad(); });
+                
+                //ie.WaitForComplete();
+                Thread.Sleep(1000);
+
+                YTEGlobal.Instance.Cookies = CookieReader.GetCookie(Constants.subscriptionsUrl);
+
                 Busy = false;
             }) { ApartmentState = ApartmentState.STA }).Start();
         }
@@ -53,13 +46,13 @@ namespace GrabTube.ViewModels
             // Determine the size of the cookie      
             UInt32 datasize = 256 * 1024;
             StringBuilder cookieData = new StringBuilder(Convert.ToInt32(datasize));
-            if (!InternetGetCookieEx(url, null, cookieData, ref datasize, 0x00002000, IntPtr.Zero))
+            if (!InternetGetCookieEx(url, null, cookieData, ref datasize, 0x20000000, IntPtr.Zero))
             {
                 if (datasize < 0)
                     return null;
                 // Allocate stringbuilder large enough to hold the cookie    
                 cookieData = new StringBuilder(Convert.ToInt32(datasize));
-                if (!InternetGetCookieEx(url, null, cookieData, ref datasize, 0x00002000, IntPtr.Zero))
+                if (!InternetGetCookieEx(url, null, cookieData, ref datasize, 0x20000000, IntPtr.Zero))
                     return null;
             }
             return cookieData.ToString();
@@ -157,6 +150,56 @@ namespace GrabTube
         internal static extern bool InternetGetCookieEx([In] string Url, [In] string cookieName, [Out] StringBuilder cookieData, [In, Out] ref uint pchCookieData, uint flags, IntPtr reserved);
 
         #endregion
+    }
+
+    /// <summary>
+    /// WinInet.dll wrapper
+    /// </summary>
+    internal static class CookieReader
+    {
+        /// <summary>
+        /// Enables the retrieval of cookies that are marked as "HTTPOnly". 
+        /// Do not use this flag if you expose a scriptable interface, 
+        /// because this has security implications. It is imperative that 
+        /// you use this flag only if you can guarantee that you will never 
+        /// expose the cookie to third-party code by way of an 
+        /// extensibility mechanism you provide. 
+        /// Version:  Requires Internet Explorer 8.0 or later.
+        /// </summary>
+        private const int INTERNET_COOKIE_HTTPONLY = 0x00002000;
+
+        [DllImport("wininet.dll", SetLastError = true)]
+        private static extern bool InternetGetCookieEx(
+            string url,
+            string cookieName,
+            StringBuilder cookieData,
+            ref int size,
+            int flags,
+            IntPtr pReserved);
+
+        /// <summary>
+        /// Returns cookie contents as a string
+        /// </summary>
+        /// <param name="url"></param>
+        /// <returns></returns>
+        public static string GetCookie(string url)
+        {
+            int size = 512;
+            StringBuilder sb = new StringBuilder(size);
+            if (!InternetGetCookieEx(url, null, sb, ref size, INTERNET_COOKIE_HTTPONLY, IntPtr.Zero))
+            {
+                if (size < 0)
+                {
+                    return null;
+                }
+                sb = new StringBuilder(size);
+                if (!InternetGetCookieEx(url, null, sb, ref size, INTERNET_COOKIE_HTTPONLY, IntPtr.Zero))
+                {
+                    return null;
+                }
+            }
+            return sb.ToString();
+        }
     }
 
 

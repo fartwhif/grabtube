@@ -50,9 +50,8 @@
       <HintPath>..\packages\EntityFramework.6.0.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
       <Private>True</Private>
     </Reference>
-    <Reference Include="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
-      <HintPath>..\packages\HtmlAgilityPack.1.6.4\lib\Net45\HtmlAgilityPack.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
+      <HintPath>..\packages\HtmlAgilityPack.1.8.5\lib\Net45\HtmlAgilityPack.dll</HintPath>
     </Reference>
     <Reference Include="HttpMachine">
       <HintPath>..\..\httpmachine\src\HttpMachine\bin\Debug\HttpMachine.dll</HintPath>
@@ -66,9 +65,8 @@
       <EmbedInteropTypes>True</EmbedInteropTypes>
       <HintPath>..\..\WatiN-2.1.0.1196\bin\net40\Microsoft.mshtml.dll</HintPath>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.10.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.11.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="SafeConfig, Version=0.0.0.0, Culture=neutral, PublicKeyToken=c29ea4323c004dd2, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -110,9 +108,6 @@
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
-    <Reference Include="YoutubeExtractor">
-      <HintPath>..\..\YoutubeExtractor\YoutubeExtractor\YoutubeExtractor\bin\Debug\Full\YoutubeExtractor.dll</HintPath>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml">
@@ -127,10 +122,8 @@
     <Compile Include="convertHTML\HtmlSchema.cs" />
     <Compile Include="convertHTML\HtmlTokenType.cs" />
     <Compile Include="convertHTML\HtmlToXamlConverter.cs" />
-    <Compile Include="Cookies.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="Global.cs" />
+    <Compile Include="Cookies.cs" />
+    <Compile Include="GTGlobal.cs" />
     <Compile Include="Server.cs" />
     <Compile Include="StrSvrMan.cs" />
     <Compile Include="ViewModels\AboutWindowPresenter.cs" />
@@ -223,6 +216,12 @@
     <Content Include="Resources\Icons\Icon1.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\YoutubeExtractor\YoutubeExtractor\YoutubeExtractor\YoutubeExtractor.csproj">
+      <Project>{ecdc127f-8def-4f99-8300-72c13597339d}</Project>
+      <Name>YoutubeExtractor</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>

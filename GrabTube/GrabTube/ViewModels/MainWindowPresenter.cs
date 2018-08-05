@@ -20,6 +20,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Markup;
+using System.Windows.Threading;
 using WatiN.Core;
 using YoutubeExtractor;
 using WinForms = System.Windows.Forms;
@@ -44,6 +45,10 @@ namespace GrabTube.ViewModels
             this.win.Loaded += win_Loaded;
             this.win.Closing += win_Closing;
             Lists = new ObservableCollection<YoutubePlaylist>();
+
+            GTGlobal.Instance.MainWindowDispatcher = Dispatcher.CurrentDispatcher;
+            GTGlobal.Instance.MainWin = win;
+            GTGlobal.Instance.RenewBrowser();
         }
         private void win_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
@@ -56,15 +61,16 @@ namespace GrabTube.ViewModels
             FeedWatchCanceller.Set();
             _Settings.Save(cfg);
             cfg.Save();
-            browser.Dispose();
+            GTGlobal.Instance.browser.Dispose();
             Support.KillMyIE();
         }
         private bool closed = false;
         private CookieContainer CookieJar = null;
+
+
         private void win_Loaded(object sender, System.Windows.RoutedEventArgs e)
         {
-            browser = new IE(Constants.browserInProc);
-            browser.Visible = Constants.showBrowser;
+
 
             var newDb = false;
             if (!GrabDbExists)
@@ -77,7 +83,7 @@ namespace GrabTube.ViewModels
             {
                 Login();
                 YoutubePlaylist pl = null;
-                var r = Support.GetLibraryUrl(browser, ref pl);
+                var r = Support.GetLibraryUrl(ref pl);
                 if (r == Support.GetLibraryUrlResult.DocumentNotLoading)
                 {
                     MessageBox.Show(win, "Problem loading Youtube homepage, try again later.");
@@ -94,7 +100,7 @@ namespace GrabTube.ViewModels
                 }
             }
             if (CookieJar == null)
-                FillCookieJar(browser);
+                FillCookieJar();
             win.lvLists.ItemsSource = Lists;
             ListsView = CollectionViewSource.GetDefaultView(Lists);
             if (!GrabFolderExists)
@@ -103,7 +109,7 @@ namespace GrabTube.ViewModels
             var Lishts = GetLists(this.db);
             //Lists.Clear();
             //Lishts.ForEach(k => Lists.Add(k));
-            Global.Instance.GrabFolder = GrabFolder;
+            GTGlobal.Instance.GrabFolder = GrabFolder;
             SyncLists(Lishts, null, null, null);
             updateTimer = new Timer((r) =>
             {
@@ -112,8 +118,42 @@ namespace GrabTube.ViewModels
             updateTimer.Change(0, 1000);
             win.fdrDescription.MouseWheel += fdrDescription_MouseWheel;
             win.fdrDescription.PreviewMouseWheel += fdrDescription_PreviewMouseWheel;
+
+            YTEGlobal.Instance.OnDownloadException += Instance_OnDownloadException;
+            YTEGlobal.Instance.OnDownloadAttemptInner += Instance_OnDownloadAttemptInner;
+            YTEGlobal.Instance.OnDownloadAttemptOuter += Instance_OnDownloadAttemptOuter;
+
         }
-        private IE browser = null;
+
+        private void Instance_OnDownloadAttemptOuter(string url)
+        {
+            outer = url;
+        }
+
+        private void Instance_OnDownloadAttemptInner(HttpWebRequest req)
+        {
+            inner = req;
+        }
+
+        private string outer;
+        private HttpWebRequest inner;
+
+        private void Instance_OnDownloadException(Exception ex)
+        {
+            var url = string.Empty;
+            if (ex.GetType() == typeof(System.Net.WebException))
+            {
+                var a = ex as System.Net.WebException;
+                url = $"response url: {a.Response.ResponseUri.OriginalString}";
+            }
+
+            var b = $"{DateTime.Now.ToString()} ERROR:{Environment.NewLine}VidUrl: {outer}{Environment.NewLine}{ex.Message}{Environment.NewLine}{url}{Environment.NewLine}{Environment.NewLine}";
+
+            File.AppendAllText(@"Y:\errors.log", b);
+
+        }
+
+        //private IE browser = null;
         public void Search(string SearchInput)
         {
             if (string.IsNullOrWhiteSpace(SearchInput)) { SetSelectedPlaylist(null); return; }
@@ -222,7 +262,7 @@ namespace GrabTube.ViewModels
                 return;
             }
             GrabFolder = dialog.SelectedPath;
-            Global.Instance.GrabFolder = dialog.SelectedPath;
+            GTGlobal.Instance.GrabFolder = dialog.SelectedPath;
             //var vids = Support.GetVideos(db);
 
         }
@@ -295,7 +335,7 @@ namespace GrabTube.ViewModels
             {
                 vid.FilePath = Path.Combine(new DirectoryInfo(Path.GetDirectoryName(vid.FilePath)).Name, Path.GetFileName(vid.FilePath));
                 if (!string.IsNullOrWhiteSpace(vid.FilePathThumb))
-                vid.FilePathThumb = Path.Combine(new DirectoryInfo(Path.GetDirectoryName(vid.FilePathThumb)).Name, Path.GetFileName(vid.FilePathThumb));
+                    vid.FilePathThumb = Path.Combine(new DirectoryInfo(Path.GetDirectoryName(vid.FilePathThumb)).Name, Path.GetFileName(vid.FilePathThumb));
 
                 Support.updateVideoData(db, vid);
 
@@ -474,7 +514,8 @@ After Login is complete close the browser window.    To forego this process and 
                 {
                     var ie = new IE(Constants.subscriptionsUrl, Constants.browserInProc);
                     Disposables.Add(ie);
-                }) { ApartmentState = ApartmentState.STA }).Start();
+                })
+                { ApartmentState = ApartmentState.STA }).Start();
             }
             else
             {
@@ -492,7 +533,7 @@ After Login is complete close the browser window.    To forego this process and 
                     catch (Exception ex)
                     {
                     }
-                    FillCookieJar(br);
+                    FillCookieJar();
                 }
 
             }
@@ -638,7 +679,7 @@ After Login is complete close the browser window.    To forego this process and 
                         var j = mainplaylist.Url;
                         if (j.StartsWith("/channel"))
                             j = Constants.urlTube + j;
-                        foundPlaylists = Support.getPlaylists(browser, j, ref cancelled, progress2);
+                        foundPlaylists = Support.getPlaylists(j, ref cancelled, progress2);
                         if (cancelled) { Busy = false; return new List<YoutubePlaylist>(); }
                     }
                     catch
@@ -666,7 +707,8 @@ After Login is complete close the browser window.    To forego this process and 
                 if (!Lists.Any(k => k.Url == Constants.urlWatchLater))
                     UpdateList(new YoutubePlaylist() { Name = "Watch later", Url = Constants.urlWatchLater, Grab = true });
             }
-            ) { ApartmentState = ApartmentState.STA }).Start();
+            )
+            { ApartmentState = ApartmentState.STA }).Start();
         }
         private void Start()
         {
@@ -816,7 +858,7 @@ After Login is complete close the browser window.    To forego this process and 
                 foreach (YoutubePlaylist pl in listsGrab)
                 {
                     if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
-                    GrabList(browser, pl);
+                    GrabList(pl);
                 }
             }
             catch (Exception ex)
@@ -828,7 +870,7 @@ After Login is complete close the browser window.    To forego this process and 
             return;
 
         }
-        private void GrabList(IE browser, YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true, ConfirmGetVid shouldGet = null)
+        private void GrabList(YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true, ConfirmGetVid shouldGet = null)
         {
 
             Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, pl, t, d); };
@@ -836,12 +878,12 @@ After Login is complete close the browser window.    To forego this process and 
             if (urlPl.EndsWith("=")) urlPl = pl.Url;
             Console.WriteLine(pl.ToString());
             DateTime GrabVideoIdsTime = DateTime.Now;
-            var vids = Support.getVideoIds(browser, urlPl, ref cancelled, progress2, pageLimit);
+            var vids = Support.getVideoIds(urlPl, ref cancelled, progress2, pageLimit);
             if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
             while (vids == null)
             {
                 GrabVideoIdsTime = DateTime.Now;
-                vids = Support.getVideoIds(browser, urlPl, ref cancelled, progress2, pageLimit);
+                vids = Support.getVideoIds(urlPl, ref cancelled, progress2, pageLimit);
                 if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                 Thread.Sleep(1000);
             }
@@ -945,6 +987,7 @@ After Login is complete close the browser window.    To forego this process and 
                     }
                 }
             });
+            UpdateProgress(null, pl, null, 100);
             Console.WriteLine("{0}, Pending: {1}", pl.ToString(), pending.Count);
             bool gotVidKeepGoing = true;
 
@@ -1089,7 +1132,7 @@ After Login is complete close the browser window.    To forego this process and 
                         });
 
                         timeVidListGrabbed = DateTime.Now;
-                        GrabList(ie, pl, 1, new GotVid((vid) =>
+                        GrabList(pl, 1, new GotVid((vid) =>
                         {
                             return true;
                             //if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }
@@ -1148,7 +1191,8 @@ After Login is complete close the browser window.    To forego this process and 
                             Thread.Sleep(1000);
                             if (cancelled) return;
                         }
-                    }) { ApartmentState = ApartmentState.STA }).Start();
+                    })
+                    { ApartmentState = ApartmentState.STA }).Start();
                     DateTime tim = DateTime.Now - new TimeSpan(100, 0, 0);
                     TimeSpan goodround = new TimeSpan(0, 10, 0);
                     TimeSpan goodness = TimeSpan.Zero;
@@ -1189,7 +1233,7 @@ After Login is complete close the browser window.    To forego this process and 
                         });
 
                         timeVidListGrabbed = DateTime.Now;
-                        GrabList(ie, pl, 1, new GotVid((vid) =>
+                        GrabList(pl, 1, new GotVid((vid) =>
                         {
                             return true;
                             //if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }

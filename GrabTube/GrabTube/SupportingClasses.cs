@@ -830,25 +830,8 @@ namespace GrabTube
             try
             {
 
+                YTEGlobal.Instance.FireDownloadAttemptOuter(videoId);
                 bool res = Download(GetVideoUrlFromId(videoId), destFldr, progress, ref info, ref fpThumb, ref fpVid, cookieJar);
-                //bool res = Download(GetVideoUrlFromId(videoId), destFldr, (t, d) =>
-                //{
-                //    //if (Console.KeyAvailable)
-                //    //{
-                //    //    var cin = Console.ReadKey();
-                //    //    if (cin.Key == ConsoleKey.Spacebar) return false;
-                //    //}
-                //    //if (progress.disposed) progress = new ProgressBar();
-                //    //progress.blurb = t;
-                //    //progress.Report(d / 100);
-                //    if (d == 100)
-                //    {
-                //        //progress.Dispose();
-                //        Console.WriteLine(t);
-                //    }
-                //    return true;
-                //}, ref info, ref fpThumb, ref fpVid);
-                //progress.Dispose();
                 return res;
             }
             catch (Exception ex)
@@ -856,6 +839,7 @@ namespace GrabTube
                 //progress.Dispose();
                 Debug.WriteLine(ex.Message);
                 //Console.WriteLine(ex.Message);
+                YTEGlobal.Instance.FireDownloadException(ex);
                 return false;
             }
         }
@@ -1184,30 +1168,34 @@ namespace GrabTube
         internal static List<Vid> GetVideos(SQLiteConnection db, string where = "")
         {
             List<Vid> Vids = new List<Vid>();
-            string sql = string.Format("select * from video" + where);
-            SQLiteCommand command = new SQLiteCommand(sql, db);
-            SQLiteDataReader reader = command.ExecuteReader();
-            while (reader.Read())
+            try
             {
-                Vid v = new Vid();
-                //v.Playlist = reader.SafeGetString("playlist");
-                v.Url = (string)reader["url"];
-                v.Title = (string)reader["title"];
-                v.Author = (string)reader["author"];
-                v.FilePath = (string)reader["filepath"];
-                v.FilePathThumb = (string)reader["filepaththumb"];
-                v.Keywords = (string)reader["keywords"];
-                v.Watched = (((long)reader["watched"]) == 0) ? false : true;
-                v.Downloaded = (((long)reader["downloaded"]) == 0) ? false : true;
-                v.TimeDownloaded = (long)reader["timedownloaded"];
-                v.Rating = (float)(double)reader["avg_rating"];
-                v.Uploaded = Convert.ToInt32((long)reader["uploaded"]);
-                v.Views = Convert.ToInt32((long)reader["view_count"]);
-                v.Length = Convert.ToInt32((long)reader["length_seconds"]);
-                v.Description = (string)reader["description"];
-                v.Id = Convert.ToInt32((long)reader["id"]);
-                Vids.Add(v);
+                string sql = string.Format("select * from video" + where);
+                SQLiteCommand command = new SQLiteCommand(sql, db);
+                SQLiteDataReader reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    Vid v = new Vid();
+                    //v.Playlist = reader.SafeGetString("playlist");
+                    v.Url = (string)reader["url"];
+                    v.Title = (string)reader["title"];
+                    v.Author = (string)reader["author"];
+                    v.FilePath = (string)reader["filepath"];
+                    v.FilePathThumb = (string)reader["filepaththumb"];
+                    v.Keywords = (string)reader["keywords"];
+                    v.Watched = (((long)reader["watched"]) == 0) ? false : true;
+                    v.Downloaded = (((long)reader["downloaded"]) == 0) ? false : true;
+                    v.TimeDownloaded = (long)reader["timedownloaded"];
+                    v.Rating = (float)(double)reader["avg_rating"];
+                    v.Uploaded = Convert.ToInt32((long)reader["uploaded"]);
+                    v.Views = Convert.ToInt32((long)reader["view_count"]);
+                    v.Length = Convert.ToInt32((long)reader["length_seconds"]);
+                    v.Description = (string)reader["description"];
+                    v.Id = Convert.ToInt32((long)reader["id"]);
+                    Vids.Add(v);
+                }
             }
+            catch (Exception ex) { }
             return Vids;
         }
         internal static List<PlaylistVidLookup> GetPlaylistVidLookups(SQLiteConnection db, string where = "")
@@ -1348,18 +1336,18 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             return process;
             //process.WaitForExit();// Waits here for the process to exit.
         }
-        internal static List<YoutubePlaylist> getPlaylists(IE browser, string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
+        internal static List<YoutubePlaylist> getPlaylists(string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
         {
             Settings.AutoMoveMousePointerToTopLeft = false;
-            browser.GoTo(urlPlaylistList);
+            GTGlobal.Instance.browser.GoTo(urlPlaylistList);
             progress("Getting Playlists, Page 1", 0);
             Thread.Sleep(1000);
             Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Playlists, Page " + d, 0); };
-            TubeScroll(browser, ref cancelled, progress2);
+            TubeScroll(ref cancelled, progress2);
             if (cancelled) return new List<YoutubePlaylist>();
             List<YoutubePlaylist> playlists = new List<YoutubePlaylist>();
             var doc = new HtmlDocument();
-            doc.LoadHtml(browser.Html);
+            doc.LoadHtml(GTGlobal.Instance.browser.Html);
             foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
             {
                 string link2 = link.GetAttributeValue("href", string.Empty);
@@ -1395,15 +1383,15 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             return playlists;
 
         }
-        internal static bool WaitForLoad(IE browser)
+        internal static bool WaitForLoad()
         {
-            var loaded = browser.Eval("(document.readyState === \"complete\");");
+            var loaded = GTGlobal.Instance.browser.Eval("(document.readyState === \"complete\");");
             Stopwatch sw = new Stopwatch(); sw.Start();
             while (loaded != "true")
             {
                 if (sw.Elapsed > new TimeSpan(0, 0, 30)) return false; // document isn't loading, internet connection problems?
                 Thread.Sleep(1000);
-                loaded = browser.Eval("(document.readyState === \"complete\");");
+                loaded = GTGlobal.Instance.browser.Eval("(document.readyState === \"complete\");");
             }
             return true;
         }
@@ -1414,15 +1402,15 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             CouldNotFindLink,
             Unknown
         }
-        internal static GetLibraryUrlResult GetLibraryUrl(IE browser, ref YoutubePlaylist pl)
+        internal static GetLibraryUrlResult GetLibraryUrl(ref YoutubePlaylist pl)
         {
             try
             {
                 pl = null;
-                browser.GoTo(Constants.urlTube);
-                if (!Support.WaitForLoad(browser)) return GetLibraryUrlResult.DocumentNotLoading;
+                GTGlobal.Instance.browser.GoTo(Constants.urlTube);
+                if (!Support.WaitForLoad()) return GetLibraryUrlResult.DocumentNotLoading;
                 var doc = new HtmlDocument();
-                var source = browser.Html;
+                var source = GTGlobal.Instance.browser.Html;
                 doc.LoadHtml(source);
                 foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                 {
@@ -1458,7 +1446,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             }
             return GetLibraryUrlResult.CouldNotFindLink;
         }
-        internal static void TubeScroll(IE browser, ref bool cancelled, Func<string, double, bool> progress, int pageLimit = -1)
+        internal static void TubeScroll(ref bool cancelled, Func<string, double, bool> progress, int pageLimit = -1)
         {
             HtmlDocument doc = null;
             int page = 0;
@@ -1466,15 +1454,17 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             {
 
                 if (cancelled) return;
-                browser.RunScript("window.scrollTo(0, document.body.scrollHeight);");
+                //GTGlobal.Instance.RunAction(() => { GTGlobal.Instance.browser.RunScript("window.scrollTo(0, document.body.scrollHeight);"); });
+                GTGlobal.Instance.browser.RunScript("window.scrollTo(0, document.body.scrollHeight);");
+
                 Thread.Sleep(4000);
                 doc = new HtmlDocument();
-                doc.LoadHtml(browser.Html);
+                doc.LoadHtml(GTGlobal.Instance.browser.Html);
                 var elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button']");
                 if (elem != null)
                 {
                     var el = Find.By("data-uix-load-more-target-id", "pl-load-more-destination");
-                    var btn = browser.Button(el);
+                    var btn = GTGlobal.Instance.browser.Button(el);
                     btn.ClickNoWait();
                     page++; if (pageLimit > -1 && page == pageLimit) break;
                     progress(string.Empty, page);
@@ -1486,16 +1476,16 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                     if (elem != null)
                     {
                         var el = Find.By("data-scrolldetect-offset", "600");
-                        var btn = browser.Button(el);
+                        var btn = GTGlobal.Instance.browser.Button(el);
                         btn.ClickNoWait();
                         page++; if (pageLimit > -1 && page == pageLimit) break;
                         progress(string.Empty, page);
                         Thread.Sleep(2000);
                     }
                 }
-                var a = browser.Eval("document.documentElement.scrollTop;");//position
-                var b = browser.Eval("document.documentElement.scrollHeight - document.documentElement.clientHeight;");//maximum value for scrollTop
-                var c = browser.Eval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
+                var a = GTGlobal.Instance.browser.Eval("document.documentElement.scrollTop;");//position
+                var b = GTGlobal.Instance.browser.Eval("document.documentElement.scrollHeight - document.documentElement.clientHeight;");//maximum value for scrollTop
+                var c = GTGlobal.Instance.browser.Eval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
                 if (c == null) break;
                 if (float.Parse(c) == 1) break;
             }
@@ -1507,21 +1497,22 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             public string url { get; set; }
             public TimeSpan UploadedTimeOffset = TimeSpan.MaxValue;
         }
-        internal static List<VideoId> getVideoIds(IE browser, string url, ref bool cancelled, Func<string, double, bool> progress, int pageLimit)
+        internal static List<VideoId> getVideoIds(string url, ref bool cancelled, Func<string, double, bool> progress, int pageLimit)
         {
             Settings.AutoMoveMousePointerToTopLeft = false;
             try
             {
-                browser.GoTo(url);
+                GTGlobal.Instance.RenewBrowser();
+                GTGlobal.Instance.browser.GoTo(url);
                 progress("Getting Videos, Page 1", 0);
                 Thread.Sleep(1000);
                 Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Videos, Page " + d, 0); };
-                TubeScroll(browser, ref cancelled, progress2, pageLimit);
+                TubeScroll(ref cancelled, progress2, pageLimit);
                 if (cancelled) return new List<VideoId>();
                 Thread.Sleep(500);
                 var doc = new HtmlDocument();
-                doc.LoadHtml(browser.Html);
-                browser.GoTo("about:blank");
+                doc.LoadHtml(GTGlobal.Instance.browser.Html);
+                GTGlobal.Instance.browser.GoTo("about:blank");
                 List<VideoId> linkies = new List<VideoId>();
                 foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                 {
@@ -1560,7 +1551,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             catch (Exception ex)
             {
                 Console.WriteLine(ex.ToString());
-                return null;
+                return new List<VideoId>();
             }
         }
         internal static TimeSpan ParseFancyTime(string number, string unit)
@@ -1688,7 +1679,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             get
             {
                 if (string.IsNullOrWhiteSpace(_FilePath)) return _FilePath;
-                return Path.Combine(Global.Instance.GrabFolder, _FilePath);
+                return Path.Combine(GTGlobal.Instance.GrabFolder, _FilePath);
             }
             set
             {
@@ -1701,7 +1692,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             get
             {
                 if (string.IsNullOrWhiteSpace(_FilePathThumb)) return _FilePathThumb;
-                return Path.Combine(Global.Instance.GrabFolder, _FilePathThumb);
+                return Path.Combine(GTGlobal.Instance.GrabFolder, _FilePathThumb);
             }
             set
             {
