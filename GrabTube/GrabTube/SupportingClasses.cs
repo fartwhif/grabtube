@@ -24,6 +24,12 @@ using YoutubeExtractor;
 
 namespace GrabTube
 {
+    public enum PlaylistType
+    {
+        Normal,
+        SingleGrabs,
+        Subscriptions
+    }
     public static class HtmlToText
     {
         //https://stackoverflow.com/questions/731649/how-can-i-convert-html-to-text-in-c
@@ -632,6 +638,16 @@ namespace GrabTube
 
             if (strat.Count > 1 && strat[0].KeepAudio)
                 throw new Exception("problem");
+
+            if (strat.Count > 1 && !strat[0].KeepAudio && !strat[1].KeepAudio)
+                throw new Exception("could not find audio download");
+            if (strat.Count > 1 && !strat[0].KeepVideo && !strat[1].KeepVideo)
+                throw new Exception("could not find video download");
+
+            if (strat.Count == 1 && !strat[0].KeepVideo)
+                throw new Exception("could not find video download");
+            if (strat.Count == 1 && !strat[0].KeepAudio)
+                throw new Exception("could not find audio download");
 
             if (bestVideo.RequiresDecryption) DownloadUrlResolver.DecryptDownloadUrl(bestVideo);
             string mediaTitle = MakeValidFileName(bestVideo, url);
@@ -1613,7 +1629,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         public string UrlThumb { get; set; }
         private string _Status = string.Empty;
         public string Status { get { return _Status; } set { _Status = value; OnNotifyPropertyChanged(); } }
-        public int Type { get; set; }
+        public PlaylistType Type { get; set; }
         public bool Grab { get; set; }
         public YoutubePlaylist(int Id, string Name, string Url, int NumVideos, List<string> MetaInfo, string UrlThumb, bool grab)
         {
@@ -1634,7 +1650,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             this.MetaInfo = new List<string>();
             this.UrlThumb = string.Empty;
             this.Status = string.Empty;
-            this.Type = 0;
+            this.Type = PlaylistType.Normal;
         }
         public override string ToString()
         {

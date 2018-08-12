@@ -289,7 +289,7 @@ namespace GrabTube.ViewModels
             Busy = true;
             cancelled = false;
             if (string.IsNullOrWhiteSpace(url)) return;
-            var pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "single grabs", Type = 1 });
+            var pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "single grabs", Type = (int)PlaylistType.Normal });
             Func<string, double, bool> progress = (t, d) => { return UpdateProgress(null, pl, t, d); };
             Vid v = Support.GetExistingData(Support.GetVideoUrlFromId(url), db);
             if (!string.IsNullOrWhiteSpace(v.Url))
@@ -554,11 +554,11 @@ After Login is complete close the browser window.    To forego this process and 
             var insert = false;
             if (id > -1)
                 sql = string.Format(@"update list SET url = '{0}',name='{1}',vidcount={2},thumb_url='{3}', grab={5}, type={6} where id = {4}",
-                    t.Url.Replace("'", "''"), t.Name.Replace("'", "''"), t.NumVideos, t.UrlThumb.Replace("'", "''"), id, t.Grab.ToBinaryInt(), t.Type);
+                    t.Url.Replace("'", "''"), t.Name.Replace("'", "''"), t.NumVideos, t.UrlThumb.Replace("'", "''"), id, t.Grab.ToBinaryInt(), (int)t.Type);
             else
             {
                 sql = string.Format(@"insert into list (url,name,vidcount,thumb_url,grab,type) values ('{0}','{1}','{2}','{3}',{4},{5})",
-                    t.Url.Replace("'", "''"), t.Name.Replace("'", "''"), t.NumVideos, t.UrlThumb.Replace("'", "''"), t.Grab.ToBinaryInt(), t.Type);
+                    t.Url.Replace("'", "''"), t.Name.Replace("'", "''"), t.NumVideos, t.UrlThumb.Replace("'", "''"), t.Grab.ToBinaryInt(), (int)t.Type);
                 insert = true;
             }
             SQLiteCommand command = new SQLiteCommand(sql, db);
@@ -640,7 +640,7 @@ After Login is complete close the browser window.    To forego this process and 
                 list.UrlThumb = reader.SafeGetString("thumb_url");
                 list.Name = reader.SafeGetString("name");
                 list.Grab = (reader.SafeGetInt("grab") == 1);
-                list.Type = reader.SafeGetInt("type");
+                list.Type = (PlaylistType)reader.SafeGetInt("type");
                 var mylooks = lookups.Where(k => k.ListId == list.Id).Select(k => k.VideoId).ToList();
                 list.Videos = vids.Where(k => mylooks.Contains(k.Id)).OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
                 Lists.Add(list);
@@ -697,6 +697,23 @@ After Login is complete close the browser window.    To forego this process and 
         {
             (new Thread(() =>
             {
+                //YoutubePlaylist pl = null;
+                //var rt = Support.GetLibraryUrl(ref pl);
+                //if (rt == Support.GetLibraryUrlResult.DocumentNotLoading)
+                //{
+                //    MessageBox.Show(win, "Problem loading Youtube homepage, try again later.");
+                //    win.Close();
+                //    return;
+                //}
+                //else if (rt == Support.GetLibraryUrlResult.FoundLink)
+                //{
+                //    if (pl != null && !string.IsNullOrWhiteSpace(pl.Url))
+                //    {
+                //        UpdateList(pl);
+                //        //GatherLists();
+                //    }
+                //}
+
                 var found = FindPlaylists();
                 found.Where(k => !Lists.Any(r => r.Url == k.Url)).ToList().ForEach(k =>
                 {
@@ -854,7 +871,7 @@ After Login is complete close the browser window.    To forego this process and 
                 listsGrab.AddRange(Lists.Where(k => k.Name != "Liked videos" && k.Name != "History" && !k.Url.EndsWith("/playlists")).ToList());
                 listsGrab = listsGrab.OrderBy(k => k.NumVideos).ToList();
                 listsGrab.AddRange(Lists.Where(k => k.Name == "Liked videos" || k.Name == "History").ToList());
-                listsGrab = listsGrab.Where(k => k.Grab && k.Type == 0).ToList();
+                listsGrab = listsGrab.Where(k => k.Grab && (PlaylistType)k.Type == PlaylistType.Normal).ToList();
                 foreach (YoutubePlaylist pl in listsGrab)
                 {
                     if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
@@ -870,6 +887,7 @@ After Login is complete close the browser window.    To forego this process and 
             return;
 
         }
+       
         private void GrabList(YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true, ConfirmGetVid shouldGet = null)
         {
 
@@ -1086,7 +1104,7 @@ After Login is complete close the browser window.    To forego this process and 
         {
             Busy = true;
             cancelled = false;
-            var pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "subscriptions", Type = 2, Url = Constants.subscriptionsUrl });
+            var pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "subscriptions", Type = PlaylistType.Subscriptions, Url = Constants.subscriptionsUrl });
             using (var ie = new IE(Constants.showBrowser))
             {
                 ie.Visible = false;
@@ -1167,7 +1185,7 @@ After Login is complete close the browser window.    To forego this process and 
             }
             Busy = true;
             cancelled = false;
-            var pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "subscriptions", Type = 2, Url = Constants.subscriptionsUrl });
+            var pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "subscriptions", Type = PlaylistType.Subscriptions, Url = Constants.subscriptionsUrl });
             using (var ie = new IE(Constants.showBrowser))
             {
                 ie.Visible = false;

@@ -6,6 +6,8 @@ using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using System.Diagnostics;
 using System.Xml;
+using HtmlAgilityPack;
+using System.Text;
 
 namespace YoutubeExtractor
 {
@@ -106,7 +108,8 @@ namespace YoutubeExtractor
 
                 List<VideoInfo> infos = GetVideoInfos(downloadUrls).ToList();
 
-                infos.ForEach(k => {
+                infos.ForEach(k =>
+                {
                     k.Title = videoTitle;
                     //k.RequiresDecryption = requiresDecryption;
                     //k.FileSize = fileSize;
@@ -141,11 +144,6 @@ namespace YoutubeExtractor
                         k.Length = videoLength;
                     });
                 }
-
-           
-            
-
-
 
                 foreach (VideoInfo info in infos)
                 {
@@ -282,11 +280,10 @@ namespace YoutubeExtractor
                 return false;
             }
 
-            normalizedUrl = proto+"://youtube.com/watch?v=" + v;
+            normalizedUrl = proto + "://youtube.com/watch?v=" + v;
 
             return true;
         }
-        [DebuggerHidden]
         private static IEnumerable<ExtractionInfo> ExtractDownloadUrls(JObject json)
         {
             string[] splitByUrls = GetStreamMap(json).Split(',');
@@ -398,6 +395,7 @@ namespace YoutubeExtractor
                 {
                     info = new VideoInfo(info)
                     {
+                        RequiresDecryption = extractionInfo.RequiresDecryption,
                         DownloadUrl = extractionInfo.Uri.ToString()
                     };
                 }
@@ -406,6 +404,7 @@ namespace YoutubeExtractor
                 {
                     info = new VideoInfo(formatCode)
                     {
+                        RequiresDecryption = extractionInfo.RequiresDecryption,
                         DownloadUrl = extractionInfo.Uri.ToString()
                     };
                 }
@@ -479,28 +478,84 @@ namespace YoutubeExtractor
             return title == null ? String.Empty : title.ToString();
         }
 
-        private static bool IsVideoUnavailable(string pageSource)
+        private static bool IsVideoUnavailable(string pageSource, out string why)
         {
-            if (pageSource.Replace(" ", "").Contains("<divid=\"player-unavailable\"class=\"player-widthplayer-heightplayer-unavailable\">")) return true;
-            const string unavailableContainer = "<div id=\"watch-player-unavailable\">";
+            bool unavailable = false;
 
-            return pageSource.Contains(unavailableContainer);
+            if (pageSource.Replace(" ", "").Contains("<divid=\"player-unavailable\"class=\"player-widthplayer-heightplayer-unavailable\">")) unavailable = true;
+            //const string unavailableContainer = "<div id=\"player-unavailable\"";
+            //if (pageSource.Contains(unavailableContainer)) unavailable = true;
+
+            if (unavailable)
+            {
+                why = FindOutWhyUnavailable(pageSource);
+            }
+            else
+            {
+                why = string.Empty;
+            }
+
+            return unavailable;
+        }
+
+        private static string FindOutWhyUnavailable(string pageSource)
+        {
+            string why = string.Empty;
+            List<string> whys = new List<string>();
+            var doc = new HtmlDocument();
+            doc.LoadHtml(pageSource);
+            var elems = doc.DocumentNode.SelectNodes("//div[@id='player-unavailable']");
+            if (elems != null)
+            {
+                var descNode = elems.First();
+                var message = descNode.SelectSingleNode("//*[@id='unavailable-message']");
+                if (message != null && !string.IsNullOrWhiteSpace(message.InnerHtml)) whys.Add(HttpHelper.HtmlDecode(message.InnerHtml).Trim());
+                var submessage = descNode.SelectSingleNode("//*[@id='unavailable-submessage']");
+                if (submessage != null && !string.IsNullOrWhiteSpace(submessage.InnerHtml))
+                {
+                    var h = HttpHelper.HtmlDecode(submessage.InnerHtml).Trim();
+                    if (h != "Sorry about that.")
+                        whys.Add(h);
+                }
+                why = (whys.Count > 0) ? whys.Aggregate((a, b) => a + "; " + b) : string.Empty;
+            }
+            return why;
         }
 
         private static JObject LoadJson(string url)
         {
             string pageSource = HttpHelper.DownloadString(url);
 
-            if (IsVideoUnavailable(pageSource))
+            string json = string.Empty;
+            string why = string.Empty;
+            if (IsVideoUnavailable(pageSource, out why))
             {
-                throw new VideoNotAvailableException();
+                if (!TryExtractJson(pageSource, out json))
+                    throw new VideoNotAvailableException(why);
+                else
+                {
+
+                }
             }
+            else if (!TryExtractJson(pageSource, out json))
+                throw new YoutubeParseException($"unable to extract json from youtube video webpage: {url}", null);
 
-            var dataRegex = new Regex(@"ytplayer\.config\s*=\s*(\{.+?\});", RegexOptions.Multiline);
+            return JObject.Parse(json);
+        }
 
-            string extractedJson = dataRegex.Match(pageSource).Result("$1");
-
-            return JObject.Parse(extractedJson);
+        private static bool TryExtractJson(string pageSource, out string json)
+        {
+            try
+            {
+                var dataRegex = new Regex(@"ytplayer\.config\s*=\s*(\{.+?\});", RegexOptions.Multiline);
+                json = dataRegex.Match(pageSource).Result("$1");
+                return true;
+            }
+            catch
+            {
+                json = null;
+                return false;
+            }
         }
 
         [DebuggerHidden]

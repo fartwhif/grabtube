@@ -41,17 +41,13 @@ namespace YoutubeExtractor
 #else
             using (var client = new CookieAwareWebClient())
             {
-                var cookiejar = SingleCookieJar.Instance;
-                if (cookiejar.CookieJar != null)
-                {
-                    client.CookieJar = cookiejar.CookieJar;
-
-                    cookiejar.GiveCookies(client.Headers);
-                }
-
-                
-
-                client.Encoding = System.Text.Encoding.UTF8;
+                client.CookieJar = null;
+                client.Headers.Add(HttpRequestHeader.Cookie, YTEGlobal.Instance.Cookies);
+                client.Headers.Add(HttpRequestHeader.UserAgent, "Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko");
+                client.Headers.Add(HttpRequestHeader.Accept, "*/*");
+                client.Headers.Add(HttpRequestHeader.AcceptLanguage, "en-US");
+                client.Headers.Add("DNT", "1");
+                client.Encoding = Encoding.UTF8;
                 return client.DownloadString(url);
             }
 #endif
