@@ -1,14 +1,18 @@
 ﻿<Window x:Class="GrabTube.Views.OptionsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="OptionsWindow" Height="277" Width="321" ResizeMode="NoResize">
+        Title="OptionsWindow" Height="315.826" Width="321" ResizeMode="NoResize">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
         <StackPanel Orientation="Vertical" Grid.Row="0">
-            <TextBlock Text="MPC"/>
+            <TextBlock Text="General Options"/>
+            <Separator Width="160" HorizontalAlignment="Left" Height="3"/>
+            <CheckBox Content="Show Browser Window" IsChecked="{Binding MainWin.ViewModel.Settings.ShowBrowser}"/>
+            <Rectangle Height="10"/>
+            <TextBlock Text="Video Player - MPC"/>
             <Separator Width="160" HorizontalAlignment="Left" Height="3"/>
             <TextBlock>
                 Monitor Number:

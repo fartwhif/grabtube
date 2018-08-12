@@ -23,15 +23,11 @@ namespace GrabTube.ViewModels
                 Busy = true;
 
                 var cook1 = CookieReader.GetCookie(Constants.subscriptionsUrl);
-
-                GTGlobal.Instance.browser.GoTo(Constants.subscriptionsUrl);
-
-                GTGlobal.Instance.RunAction(() => { Support.WaitForLoad(); });
-                
+                GTGlobal.BrowserGoTo(Constants.subscriptionsUrl);
                 //ie.WaitForComplete();
-                Thread.Sleep(1000);
-
+                Thread.Sleep(100);
                 YTEGlobal.Instance.Cookies = CookieReader.GetCookie(Constants.subscriptionsUrl);
+
 
                 Busy = false;
             }) { ApartmentState = ApartmentState.STA }).Start();

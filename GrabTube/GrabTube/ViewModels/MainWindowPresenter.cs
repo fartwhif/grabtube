@@ -48,7 +48,8 @@ namespace GrabTube.ViewModels
 
             GTGlobal.Instance.MainWindowDispatcher = Dispatcher.CurrentDispatcher;
             GTGlobal.Instance.MainWin = win;
-            GTGlobal.Instance.RenewBrowser();
+            GTGlobal.Instance.ShowBrowser = _Settings.ShowBrowser;
+            GTGlobal.BrowserRenew();
         }
         private void win_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
@@ -61,11 +62,13 @@ namespace GrabTube.ViewModels
             FeedWatchCanceller.Set();
             _Settings.Save(cfg);
             cfg.Save();
-            GTGlobal.Instance.browser.Dispose();
+            GTGlobal.BrowserStopThread();
+            GTGlobal.BrowserDispose();
             Support.KillMyIE();
         }
         private bool closed = false;
         private CookieContainer CookieJar = null;
+
 
 
         private void win_Loaded(object sender, System.Windows.RoutedEventArgs e)
@@ -82,22 +85,7 @@ namespace GrabTube.ViewModels
             if (newDb)
             {
                 Login();
-                YoutubePlaylist pl = null;
-                var r = Support.GetLibraryUrl(ref pl);
-                if (r == Support.GetLibraryUrlResult.DocumentNotLoading)
-                {
-                    MessageBox.Show(win, "Problem loading Youtube homepage, try again later.");
-                    win.Close();
-                    return;
-                }
-                else if (r == Support.GetLibraryUrlResult.FoundLink)
-                {
-                    if (pl != null && !string.IsNullOrWhiteSpace(pl.Url))
-                    {
-                        UpdateList(pl);
-                        GatherLists();
-                    }
-                }
+                UpdateLibraryAndLists();
             }
             if (CookieJar == null)
                 FillCookieJar();
@@ -659,64 +647,87 @@ After Login is complete close the browser window.    To forego this process and 
             SyncLists(null, null, null, item);
             NotifyPropertyChanged("Lists");
         }
-        private YoutubePlaylist GetMainPlayList()
+        private List<YoutubePlaylist> GetLibraries()
         {
-            return Lists.FirstOrDefault(k => k.Url.EndsWith("/playlists"));
+            return Lists.Where(k => k.Type == PlaylistType.Library).ToList();
         }
         private List<YoutubePlaylist> FindPlaylists()
         {
             Busy = true;
             cancelled = false;
             List<YoutubePlaylist> foundPlaylists = new List<YoutubePlaylist>();
-            var mainplaylist = GetMainPlayList();
-            if (mainplaylist != null)
+            var mainplaylists = GetLibraries();
+            if (mainplaylists != null && mainplaylists.Count >0)
             {
-                Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, mainplaylist, t, d); };
-                while (true)
+                foreach (var mainplaylist in mainplaylists)
                 {
-                    try
+                    Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, mainplaylist, t, d); };
+                    while (true)
                     {
-                        var j = mainplaylist.Url;
-                        if (j.StartsWith("/channel"))
-                            j = Constants.urlTube + j;
-                        foundPlaylists = Support.getPlaylists(j, ref cancelled, progress2);
-                        if (cancelled) { Busy = false; return new List<YoutubePlaylist>(); }
+                        try
+                        {
+                            var j = mainplaylist.Url;
+                            if (j.StartsWith("/channel"))
+                                j = Constants.urlTube + j;
+                            foundPlaylists.AddRange(Support.getPlaylists(j, ref cancelled, progress2));
+                            if (cancelled) { Busy = false; return new List<YoutubePlaylist>(); }
+                        }
+                        catch
+                        {
+                            Thread.Sleep(1000);
+                            continue;
+                        }
+                        break;
                     }
-                    catch
-                    {
-                        Thread.Sleep(1000);
-                        continue;
-                    }
-                    break;
+                    progress2("", 100);
                 }
             }
             Busy = false;
             return foundPlaylists;
         }
+
+        private void UpdateLibraryAndLists()
+        {
+            if (UpdateLibrary())
+                GatherLists();
+        }
+
+        private bool UpdateLibrary()
+        {
+            YoutubePlaylist pl = null;
+            var r = Support.GetLibraryUrl(ref pl);
+            if (r == Support.GetLibraryUrlResult.DocumentNotLoading)
+            {
+                MessageBox.Show(win, "Problem loading Youtube homepage, try again later.");
+                win.Close();
+                return false;
+            }
+            else if (r == Support.GetLibraryUrlResult.FoundLink)
+            {
+                if (pl != null && !string.IsNullOrWhiteSpace(pl.Url))
+                {
+                    pl.Type = PlaylistType.Library;
+                    var oldList = GetList(pl.Url);
+                    if (oldList != null)
+                        pl.Id = oldList.Id;
+                    UpdateList(pl);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private void GatherLists()
         {
             (new Thread(() =>
             {
-                //YoutubePlaylist pl = null;
-                //var rt = Support.GetLibraryUrl(ref pl);
-                //if (rt == Support.GetLibraryUrlResult.DocumentNotLoading)
-                //{
-                //    MessageBox.Show(win, "Problem loading Youtube homepage, try again later.");
-                //    win.Close();
-                //    return;
-                //}
-                //else if (rt == Support.GetLibraryUrlResult.FoundLink)
-                //{
-                //    if (pl != null && !string.IsNullOrWhiteSpace(pl.Url))
-                //    {
-                //        UpdateList(pl);
-                //        //GatherLists();
-                //    }
-                //}
-
                 var found = FindPlaylists();
                 found.Where(k => !Lists.Any(r => r.Url == k.Url)).ToList().ForEach(k =>
                 {
+                    var oldList = GetList(k.Url);
+                    if (oldList != null)
+                        k.Id = oldList.Id;
+
                     UpdateList(k);
                 });
                 if (!Lists.Any(k => k.Url == Constants.urlHistory))
@@ -741,44 +752,48 @@ After Login is complete close the browser window.    To forego this process and 
         }
         private void RefreshLists(bool getLists = false, YoutubePlaylist list = null, Vid vid = null)
         {
-            if (InvokeAsyncIfNecessary(new voidBoolYoutubePlaylistVidDelegate(RefreshLists), getLists, list, vid)) return;
-            if (getLists) SyncLists(GetLists(this.db), list, null, null);
-            var sel = win.lvVideos.SelectedItem;
-            var lsel = win.lvLists.SelectedItem;
-            ListsView.Refresh();
-            if (SelectedPlaylist != null)
+            try
             {
-                ICollectionView view2 = CollectionViewSource.GetDefaultView(SelectedPlaylist.Videos);
-                view2.Refresh();
-            }
-            if (vid != null && !getLists)
-            {
+                if (InvokeAsyncIfNecessary(new voidBoolYoutubePlaylistVidDelegate(RefreshLists), getLists, list, vid)) return;
+                if (getLists) SyncLists(GetLists(this.db), list, null, null);
+                var sel = win.lvVideos.SelectedItem;
+                var lsel = win.lvLists.SelectedItem;
+                ListsView.Refresh();
                 if (SelectedPlaylist != null)
                 {
-                    var r = "SelectedPlaylist.Videos[" + SelectedPlaylist.Videos.IndexOf(vid) + "]";
+                    ICollectionView view2 = CollectionViewSource.GetDefaultView(SelectedPlaylist.Videos);
+                    view2.Refresh();
+                }
+                if (vid != null && !getLists)
+                {
+                    if (SelectedPlaylist != null)
+                    {
+                        var r = "SelectedPlaylist.Videos[" + SelectedPlaylist.Videos.IndexOf(vid) + "]";
+                        //Debug.WriteLine(r);
+                        NotifyPropertyChanged(r);
+                    }
+                }
+                else
+                    NotifyPropertyChanged("SelectedPlaylist.Videos");
+                if (list != null && !getLists)
+                {
+                    var r = "Lists[" + Lists.IndexOf(list) + "]";
                     //Debug.WriteLine(r);
                     NotifyPropertyChanged(r);
                 }
+                else
+                    NotifyPropertyChanged("Lists");
+                var lv = win.lvLists;
+                //win.lvLists.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
+                //win.lvVideos.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
+                //((ComboBox)sender).GetBindingExpression(ComboBox.ItemsSourceProperty)
+                //         .UpdateTarget();
+                if (win.lvLists.SelectedItem != lsel)
+                    win.lvLists.SelectedItem = lsel;
+                if (win.lvVideos.SelectedItem != sel)
+                    win.lvVideos.SelectedItem = sel;
             }
-            else
-                NotifyPropertyChanged("SelectedPlaylist.Videos");
-            if (list != null && !getLists)
-            {
-                var r = "Lists[" + Lists.IndexOf(list) + "]";
-                //Debug.WriteLine(r);
-                NotifyPropertyChanged(r);
-            }
-            else
-                NotifyPropertyChanged("Lists");
-            var lv = win.lvLists;
-            //win.lvLists.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
-            //win.lvVideos.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
-            //((ComboBox)sender).GetBindingExpression(ComboBox.ItemsSourceProperty)
-            //         .UpdateTarget();
-            if (win.lvLists.SelectedItem != lsel)
-                win.lvLists.SelectedItem = lsel;
-            if (win.lvVideos.SelectedItem != sel)
-                win.lvVideos.SelectedItem = sel;
+            catch (Exception ex) { }
         }
         private void impmine()
         {
@@ -887,7 +902,7 @@ After Login is complete close the browser window.    To forego this process and 
             return;
 
         }
-       
+
         private void GrabList(YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true, ConfirmGetVid shouldGet = null)
         {
 

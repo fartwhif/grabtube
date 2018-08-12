@@ -38,7 +38,7 @@ namespace GrabTube
             return null;
         }
         public const bool browserInProc = true;
-        public const bool showBrowser = true;
+        public const bool showBrowser = false;
 
         public class FileServer
         {

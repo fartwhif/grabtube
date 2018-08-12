@@ -28,7 +28,8 @@ namespace GrabTube
     {
         Normal,
         SingleGrabs,
-        Subscriptions
+        Subscriptions,
+        Library
     }
     public static class HtmlToText
     {
@@ -1355,7 +1356,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         internal static List<YoutubePlaylist> getPlaylists(string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
         {
             Settings.AutoMoveMousePointerToTopLeft = false;
-            GTGlobal.Instance.browser.GoTo(urlPlaylistList);
+            GTGlobal.BrowserGoTo(urlPlaylistList);
             progress("Getting Playlists, Page 1", 0);
             Thread.Sleep(1000);
             Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Playlists, Page " + d, 0); };
@@ -1363,7 +1364,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             if (cancelled) return new List<YoutubePlaylist>();
             List<YoutubePlaylist> playlists = new List<YoutubePlaylist>();
             var doc = new HtmlDocument();
-            doc.LoadHtml(GTGlobal.Instance.browser.Html);
+            doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
             foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
             {
                 string link2 = link.GetAttributeValue("href", string.Empty);
@@ -1399,18 +1400,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             return playlists;
 
         }
-        internal static bool WaitForLoad()
-        {
-            var loaded = GTGlobal.Instance.browser.Eval("(document.readyState === \"complete\");");
-            Stopwatch sw = new Stopwatch(); sw.Start();
-            while (loaded != "true")
-            {
-                if (sw.Elapsed > new TimeSpan(0, 0, 30)) return false; // document isn't loading, internet connection problems?
-                Thread.Sleep(1000);
-                loaded = GTGlobal.Instance.browser.Eval("(document.readyState === \"complete\");");
-            }
-            return true;
-        }
+
         internal enum GetLibraryUrlResult
         {
             DocumentNotLoading,
@@ -1423,10 +1413,9 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             try
             {
                 pl = null;
-                GTGlobal.Instance.browser.GoTo(Constants.urlTube);
-                if (!Support.WaitForLoad()) return GetLibraryUrlResult.DocumentNotLoading;
+                if (!GTGlobal.BrowserGoTo(Constants.urlTube)) return GetLibraryUrlResult.DocumentNotLoading;
                 var doc = new HtmlDocument();
-                var source = GTGlobal.Instance.browser.Html;
+                var source = GTGlobal.BrowserCurrentHTML;
                 doc.LoadHtml(source);
                 foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                 {
@@ -1470,18 +1459,21 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             {
 
                 if (cancelled) return;
-                //GTGlobal.Instance.RunAction(() => { GTGlobal.Instance.browser.RunScript("window.scrollTo(0, document.body.scrollHeight);"); });
-                GTGlobal.Instance.browser.RunScript("window.scrollTo(0, document.body.scrollHeight);");
+                //GTGlobal.Instance.RunAction(() => { GTGlobal.BrowserRunScript("window.scrollTo(0, document.body.scrollHeight);"); });
+                GTGlobal.BrowserRunScript("window.scrollTo(0, document.body.scrollHeight);");
 
                 Thread.Sleep(4000);
                 doc = new HtmlDocument();
-                doc.LoadHtml(GTGlobal.Instance.browser.Html);
+                doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
                 var elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button']");
                 if (elem != null)
                 {
-                    var el = Find.By("data-uix-load-more-target-id", "pl-load-more-destination");
-                    var btn = GTGlobal.Instance.browser.Button(el);
-                    btn.ClickNoWait();
+                    GTGlobal.RunBrowserAction(() =>
+                    {
+                        var el = Find.By("data-uix-load-more-target-id", "pl-load-more-destination");
+                        var btn = GTGlobal.Instance.browser.Button(el);
+                        btn.ClickNoWait();
+                    });
                     page++; if (pageLimit > -1 && page == pageLimit) break;
                     progress(string.Empty, page);
                     Thread.Sleep(2000);
@@ -1491,17 +1483,20 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                     elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button yt-uix-sessionlink']");
                     if (elem != null)
                     {
-                        var el = Find.By("data-scrolldetect-offset", "600");
-                        var btn = GTGlobal.Instance.browser.Button(el);
-                        btn.ClickNoWait();
+                        GTGlobal.RunBrowserAction(() =>
+                        {
+                            var el = Find.By("data-scrolldetect-offset", "600");
+                            var btn = GTGlobal.Instance.browser.Button(el);
+                            btn.ClickNoWait();
+                        });
                         page++; if (pageLimit > -1 && page == pageLimit) break;
                         progress(string.Empty, page);
                         Thread.Sleep(2000);
                     }
                 }
-                var a = GTGlobal.Instance.browser.Eval("document.documentElement.scrollTop;");//position
-                var b = GTGlobal.Instance.browser.Eval("document.documentElement.scrollHeight - document.documentElement.clientHeight;");//maximum value for scrollTop
-                var c = GTGlobal.Instance.browser.Eval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
+                var a = GTGlobal.BrowserEval("document.documentElement.scrollTop;");//position
+                var b = GTGlobal.BrowserEval("document.documentElement.scrollHeight - document.documentElement.clientHeight;");//maximum value for scrollTop
+                var c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
                 if (c == null) break;
                 if (float.Parse(c) == 1) break;
             }
@@ -1518,8 +1513,8 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             Settings.AutoMoveMousePointerToTopLeft = false;
             try
             {
-                GTGlobal.Instance.RenewBrowser();
-                GTGlobal.Instance.browser.GoTo(url);
+                //GTGlobal.BrowserRenew();
+                GTGlobal.BrowserGoTo(url);
                 progress("Getting Videos, Page 1", 0);
                 Thread.Sleep(1000);
                 Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Videos, Page " + d, 0); };
@@ -1527,8 +1522,8 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 if (cancelled) return new List<VideoId>();
                 Thread.Sleep(500);
                 var doc = new HtmlDocument();
-                doc.LoadHtml(GTGlobal.Instance.browser.Html);
-                GTGlobal.Instance.browser.GoTo("about:blank");
+                doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
+                GTGlobal.BrowserGoTo("about:blank");
                 List<VideoId> linkies = new List<VideoId>();
                 foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                 {
@@ -1852,8 +1847,8 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                     return FilePath;
                 case Bitrate.Low:
                     return Path.GetDirectoryName(FilePath) + "\\" + Path.GetFileNameWithoutExtension(FilePath) + ".low.mp4";
-                //case Bitrate.SoundOnly:
-                //    return Path.GetDirectoryName(FilePath) + Path.GetFileNameWithoutExtension(FilePath) + ".aac";
+                    //case Bitrate.SoundOnly:
+                    //    return Path.GetDirectoryName(FilePath) + Path.GetFileNameWithoutExtension(FilePath) + ".aac";
             }
             return string.Empty;
         }
