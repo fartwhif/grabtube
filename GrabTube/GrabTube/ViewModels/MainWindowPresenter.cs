@@ -257,7 +257,14 @@ namespace GrabTube.ViewModels
         private void SingleGrabStart()
         {
             if (Busy) return;
-            StringInputWindow siw = new StringInputWindow(new StringInputWindowPresenter.StringInputWindowData() { Title = "Single Grab - Enter Youtube video URL", ButtonText = "OK" });
+            var txt = "";
+            try { txt = Clipboard.GetText(); } catch { }
+            if (!string.IsNullOrWhiteSpace(txt))
+            {
+                txt = Support.GetVideoIdFromUrl(txt);
+                if (txt != null) txt = Support.GetVideoUrlFromId(txt);
+            }
+            StringInputWindow siw = new StringInputWindow(new StringInputWindowPresenter.StringInputWindowData() { Title = "Single Grab - Enter Youtube video URL", ButtonText = "OK",Input= txt });
             var res = siw.ShowDialog(win);
             if (res.HasValue && res.Value)
             {
@@ -532,7 +539,14 @@ After Login is complete close the browser window.    To forego this process and 
             if (lis != null) t = lis;
             else
             {
-                StringInputWindow siw = new StringInputWindow(new StringInputWindowPresenter.StringInputWindowData() { Title = "Enter List URL", ButtonText = "OK" });
+                var txt = "";
+                try { txt = Clipboard.GetText(); } catch { }
+                if (!string.IsNullOrWhiteSpace(txt))
+                {
+                    if (txt.StartsWith("http") && txt.Contains("/playlist?list=")) { } else { txt = null; }
+                } else txt = null;
+
+                StringInputWindow siw = new StringInputWindow(new StringInputWindowPresenter.StringInputWindowData() { Title = "Enter List URL", ButtonText = "OK",Input=txt });
                 var res = siw.ShowDialog(win);
                 if (!res.HasValue || res.HasValue && !res.Value) return null;
                 t = new YoutubePlaylist() { Url = siw.ViewModel.Data.Input, Grab = true };

@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 namespace YoutubeExtractor
 {
 
-    internal static class HttpHelper
+    public static class HttpHelper
     {
         public class CookieAwareWebClient : System.Net.WebClient
         {
@@ -39,15 +39,8 @@ namespace YoutubeExtractor
 
             return task.ContinueWith(t => ReadStreamFromResponse(t.Result)).Result;
 #else
-            using (var client = new CookieAwareWebClient())
+            using (var client = YTEGlobal.NewWebClient())
             {
-                client.CookieJar = null;
-                client.Headers.Add(HttpRequestHeader.Cookie, YTEGlobal.Instance.Cookies);
-                client.Headers.Add(HttpRequestHeader.UserAgent, "Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko");
-                client.Headers.Add(HttpRequestHeader.Accept, "*/*");
-                client.Headers.Add(HttpRequestHeader.AcceptLanguage, "en-US");
-                client.Headers.Add("DNT", "1");
-                client.Encoding = Encoding.UTF8;
                 return client.DownloadString(url);
             }
 #endif

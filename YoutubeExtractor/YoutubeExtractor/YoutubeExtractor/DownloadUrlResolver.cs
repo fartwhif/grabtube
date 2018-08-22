@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Xml;
 using HtmlAgilityPack;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace YoutubeExtractor
 {
@@ -40,7 +41,7 @@ namespace YoutubeExtractor
 
                 try
                 {
-                    decrypted = GetDecipheredSignature(videoInfo.HtmlPlayerVersion, encryptedSignature);
+                    decrypted = GetDecipheredSignature2(videoInfo.HtmlPlayerVersion, encryptedSignature);
                 }
 
                 catch (Exception ex)
@@ -337,6 +338,21 @@ namespace YoutubeExtractor
 
             return streamMap.ToString();
         }
+
+        private static string GetDecipheredSignature2(string htmlPlayerVersion, string signature)
+        {
+            if (YTEGlobal.PlayerSources.ContainsKey(htmlPlayerVersion))
+                return YTEGlobal.PlayerSources[htmlPlayerVersion].Decipher(signature);
+            else
+            {
+                var src = Decipherer2.GetVideoPlayerSource(htmlPlayerVersion);
+                YTEGlobal.PlayerSources[htmlPlayerVersion] = src;
+                return YTEGlobal.PlayerSources[htmlPlayerVersion].Decipher(signature);
+            }
+        }
+
+
+
 
         private static string GetDecipheredSignature(string htmlPlayerVersion, string signature)
         {

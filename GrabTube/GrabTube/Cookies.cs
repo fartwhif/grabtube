@@ -27,8 +27,7 @@ namespace GrabTube.ViewModels
                 //ie.WaitForComplete();
                 Thread.Sleep(100);
                 YTEGlobal.Instance.Cookies = CookieReader.GetCookie(Constants.subscriptionsUrl);
-
-
+                GTGlobal.BrowserGoTo(Constants.blankPage);
                 Busy = false;
             }) { ApartmentState = ApartmentState.STA }).Start();
         }

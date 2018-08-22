@@ -13,6 +13,7 @@ namespace GrabTube
         public const string protocol = "https";
 
         public const string appName = "GrabTube";
+        public const string blankPage = "about:blank";
         public const string subscriptionsUrl = protocol + "://youtube.com/feed/subscriptions";
         public const string urlHistory = protocol + "://youtube.com/feed/history";
         public const string urlWatchLater = protocol + "://youtube.com/playlist?list=WL";

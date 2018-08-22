@@ -40,20 +40,9 @@ namespace YoutubeExtractor
         {
             this.OnDownloadStarted(EventArgs.Empty);
 
-            var request = (HttpWebRequest)WebRequest.Create(this.Video.DownloadUrl);
 
-            request.CookieContainer = null;
-            request.Headers.Add(HttpRequestHeader.Cookie, YTEGlobal.Instance.Cookies);
-            //request.Headers.Add(HttpRequestHeader.UserAgent, "Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko");
-            //request.Headers.Add(HttpRequestHeader.Accept, "*/*");
-            request.Headers.Add(HttpRequestHeader.AcceptLanguage, "en-US");
-            request.Headers.Add("DNT", "1");
-            //request.Encoding = Encoding.UTF8;
 
-            request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko";
-            request.Accept = "*/*";
-            
-
+            var request = YTEGlobal.NewWebRequest(Video.DownloadUrl);
 
             //if (CookieJar != null)
             //    request.CookieContainer = CookieJar;

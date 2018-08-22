@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Text;
+using static YoutubeExtractor.HttpHelper;
 
 namespace YoutubeExtractor
 {
@@ -36,5 +37,32 @@ namespace YoutubeExtractor
 
 
         public string Cookies { get; set; }
+
+        private Dictionary<string, Decipherer2.PlayerSource> _PlayerSources = new Dictionary<string, Decipherer2.PlayerSource>();
+        internal static Dictionary<string, Decipherer2.PlayerSource> PlayerSources { get { return Instance._PlayerSources; } }
+
+        public static HttpWebRequest NewWebRequest(string url)
+        {
+            var request = (HttpWebRequest)WebRequest.Create(url);
+            request.CookieContainer = null;
+            request.Headers.Add(HttpRequestHeader.Cookie, Instance.Cookies);
+            request.Headers.Add(HttpRequestHeader.AcceptLanguage, "en-US");
+            request.Headers.Add("DNT", "1");
+            request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko";
+            request.Accept = "*/*";
+            return request;
+        }
+        public static CookieAwareWebClient NewWebClient()
+        {
+            var client = new CookieAwareWebClient();
+            client.CookieJar = null;
+            client.Headers.Add(HttpRequestHeader.Cookie, Instance.Cookies);
+            client.Headers.Add(HttpRequestHeader.UserAgent, "Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko");
+            client.Headers.Add(HttpRequestHeader.Accept, "*/*");
+            client.Headers.Add(HttpRequestHeader.AcceptLanguage, "en-US");
+            client.Headers.Add("DNT", "1");
+            client.Encoding = Encoding.UTF8;
+            return client;
+        }
     }
 }
