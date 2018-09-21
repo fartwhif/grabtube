@@ -25,88 +25,140 @@
             
             
             <Component Id="cmp2776B662029F8701F5335F0DF08E554F" Guid="*">
-                <Class Id="{38DF7676-EB56-3AC2-B36A-BE9D92618890}" Context="InprocServer32" Description="HtmlAgilityPack.Crc32" ThreadingModel="both" ForeignServer="mscoree.dll">
-                    <ProgId Id="HtmlAgilityPack.Crc32" Description="HtmlAgilityPack.Crc32" />
+                <Class Id="{081CCCD3-2C0E-39D3-803A-0DC22D34C519}" Context="InprocServer32" Description="HtmlAgilityPack.HasXPathAttribute" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="HtmlAgilityPack.HasXPathAttribute" Description="HtmlAgilityPack.HasXPathAttribute" />
                 </Class>
-                <Class Id="{7F49CC71-124F-3993-88B6-9CDB246A89EF}" Context="InprocServer32" Description="HtmlAgilityPack.PermissionHelper" ThreadingModel="both" ForeignServer="mscoree.dll">
-                    <ProgId Id="HtmlAgilityPack.PermissionHelper" Description="HtmlAgilityPack.PermissionHelper" />
+                <Class Id="{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}" Context="InprocServer32" Description="HtmlAgilityPack.NodeAttributeNotFoundException" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="HtmlAgilityPack.NodeAttributeNotFoundException" Description="HtmlAgilityPack.NodeAttributeNotFoundException" />
                 </Class>
-                <Class Id="{99E08881-6D25-3B96-BE8E-87796FC17FDA}" Context="InprocServer32" Description="HtmlAgilityPack.HtmlDocument" ThreadingModel="both" ForeignServer="mscoree.dll">
+                <Class Id="{3E51972B-5EF7-3BBD-8135-843EAAD2B264}" Context="InprocServer32" Description="HtmlAgilityPack.HtmlDocument" ThreadingModel="both" ForeignServer="mscoree.dll">
                     <ProgId Id="HtmlAgilityPack.HtmlDocument" Description="HtmlAgilityPack.HtmlDocument" />
                 </Class>
-                <Class Id="{C6E650BE-8FE6-30D9-8948-ABF09078660C}" Context="InprocServer32" Description="HtmlAgilityPack.MixedCodeDocument" ThreadingModel="both" ForeignServer="mscoree.dll">
+                <Class Id="{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}" Context="InprocServer32" Description="HtmlAgilityPack.HtmlWeb" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="HtmlAgilityPack.HtmlWeb" Description="HtmlAgilityPack.HtmlWeb" />
+                </Class>
+                <Class Id="{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}" Context="InprocServer32" Description="HtmlAgilityPack.MissingXPathException" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="HtmlAgilityPack.MissingXPathException" Description="HtmlAgilityPack.MissingXPathException" />
+                </Class>
+                <Class Id="{5B02617F-AC79-33A9-88A3-C4596A8B006A}" Context="InprocServer32" Description="HtmlAgilityPack.Crc32" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="HtmlAgilityPack.Crc32" Description="HtmlAgilityPack.Crc32" />
+                </Class>
+                <Class Id="{AE01270D-5B95-36D9-BE58-AB601BCADEDD}" Context="InprocServer32" Description="HtmlAgilityPack.MixedCodeDocument" ThreadingModel="both" ForeignServer="mscoree.dll">
                     <ProgId Id="HtmlAgilityPack.MixedCodeDocument" Description="HtmlAgilityPack.MixedCodeDocument" />
                 </Class>
-                <Class Id="{CC508F44-939E-3231-99DF-ACA990CC9BB4}" Context="InprocServer32" Description="HtmlAgilityPack.HtmlWeb" ThreadingModel="both" ForeignServer="mscoree.dll">
-                    <ProgId Id="HtmlAgilityPack.HtmlWeb" Description="HtmlAgilityPack.HtmlWeb" />
+                <Class Id="{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}" Context="InprocServer32" Description="HtmlAgilityPack.PermissionHelper" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="HtmlAgilityPack.PermissionHelper" Description="HtmlAgilityPack.PermissionHelper" />
+                </Class>
+                <Class Id="{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}" Context="InprocServer32" Description="HtmlAgilityPack.NodeNotFoundException" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="HtmlAgilityPack.NodeNotFoundException" Description="HtmlAgilityPack.NodeNotFoundException" />
                 </Class>
                 <File Id="fil8C05FEAC04235CDBA853630807C24809" KeyPath="yes" Source="$(var.SourceDir)\HtmlAgilityPack.dll" />
                 <ProgId Id="Record" />
-                <RegistryValue Root="HKCR" Key="CLSID\{38DF7676-EB56-3AC2-B36A-BE9D92618890}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{38DF7676-EB56-3AC2-B36A-BE9D92618890}\InprocServer32\1.6.4.0" Name="Class" Value="HtmlAgilityPack.Crc32" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{38DF7676-EB56-3AC2-B36A-BE9D92618890}\InprocServer32\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{38DF7676-EB56-3AC2-B36A-BE9D92618890}\InprocServer32\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{38DF7676-EB56-3AC2-B36A-BE9D92618890}\InprocServer32\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{38DF7676-EB56-3AC2-B36A-BE9D92618890}\InprocServer32" Name="Class" Value="HtmlAgilityPack.Crc32" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{38DF7676-EB56-3AC2-B36A-BE9D92618890}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{38DF7676-EB56-3AC2-B36A-BE9D92618890}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{38DF7676-EB56-3AC2-B36A-BE9D92618890}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7F49CC71-124F-3993-88B6-9CDB246A89EF}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7F49CC71-124F-3993-88B6-9CDB246A89EF}\InprocServer32\1.6.4.0" Name="Class" Value="HtmlAgilityPack.PermissionHelper" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7F49CC71-124F-3993-88B6-9CDB246A89EF}\InprocServer32\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7F49CC71-124F-3993-88B6-9CDB246A89EF}\InprocServer32\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7F49CC71-124F-3993-88B6-9CDB246A89EF}\InprocServer32\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7F49CC71-124F-3993-88B6-9CDB246A89EF}\InprocServer32" Name="Class" Value="HtmlAgilityPack.PermissionHelper" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7F49CC71-124F-3993-88B6-9CDB246A89EF}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7F49CC71-124F-3993-88B6-9CDB246A89EF}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7F49CC71-124F-3993-88B6-9CDB246A89EF}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{99E08881-6D25-3B96-BE8E-87796FC17FDA}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{99E08881-6D25-3B96-BE8E-87796FC17FDA}\InprocServer32\1.6.4.0" Name="Class" Value="HtmlAgilityPack.HtmlDocument" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{99E08881-6D25-3B96-BE8E-87796FC17FDA}\InprocServer32\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{99E08881-6D25-3B96-BE8E-87796FC17FDA}\InprocServer32\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{99E08881-6D25-3B96-BE8E-87796FC17FDA}\InprocServer32\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{99E08881-6D25-3B96-BE8E-87796FC17FDA}\InprocServer32" Name="Class" Value="HtmlAgilityPack.HtmlDocument" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{99E08881-6D25-3B96-BE8E-87796FC17FDA}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{99E08881-6D25-3B96-BE8E-87796FC17FDA}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{99E08881-6D25-3B96-BE8E-87796FC17FDA}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{C6E650BE-8FE6-30D9-8948-ABF09078660C}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{C6E650BE-8FE6-30D9-8948-ABF09078660C}\InprocServer32\1.6.4.0" Name="Class" Value="HtmlAgilityPack.MixedCodeDocument" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{C6E650BE-8FE6-30D9-8948-ABF09078660C}\InprocServer32\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{C6E650BE-8FE6-30D9-8948-ABF09078660C}\InprocServer32\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{C6E650BE-8FE6-30D9-8948-ABF09078660C}\InprocServer32\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{C6E650BE-8FE6-30D9-8948-ABF09078660C}\InprocServer32" Name="Class" Value="HtmlAgilityPack.MixedCodeDocument" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{C6E650BE-8FE6-30D9-8948-ABF09078660C}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{C6E650BE-8FE6-30D9-8948-ABF09078660C}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{C6E650BE-8FE6-30D9-8948-ABF09078660C}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{CC508F44-939E-3231-99DF-ACA990CC9BB4}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{CC508F44-939E-3231-99DF-ACA990CC9BB4}\InprocServer32\1.6.4.0" Name="Class" Value="HtmlAgilityPack.HtmlWeb" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{CC508F44-939E-3231-99DF-ACA990CC9BB4}\InprocServer32\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{CC508F44-939E-3231-99DF-ACA990CC9BB4}\InprocServer32\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{CC508F44-939E-3231-99DF-ACA990CC9BB4}\InprocServer32\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{CC508F44-939E-3231-99DF-ACA990CC9BB4}\InprocServer32" Name="Class" Value="HtmlAgilityPack.HtmlWeb" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{CC508F44-939E-3231-99DF-ACA990CC9BB4}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{CC508F44-939E-3231-99DF-ACA990CC9BB4}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{CC508F44-939E-3231-99DF-ACA990CC9BB4}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{00EE7728-A227-3E30-BF8A-E210C5E1E7BB}\1.6.4.0" Name="Class" Value="HtmlAgilityPack.HtmlElementFlag" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{00EE7728-A227-3E30-BF8A-E210C5E1E7BB}\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{00EE7728-A227-3E30-BF8A-E210C5E1E7BB}\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{00EE7728-A227-3E30-BF8A-E210C5E1E7BB}\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{1C12CECD-EBE2-30BB-99BC-B88E18A509B8}\1.6.4.0" Name="Class" Value="HtmlAgilityPack.AttributeValueQuote" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{1C12CECD-EBE2-30BB-99BC-B88E18A509B8}\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{1C12CECD-EBE2-30BB-99BC-B88E18A509B8}\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{1C12CECD-EBE2-30BB-99BC-B88E18A509B8}\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{A654DBC0-0BC9-3763-94D6-BF104E683525}\1.6.4.0" Name="Class" Value="HtmlAgilityPack.MixedCodeDocumentFragmentType" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{A654DBC0-0BC9-3763-94D6-BF104E683525}\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{A654DBC0-0BC9-3763-94D6-BF104E683525}\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{A654DBC0-0BC9-3763-94D6-BF104E683525}\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{C72F1731-C8B0-32FD-925D-16C1E15FB595}\1.6.4.0" Name="Class" Value="HtmlAgilityPack.HtmlParseErrorCode" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{C72F1731-C8B0-32FD-925D-16C1E15FB595}\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{C72F1731-C8B0-32FD-925D-16C1E15FB595}\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{C72F1731-C8B0-32FD-925D-16C1E15FB595}\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{C79B8D74-9F2F-313F-B1DD-4DD30431AB57}\1.6.4.0" Name="Class" Value="HtmlAgilityPack.HtmlNodeType" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{C79B8D74-9F2F-313F-B1DD-4DD30431AB57}\1.6.4.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.6.4.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{C79B8D74-9F2F-313F-B1DD-4DD30431AB57}\1.6.4.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{C79B8D74-9F2F-313F-B1DD-4DD30431AB57}\1.6.4.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{081CCCD3-2C0E-39D3-803A-0DC22D34C519}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{081CCCD3-2C0E-39D3-803A-0DC22D34C519}\InprocServer32\1.8.5.0" Name="Class" Value="HtmlAgilityPack.HasXPathAttribute" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{081CCCD3-2C0E-39D3-803A-0DC22D34C519}\InprocServer32\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{081CCCD3-2C0E-39D3-803A-0DC22D34C519}\InprocServer32\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{081CCCD3-2C0E-39D3-803A-0DC22D34C519}\InprocServer32\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{081CCCD3-2C0E-39D3-803A-0DC22D34C519}\InprocServer32" Name="Class" Value="HtmlAgilityPack.HasXPathAttribute" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{081CCCD3-2C0E-39D3-803A-0DC22D34C519}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{081CCCD3-2C0E-39D3-803A-0DC22D34C519}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{081CCCD3-2C0E-39D3-803A-0DC22D34C519}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}\InprocServer32\1.8.5.0" Name="Class" Value="HtmlAgilityPack.NodeAttributeNotFoundException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}\InprocServer32\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}\InprocServer32\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}\InprocServer32\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}\InprocServer32" Name="Class" Value="HtmlAgilityPack.NodeAttributeNotFoundException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{11EE6B75-8790-3D42-A65B-50EF0F9C32E4}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3E51972B-5EF7-3BBD-8135-843EAAD2B264}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3E51972B-5EF7-3BBD-8135-843EAAD2B264}\InprocServer32\1.8.5.0" Name="Class" Value="HtmlAgilityPack.HtmlDocument" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3E51972B-5EF7-3BBD-8135-843EAAD2B264}\InprocServer32\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3E51972B-5EF7-3BBD-8135-843EAAD2B264}\InprocServer32\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3E51972B-5EF7-3BBD-8135-843EAAD2B264}\InprocServer32\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3E51972B-5EF7-3BBD-8135-843EAAD2B264}\InprocServer32" Name="Class" Value="HtmlAgilityPack.HtmlDocument" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3E51972B-5EF7-3BBD-8135-843EAAD2B264}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3E51972B-5EF7-3BBD-8135-843EAAD2B264}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3E51972B-5EF7-3BBD-8135-843EAAD2B264}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}\InprocServer32\1.8.5.0" Name="Class" Value="HtmlAgilityPack.HtmlWeb" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}\InprocServer32\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}\InprocServer32\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}\InprocServer32\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}\InprocServer32" Name="Class" Value="HtmlAgilityPack.HtmlWeb" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4BE23436-3D66-3F3B-A1ED-6BB89582E3D1}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}\InprocServer32\1.8.5.0" Name="Class" Value="HtmlAgilityPack.MissingXPathException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}\InprocServer32\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}\InprocServer32\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}\InprocServer32\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}\InprocServer32" Name="Class" Value="HtmlAgilityPack.MissingXPathException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5AB1B41F-1406-3817-AEFE-C3A6A7F460BD}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5B02617F-AC79-33A9-88A3-C4596A8B006A}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5B02617F-AC79-33A9-88A3-C4596A8B006A}\InprocServer32\1.8.5.0" Name="Class" Value="HtmlAgilityPack.Crc32" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5B02617F-AC79-33A9-88A3-C4596A8B006A}\InprocServer32\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5B02617F-AC79-33A9-88A3-C4596A8B006A}\InprocServer32\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5B02617F-AC79-33A9-88A3-C4596A8B006A}\InprocServer32\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5B02617F-AC79-33A9-88A3-C4596A8B006A}\InprocServer32" Name="Class" Value="HtmlAgilityPack.Crc32" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5B02617F-AC79-33A9-88A3-C4596A8B006A}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5B02617F-AC79-33A9-88A3-C4596A8B006A}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5B02617F-AC79-33A9-88A3-C4596A8B006A}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{AE01270D-5B95-36D9-BE58-AB601BCADEDD}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{AE01270D-5B95-36D9-BE58-AB601BCADEDD}\InprocServer32\1.8.5.0" Name="Class" Value="HtmlAgilityPack.MixedCodeDocument" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{AE01270D-5B95-36D9-BE58-AB601BCADEDD}\InprocServer32\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{AE01270D-5B95-36D9-BE58-AB601BCADEDD}\InprocServer32\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{AE01270D-5B95-36D9-BE58-AB601BCADEDD}\InprocServer32\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{AE01270D-5B95-36D9-BE58-AB601BCADEDD}\InprocServer32" Name="Class" Value="HtmlAgilityPack.MixedCodeDocument" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{AE01270D-5B95-36D9-BE58-AB601BCADEDD}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{AE01270D-5B95-36D9-BE58-AB601BCADEDD}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{AE01270D-5B95-36D9-BE58-AB601BCADEDD}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}\InprocServer32\1.8.5.0" Name="Class" Value="HtmlAgilityPack.PermissionHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}\InprocServer32\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}\InprocServer32\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}\InprocServer32\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}\InprocServer32" Name="Class" Value="HtmlAgilityPack.PermissionHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{BC5720DF-0961-3968-AB33-BC8CF6FCFCB7}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}\InprocServer32\1.8.5.0" Name="Class" Value="HtmlAgilityPack.NodeNotFoundException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}\InprocServer32\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}\InprocServer32\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}\InprocServer32\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}\InprocServer32" Name="Class" Value="HtmlAgilityPack.NodeNotFoundException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}\InprocServer32" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FFC8FFCE-EC84-385A-8D8C-A68DBB27CD27}\InprocServer32" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{1DED9A6B-3389-31D3-A10D-BE7381969F5A}\1.8.5.0" Name="Class" Value="HtmlAgilityPack.HtmlElementFlag" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{1DED9A6B-3389-31D3-A10D-BE7381969F5A}\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{1DED9A6B-3389-31D3-A10D-BE7381969F5A}\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{1DED9A6B-3389-31D3-A10D-BE7381969F5A}\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{2A277F79-9538-3740-B384-74CEB0D829A9}\1.8.5.0" Name="Class" Value="HtmlAgilityPack.HtmlNodeType" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{2A277F79-9538-3740-B384-74CEB0D829A9}\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{2A277F79-9538-3740-B384-74CEB0D829A9}\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{2A277F79-9538-3740-B384-74CEB0D829A9}\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{3AA9823E-E4F7-3051-B710-401A063058F0}\1.8.5.0" Name="Class" Value="HtmlAgilityPack.HtmlParseErrorCode" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{3AA9823E-E4F7-3051-B710-401A063058F0}\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{3AA9823E-E4F7-3051-B710-401A063058F0}\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{3AA9823E-E4F7-3051-B710-401A063058F0}\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{49F802C1-8033-399B-A9EE-4EF7E8D2EC83}\1.8.5.0" Name="Class" Value="HtmlAgilityPack.AttributeValueQuote" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{49F802C1-8033-399B-A9EE-4EF7E8D2EC83}\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{49F802C1-8033-399B-A9EE-4EF7E8D2EC83}\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{49F802C1-8033-399B-A9EE-4EF7E8D2EC83}\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{51FBBEB0-6FAA-369A-8EC4-BBF6DF2D2102}\1.8.5.0" Name="Class" Value="HtmlAgilityPack.ReturnType" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{51FBBEB0-6FAA-369A-8EC4-BBF6DF2D2102}\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{51FBBEB0-6FAA-369A-8EC4-BBF6DF2D2102}\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{51FBBEB0-6FAA-369A-8EC4-BBF6DF2D2102}\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{D7AEBB52-8F4D-3F97-9E5B-251AD73233F4}\1.8.5.0" Name="Class" Value="HtmlAgilityPack.MixedCodeDocumentFragmentType" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{D7AEBB52-8F4D-3F97-9E5B-251AD73233F4}\1.8.5.0" Name="Assembly" Value="HtmlAgilityPack, Version=1.8.5.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{D7AEBB52-8F4D-3F97-9E5B-251AD73233F4}\1.8.5.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{D7AEBB52-8F4D-3F97-9E5B-251AD73233F4}\1.8.5.0" Name="CodeBase" Value="file:///[#fil8C05FEAC04235CDBA853630807C24809]" Type="string" Action="write" />
             </Component>
             
             
@@ -128,6 +180,9 @@
             <Component Id="cmp062AD082597894B05E12C33F93F7CF77" Guid="*">
                 <File Id="fil102A30FBD68CF693D2B2325E489331C2" KeyPath="yes" Source="$(var.SourceDir)\System.Data.SQLite.dll" />
             </Component>
+            <Component Id="cmp58085F89A5D7CB8E6F2DEDE0336D46DB" Guid="*">
+                <File Id="fil9B65193DC7A687320604CCB9802AFABF" KeyPath="yes" Source="$(var.SourceDir)\System.Data.SQLite.dll.config" />
+            </Component>
             <Component Id="cmpD8C41F182258FD2A5FB82A6EEE805879" Guid="*">
                 <File Id="fil2093C6ACC6A41F05991A00FA3A4185AA" KeyPath="yes" Source="$(var.SourceDir)\System.Data.SQLite.EF6.dll" />
             </Component>
@@ -146,6 +201,9 @@
                 <Class Id="{4F58D978-90CE-35F8-A9EB-D302D5BBE519}" Context="InprocServer32" Description="YoutubeExtractor.VideoInfo" ThreadingModel="both" ForeignServer="mscoree.dll">
                     <ProgId Id="YoutubeExtractor.VideoInfo" Description="YoutubeExtractor.VideoInfo" />
                 </Class>
+                <Class Id="{56D1C358-1D76-339C-A862-0EA500D0E746}" Context="InprocServer32" Description="YoutubeExtractor.HttpHelper+CookieAwareWebClient" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="YoutubeExtractor.HttpHelper+CookieAwareWebClient" Description="YoutubeExtractor.HttpHelper+CookieAwareWebClient" />
+                </Class>
                 <Class Id="{7A848D1A-D162-3802-A917-F1D03B3AA0AF}" Context="InprocServer32" Description="YoutubeExtractor.VideoNotAvailableException" ThreadingModel="both" ForeignServer="mscoree.dll">
                     <ProgId Id="YoutubeExtractor.VideoNotAvailableException" Description="YoutubeExtractor.VideoNotAvailableException" />
                 </Class>
@@ -153,34 +211,44 @@
                 <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32\0.10.11.0" Name="Class" Value="YoutubeExtractor.VideoInfo" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32\0.10.11.0" Name="Assembly" Value="YoutubeExtractor, Version=0.10.11.0, Culture=neutral, PublicKeyToken=e0350956b931ebda" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32\0.10.11.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32\0.10.11.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32\0.10.11.0" Name="CodeBase" Value="file:///[#fil4C0497710E03B3CEBF8921705EB4104F]" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32" Name="Class" Value="YoutubeExtractor.VideoInfo" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32" Name="Assembly" Value="YoutubeExtractor, Version=0.10.11.0, Culture=neutral, PublicKeyToken=e0350956b931ebda" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{4F58D978-90CE-35F8-A9EB-D302D5BBE519}\InprocServer32" Name="CodeBase" Value="file:///[#fil4C0497710E03B3CEBF8921705EB4104F]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{56D1C358-1D76-339C-A862-0EA500D0E746}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{56D1C358-1D76-339C-A862-0EA500D0E746}\InprocServer32\0.10.11.0" Name="Class" Value="YoutubeExtractor.HttpHelper+CookieAwareWebClient" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{56D1C358-1D76-339C-A862-0EA500D0E746}\InprocServer32\0.10.11.0" Name="Assembly" Value="YoutubeExtractor, Version=0.10.11.0, Culture=neutral, PublicKeyToken=e0350956b931ebda" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{56D1C358-1D76-339C-A862-0EA500D0E746}\InprocServer32\0.10.11.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{56D1C358-1D76-339C-A862-0EA500D0E746}\InprocServer32\0.10.11.0" Name="CodeBase" Value="file:///[#fil4C0497710E03B3CEBF8921705EB4104F]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{56D1C358-1D76-339C-A862-0EA500D0E746}\InprocServer32" Name="Class" Value="YoutubeExtractor.HttpHelper+CookieAwareWebClient" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{56D1C358-1D76-339C-A862-0EA500D0E746}\InprocServer32" Name="Assembly" Value="YoutubeExtractor, Version=0.10.11.0, Culture=neutral, PublicKeyToken=e0350956b931ebda" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{56D1C358-1D76-339C-A862-0EA500D0E746}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{56D1C358-1D76-339C-A862-0EA500D0E746}\InprocServer32" Name="CodeBase" Value="file:///[#fil4C0497710E03B3CEBF8921705EB4104F]" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32\0.10.11.0" Name="Class" Value="YoutubeExtractor.VideoNotAvailableException" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32\0.10.11.0" Name="Assembly" Value="YoutubeExtractor, Version=0.10.11.0, Culture=neutral, PublicKeyToken=e0350956b931ebda" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32\0.10.11.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32\0.10.11.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32\0.10.11.0" Name="CodeBase" Value="file:///[#fil4C0497710E03B3CEBF8921705EB4104F]" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32" Name="Class" Value="YoutubeExtractor.VideoNotAvailableException" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32" Name="Assembly" Value="YoutubeExtractor, Version=0.10.11.0, Culture=neutral, PublicKeyToken=e0350956b931ebda" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="CLSID\{7A848D1A-D162-3802-A917-F1D03B3AA0AF}\InprocServer32" Name="CodeBase" Value="file:///[#fil4C0497710E03B3CEBF8921705EB4104F]" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="Record\{1225A7AE-AC2C-3748-9121-B539C964CE10}\0.10.11.0" Name="Class" Value="YoutubeExtractor.VideoType" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="Record\{1225A7AE-AC2C-3748-9121-B539C964CE10}\0.10.11.0" Name="Assembly" Value="YoutubeExtractor, Version=0.10.11.0, Culture=neutral, PublicKeyToken=e0350956b931ebda" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{1225A7AE-AC2C-3748-9121-B539C964CE10}\0.10.11.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{1225A7AE-AC2C-3748-9121-B539C964CE10}\0.10.11.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="Record\{1225A7AE-AC2C-3748-9121-B539C964CE10}\0.10.11.0" Name="CodeBase" Value="file:///[#fil4C0497710E03B3CEBF8921705EB4104F]" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="Record\{88A644E1-2474-3B54-ACD8-D3FFF1E13510}\0.10.11.0" Name="Class" Value="YoutubeExtractor.AudioType" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="Record\{88A644E1-2474-3B54-ACD8-D3FFF1E13510}\0.10.11.0" Name="Assembly" Value="YoutubeExtractor, Version=0.10.11.0, Culture=neutral, PublicKeyToken=e0350956b931ebda" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{88A644E1-2474-3B54-ACD8-D3FFF1E13510}\0.10.11.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{88A644E1-2474-3B54-ACD8-D3FFF1E13510}\0.10.11.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="Record\{88A644E1-2474-3B54-ACD8-D3FFF1E13510}\0.10.11.0" Name="CodeBase" Value="file:///[#fil4C0497710E03B3CEBF8921705EB4104F]" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="Record\{BEDB20CE-EAFD-3E3B-92A1-E435BB8F3356}\0.10.11.0" Name="Class" Value="YoutubeExtractor.AdaptiveType" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="Record\{BEDB20CE-EAFD-3E3B-92A1-E435BB8F3356}\0.10.11.0" Name="Assembly" Value="YoutubeExtractor, Version=0.10.11.0, Culture=neutral, PublicKeyToken=e0350956b931ebda" Type="string" Action="write" />
-                <RegistryValue Root="HKCR" Key="Record\{BEDB20CE-EAFD-3E3B-92A1-E435BB8F3356}\0.10.11.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{BEDB20CE-EAFD-3E3B-92A1-E435BB8F3356}\0.10.11.0" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
                 <RegistryValue Root="HKCR" Key="Record\{BEDB20CE-EAFD-3E3B-92A1-E435BB8F3356}\0.10.11.0" Name="CodeBase" Value="file:///[#fil4C0497710E03B3CEBF8921705EB4104F]" Type="string" Action="write" />
             </Component>
+            
             
             <Directory Id="dir4DC39E28E88A7F1F26918FEF6A2132A1" Name="Resources">
                 <Directory Id="dir152EF18F886A034EF9D04553BB84D4DA" Name="Icons">
@@ -225,6 +293,7 @@
             <ComponentRef Id="cmp10CFF7A04281B4F5106EC8CF257766FF" />
             
             <ComponentRef Id="cmp062AD082597894B05E12C33F93F7CF77" />
+            <ComponentRef Id="cmp58085F89A5D7CB8E6F2DEDE0336D46DB" />
             <ComponentRef Id="cmpD8C41F182258FD2A5FB82A6EEE805879" />
             <ComponentRef Id="cmp096ADC3AFD267BF9CCE488FCF611C73E" />
             
@@ -232,6 +301,7 @@
             <ComponentRef Id="cmp5A36B5516B95A1E1220DD3E4472AB268" />
             
             <ComponentRef Id="cmpDB4824F2DBFE660512099EF8B2B3EA9C" />
+            
             
             <ComponentRef Id="cmp86E77490C558DDA9568DC697588FFC38" />
             <ComponentRef Id="cmp2CC53C18C5BE3BACEE486B4630FB01F0" />
