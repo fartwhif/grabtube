@@ -693,6 +693,7 @@ namespace GrabTube
 
         public static bool Download(string url, string savePath, Func<string, double, bool> progress,ref VideoInfo info, ref string fpMediaCoverArt, ref string fpVid, CookieContainer cookieJar)
         {
+            //GTGlobal.BrowserGoTo(url);
             IEnumerable<VideoInfo> videoInfos = DownloadUrlResolver.GetDownloadUrls(url);
           
 

@@ -137,7 +137,7 @@ namespace GrabTube.ViewModels
 
             var b = $"{DateTime.Now.ToString()} ERROR:{Environment.NewLine}VidUrl: {outer}{Environment.NewLine}{ex.Message}{Environment.NewLine}{url}{Environment.NewLine}{Environment.NewLine}";
 
-            File.AppendAllText(@"Y:\errors.log", b);
+            File.AppendAllText(Path.Combine(Support.path_data, "errors.log"), b);
 
         }
 

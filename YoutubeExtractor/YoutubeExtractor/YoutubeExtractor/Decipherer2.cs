@@ -30,6 +30,18 @@ namespace YoutubeExtractor
 
             // Find the name of the function that handles deciphering
             var entryPoint = Regex.Match(sourceRaw, @"\""signature"",\s?([a-zA-Z0-9\$]+)\(").Groups[1].Value;
+
+     
+
+            if (string.IsNullOrWhiteSpace(entryPoint))
+            {
+                // https://github.com/flagbug/YoutubeExtractor/issues/315#issuecomment-419720815
+                string functNamePattern = @"(\w+)\s*=\s*function\(\s*(\w+)\s*\)\s*{\s*\2\s*=\s*\2\.split\(\""\""\)\s*;(.+)return\s*\2\.join\(\""\""\)\s*}\s*;";
+                var entryPoint2 = Regex.Match(sourceRaw, functNamePattern).Groups[1].Value;
+                if (!string.IsNullOrWhiteSpace(entryPoint2))
+                    entryPoint = entryPoint2;
+            }
+
             if (string.IsNullOrWhiteSpace(entryPoint))
                 throw new Exception("Could not find the entry function for signature deciphering.");
 
