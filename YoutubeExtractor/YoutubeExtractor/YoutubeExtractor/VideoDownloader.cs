@@ -79,7 +79,7 @@ namespace YoutubeExtractor
                     bool cancel = false;
                     using (FileStream target = File.Open(this.SavePath, FileMode.Create, FileAccess.Write))
                     {
-                        var buffer = new byte[1024];
+                        var buffer = new byte[262144];
 
                         int bytes;
                         int copiedBytes = 0;
