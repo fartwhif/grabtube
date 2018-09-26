@@ -147,7 +147,7 @@ namespace GrabTube.ViewModels
             if (string.IsNullOrWhiteSpace(SearchInput)) { SetSelectedPlaylist(null); return; }
             var inp = SearchInput.Trim().ToLower();
             var Videos = Lists.SelectMany(k => k.Videos).ToList();
-            var SearchResults = Videos.Where(k => { return k.Author.ToLower().Contains(inp) || k.Description.Contains(inp) || k.Keywords.ToLower().Contains(inp); })
+            var SearchResults = Videos.Where(k => { return k.Author.ToLower().Contains(inp) || k.Title.ToLower().Contains(inp) || k.Description.ToLower().Contains(inp) || k.Keywords.ToLower().Contains(inp); })
                 .GroupBy(k => k.Id)
                 .Select(g => g.First())
                 .ToList();
