@@ -655,11 +655,14 @@ After Login is complete close the browser window.    To forego this process and 
             var objItem = win.lvLists.SelectedItem;
             if (objItem == null) return;
             var item = (YoutubePlaylist)objItem;
-            string sql = string.Format("delete from list where id = {0}", item.Id);
-            SQLiteCommand command = new SQLiteCommand(sql, db);
-            command.ExecuteNonQuery();
-            SyncLists(null, null, null, item);
-            NotifyPropertyChanged("Lists");
+            if (MessageBox.Show(win, $"Are you sure you want to delete the playlist \"{item.Name}\"", "WARNING", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            {
+                string sql = string.Format("delete from list where id = {0}", item.Id);
+                SQLiteCommand command = new SQLiteCommand(sql, db);
+                command.ExecuteNonQuery();
+                SyncLists(null, null, null, item);
+                NotifyPropertyChanged("Lists");
+            }
         }
         private List<YoutubePlaylist> GetLibraries()
         {
