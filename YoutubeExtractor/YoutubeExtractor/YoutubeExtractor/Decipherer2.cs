@@ -21,8 +21,36 @@ namespace YoutubeExtractor
             // Try to resolve from cache first
             //PlayerSource playerSource = null;//_playerSourceCache.GetOrDefault(sourceUrl);
 
-            string jsUrl = string.Format("http://s.ytimg.com/yts/jsbin/player-{0}.js", htmlPlayerVersion);
-            string sourceRaw = HttpHelper.DownloadString(jsUrl);
+            string altUrl = string.Format("http://s.ytimg.com/yts/jsbin/player-{0}.js", htmlPlayerVersion);
+            string jsUrl = $"https://www.youtube.com/yts/jsbin/player_ias-{htmlPlayerVersion}.js";
+
+            string sourceRaw = string.Empty;
+            try
+            {
+                sourceRaw = HttpHelper.DownloadString(jsUrl);
+            }
+            catch (System.Net.WebException wex)
+            {
+                if (wex.Response!= null && wex.Response is System.Net.HttpWebResponse)
+                {
+                    if (((System.Net.HttpWebResponse)wex.Response).StatusCode == System.Net.HttpStatusCode.NotFound)
+                    {
+                        try
+                        {
+                            sourceRaw = HttpHelper.DownloadString(altUrl);
+                        }
+                        catch
+                        {
+                            throw;
+                        }
+                    }
+                }
+                //if (wex.Status == System.Net.WebExceptionStatus.)
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
 
 
             // Get player source code

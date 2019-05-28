@@ -691,159 +691,186 @@ namespace GrabTube
             }
         }
 
-        public static bool Download(string url, string savePath, Func<string, double, bool> progress,ref VideoInfo info, ref string fpMediaCoverArt, ref string fpVid, CookieContainer cookieJar)
+        public static bool Download(string url, string savePath, Func<string, double, bool> progress,ref VideoInfo info, ref string fpMediaCoverArt, ref string fpVidSrc, CookieContainer cookieJar)
         {
-            //GTGlobal.BrowserGoTo(url);
+            bool fallingBack = true;
             IEnumerable<VideoInfo> videoInfos = DownloadUrlResolver.GetDownloadUrls(url);
-          
-
-            var rm = GetBestWithFallback(videoInfos);
-            if (rm == null)
-                throw new Exception($"problem downloading {url}");
-
-            var strat = rm.GetStrategy();
-
-            if (strat.Count > 1 && strat[0].KeepAudio)
-                throw new Exception("problem");
-
-            if (strat.Count > 1 && !strat[0].KeepAudio && !strat[1].KeepAudio)
-                throw new Exception("could not find audio download");
-            if (strat.Count > 1 && !strat[0].KeepVideo && !strat[1].KeepVideo)
-                throw new Exception("could not find video download");
-
-            if (strat.Count == 1 && !strat[0].KeepVideo)
-                throw new Exception("could not find video download");
-            if (strat.Count == 1 && !strat[0].KeepAudio)
-                throw new Exception("could not find audio download");
-
-            info = strat[0].media;
-
-            //bestVideo = GetBestVideo(videoInfos);
-            //var bestAudio = GetBestAudio(videoInfos);
-
-            //if (bestVideo.AudioBitrate == 0 && bestAudio.AudioBitrate == 0)
-            //    return false;//can't find the audio?
-
-
-            string mediaTitle = MakeValidFileName(strat[0].media, url);
-            var basePth = System.IO.Path.Combine(savePath, mediaTitle);
-            var vidPath = fpVid;
-            var vidExtr = basePth + "extractedVid" + strat[0].media.VideoExtension;
-            var vidCvt = basePth + "convertedVid.mp4";
-            var audExtr = basePth + "extractedAud" + strat[0].media.AudioExtension;
-            var audCvt = basePth + "extractedConvertedAud.aac";
-            //var _fpVid = basePth + "audsrc" + bestAudio.VideoExtension;
-            fpVid = System.IO.Path.Combine(savePath, mediaTitle + strat[0].media.VideoExtension);
-            var comb = basePth + "combined.mp4";
-            var fnl = basePth + ".mp4";
-            fpMediaCoverArt = basePth + ".jpg";
-            var vid = "";
-
-            if (File.Exists(vidExtr))
-                File.Delete(vidExtr);
-            if (File.Exists(vidCvt))
-                File.Delete(vidCvt);
-            if (File.Exists(audExtr))
-                File.Delete(audExtr);
-            if (File.Exists(audCvt))
-                File.Delete(audCvt);
-            if (File.Exists(comb))
-                File.Delete(comb);
-
-            if (!GetVideoIdFromUrl(url, ref vid))
-                vid = url;
-            if (!DownloadThumbnail(fpMediaCoverArt, strat[0].media.CoverArt, vid)) fpMediaCoverArt = "";
-
-            var videoDownloader = new VideoDownloader(strat[0].media, fpVid) { CookieJar = cookieJar };
-            var q = strat[0].media.ToString();
-            videoDownloader.DownloadProgressChanged += (sender, g) =>
+            List<VideoInfo> blacklist = new List<VideoInfo>();
+            while (fallingBack)
             {
-                if (!progress("Downloading video: " + q, g.ProgressPercentage))
-                    videoDownloader.cancelExecution = true;
-            };
-            if (!videoDownloader.Execute()) return false;
-            if (videoDownloader.cancelExecution) return false;
-            if (!File.Exists(fpVid)) return false;
-            string _fpVid = string.Empty;
-            if (strat.Count > 1)
-            {
-                _fpVid = basePth + "audsrc" + strat[1].media.VideoExtension;
-                var audioDownloader = new VideoDownloader(strat[1].media, _fpVid) { CookieJar = cookieJar };
-                audioDownloader.DownloadProgressChanged += (sender, g) =>
+                var infosAvail = videoInfos.Except(blacklist);
+                if (infosAvail.Count() < 1) break;
+                var rm = GetBestWithFallback(infosAvail);
+                if (rm == null)
+                    throw new Exception($"problem downloading {url}");
+
+                var strat = rm.GetStrategy();
+
+                if (strat.Count > 1 && strat[0].KeepAudio)
+                    throw new Exception("problem");
+
+                if (strat.Count > 1 && !strat[0].KeepAudio && !strat[1].KeepAudio)
+                    throw new Exception("could not find audio download");
+                if (strat.Count > 1 && !strat[0].KeepVideo && !strat[1].KeepVideo)
+                    throw new Exception("could not find video download");
+
+                if (strat.Count == 1 && !strat[0].KeepVideo)
+                    throw new Exception("could not find video download");
+                if (strat.Count == 1 && !strat[0].KeepAudio)
+                    throw new Exception("could not find audio download");
+
+                info = strat[0].media;
+
+                //bestVideo = GetBestVideo(videoInfos);
+                //var bestAudio = GetBestAudio(videoInfos);
+
+                //if (bestVideo.AudioBitrate == 0 && bestAudio.AudioBitrate == 0)
+                //    return false;//can't find the audio?
+
+
+                string mediaTitle = MakeValidFileName(strat[0].media, url);
+                var basePth = System.IO.Path.Combine(savePath, mediaTitle);
+                var vidPath = fpVidSrc;
+                var vidExtr = basePth + "extractedVid" + strat[0].media.VideoExtension;
+                var vidCvt = basePth + "convertedVid.mp4";
+                var audExtr = basePth + "extractedAud" + strat[0].media.AudioExtension;
+                var audCvt = basePth + "extractedConvertedAud.aac";
+                //var _fpVid = basePth + "audsrc" + bestAudio.VideoExtension;
+                fpVidSrc = System.IO.Path.Combine(savePath, mediaTitle + strat[0].media.VideoExtension);
+                var comb = basePth + "combined.mp4";
+                var fnl = basePth + ".mp4";
+                fpMediaCoverArt = basePth + ".jpg";
+                var vid = "";
+
+                if (File.Exists(vidExtr))
+                    File.Delete(vidExtr);
+                if (File.Exists(vidCvt))
+                    File.Delete(vidCvt);
+                if (File.Exists(audExtr))
+                    File.Delete(audExtr);
+                if (File.Exists(audCvt))
+                    File.Delete(audCvt);
+                if (File.Exists(comb))
+                    File.Delete(comb);
+
+                if (!GetVideoIdFromUrl(url, ref vid))
+                    vid = url;
+                if (!DownloadThumbnail(fpMediaCoverArt, strat[0].media.CoverArt, vid)) fpMediaCoverArt = "";
+
+                bool test = true;
+                if (/*!test || test && */!File.Exists(fpVidSrc))
                 {
-                    if (!progress("Downloading audio: " + strat[1].media.ToString(), g.ProgressPercentage))
-                        audioDownloader.cancelExecution = true;
-                };
-                if (!audioDownloader.Execute()) return false;
-                if (audioDownloader.cancelExecution) return false;
-                if (!File.Exists(_fpVid)) return false;
-            }
+                    var videoDownloader = new VideoDownloader(strat[0].media, fpVidSrc) { CookieJar = cookieJar };
+                    var q = strat[0].media.ToString();
+                    videoDownloader.DownloadProgressChanged += (sender, g) =>
+                    {
+                        if (!progress("Downloading video: " + q, g.ProgressPercentage))
+                            videoDownloader.cancelExecution = true;
+                    };
+                    if (!videoDownloader.Execute())
+                    {
+                        blacklist.Add(strat[0].media);
+                        if (File.Exists(fpVidSrc))
+                        {
+                            File.Delete(fpVidSrc);
+                        }
+                        if (videoDownloader.cancelExecution) return false;
+                        continue;
+                    }
+                    if (videoDownloader.cancelExecution) return false;
+                }
+                if (!File.Exists(fpVidSrc)) return false;
+                string fpAudSrc = string.Empty;
+                if (strat.Count > 1)
+                {
+                    fpAudSrc = basePth + "audsrc" + strat[1].media.VideoExtension;
+                    var audioDownloader = new VideoDownloader(strat[1].media, fpAudSrc) { CookieJar = cookieJar };
+                    audioDownloader.DownloadProgressChanged += (sender, g) =>
+                    {
+                        if (!progress("Downloading audio: " + strat[1].media.ToString(), g.ProgressPercentage))
+                            audioDownloader.cancelExecution = true;
+                    };
+                    if (!audioDownloader.Execute())
+                    {
+                        blacklist.Add(strat[1].media);
+                        if (File.Exists(fpAudSrc))
+                        {
+                            File.Delete(fpAudSrc);
+                        }
+                        if (audioDownloader.cancelExecution) return false;
+                        continue;
+                    }
+                    if (audioDownloader.cancelExecution) return false;
+                    if (!File.Exists(fpAudSrc)) return false;
+                }
 
-            FFMPEG(string.Format("-i \"{0}\" -vcodec copy -an \"{1}\"", fpVid, vidExtr), (t, g) => { return progress("Extracting video: " + t, g); });
-            if (!File.Exists(vidExtr)) return false;
-            rm.FinalVideo = vidExtr;
+                FFMPEG(string.Format("-i \"{0}\" -vcodec copy -an \"{1}\"", fpVidSrc, vidExtr), (t, g) => { return progress("Extracting video: " + t, g); });
+                if (!File.Exists(vidExtr)) return false;
+                rm.FinalVideo = vidExtr;
 
-            if (strat[0].ConvertVideo)
-            {
-                FFMPEG(string.Format("-i \"{0}\" -vcodec libx264 -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); });
-                if (!File.Exists(vidCvt)) return false;
-                rm.FinalVideo = vidCvt;
-            }
+                if (strat[0].ConvertVideo)
+                {
+                    FFMPEG(string.Format("-i \"{0}\" -vcodec libx264 -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); });
+                    if (!File.Exists(vidCvt)) return false;
+                    rm.FinalVideo = vidCvt;
+                }
 
-            if (strat[0].KeepAudio)
-            {
-                audExtr = basePth + "extractedAud" + strat[0].media.AudioExtension;
-                FFMPEG(string.Format("-i \"{0}\" -vn -acodec copy \"{1}\"", fpVid, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
-                if (!File.Exists(audExtr)) return false;
-                rm.FinalAudio = audExtr;
-            }
+                if (strat[0].KeepAudio)
+                {
+                    audExtr = basePth + "extractedAud" + strat[0].media.AudioExtension;
+                    FFMPEG(string.Format("-i \"{0}\" -vn -acodec copy \"{1}\"", fpVidSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
+                    if (!File.Exists(audExtr)) return false;
+                    rm.FinalAudio = audExtr;
+                }
 
-            if (strat[0].KeepAudio && strat[0].ConvertAudio)
-            {
-                FFMPEG(string.Format("-i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
-                if (!File.Exists(audCvt)) return false;
-                rm.FinalAudio = audCvt;
-            }
-
-            if (strat.Count > 1)
-            {
-                audExtr = basePth + "extractedAud" + strat[1].media.AudioExtension;
-                FFMPEG(string.Format("-i \"{0}\" -vn -acodec copy \"{1}\"", _fpVid, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
-                if (!File.Exists(audExtr)) return false;
-                rm.FinalAudio = audExtr;
-                if (strat[1].ConvertAudio)
+                if (strat[0].KeepAudio && strat[0].ConvertAudio)
                 {
                     FFMPEG(string.Format("-i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
                     if (!File.Exists(audCvt)) return false;
                     rm.FinalAudio = audCvt;
                 }
+
+                if (strat.Count > 1)
+                {
+                    audExtr = basePth + "extractedAud" + strat[1].media.AudioExtension;
+                    FFMPEG(string.Format("-i \"{0}\" -vn -acodec copy \"{1}\"", fpAudSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
+                    if (!File.Exists(audExtr)) return false;
+                    rm.FinalAudio = audExtr;
+                    if (strat[1].ConvertAudio)
+                    {
+                        FFMPEG(string.Format("-i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+                        if (!File.Exists(audCvt)) return false;
+                        rm.FinalAudio = audCvt;
+                    }
+                }
+
+                FFMPEG(string.Format("-i \"{0}\" -i \"{1}\" -movflags faststart -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{2}\"", rm.FinalVideo, rm.FinalAudio, comb), (t, g) => { return progress("Combining video and audio: " + t, g); });
+                if (!File.Exists(comb)) return false;
+
+                if (File.Exists(vidExtr))
+                    File.Delete(vidExtr);
+                if (File.Exists(vidCvt))
+                    File.Delete(vidCvt);
+                if (File.Exists(audExtr))
+                    File.Delete(audExtr);
+                if (File.Exists(audCvt))
+                    File.Delete(audCvt);
+                if (File.Exists(fpAudSrc))
+                    File.Delete(fpAudSrc);
+                if (File.Exists(fnl))
+                    File.Delete(fnl);
+                if (File.Exists(fpVidSrc))
+                    File.Delete(fpVidSrc);
+
+                File.Move(comb, fnl);
+
+                fpVidSrc = fnl;
+
+                progress("Finished!", 100);
+
+                return true;
             }
-
-            FFMPEG(string.Format("-i \"{0}\" -i \"{1}\" -movflags faststart -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{2}\"", rm.FinalVideo, rm.FinalAudio, comb), (t, g) => { return progress("Combining video and audio: " + t, g); });
-            if (!File.Exists(comb)) return false;
-
-            if (File.Exists(vidExtr))
-                File.Delete(vidExtr);
-            if (File.Exists(vidCvt))
-                File.Delete(vidCvt);
-            if (File.Exists(audExtr))
-                File.Delete(audExtr);
-            if (File.Exists(audCvt))
-                File.Delete(audCvt);
-            if (File.Exists(_fpVid))
-                File.Delete(_fpVid);
-            if (File.Exists(fnl))
-                File.Delete(fnl);
-            if (File.Exists(fpVid))
-                File.Delete(fpVid);
-
-            File.Move(comb, fnl);
-
-            fpVid = fnl;
-
-            progress("Finished!", 100);
-
-            return true;
+            return false;
         }
         public static void FFMPEG(string args, Func<string, double, bool> progress)
         {
