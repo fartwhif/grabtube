@@ -872,9 +872,47 @@ namespace GrabTube
             }
             return false;
         }
+        public static string RunProcess(string workingDir, string fileName, string args, Func<string, double, bool> progress)
+        {
+            progress(string.Format("{0} {1}", fileName, args), 0);
+            Process process = new Process();
+            StringBuilder outputStringBuilder = new StringBuilder();
+            try
+            {
+                process.StartInfo.WorkingDirectory = workingDir;
+                process.StartInfo.FileName = fileName;
+                process.StartInfo.Arguments = args;
+                process.StartInfo.RedirectStandardError = true;
+                process.StartInfo.RedirectStandardOutput = true;
+                process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
+                process.StartInfo.CreateNoWindow = true;
+                process.StartInfo.UseShellExecute = false;
+                process.EnableRaisingEvents = false;
+                process.OutputDataReceived += (sender, eventArgs) => outputStringBuilder.AppendLine(eventArgs.Data);
+                process.ErrorDataReceived += (sender, eventArgs) => outputStringBuilder.AppendLine(eventArgs.Data);
+                process.Start();
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
+                process.WaitForExit();
+                process.CancelErrorRead();
+                process.CancelOutputRead();
+                if (process.ExitCode != 0)
+                {
+                    string output = outputStringBuilder.ToString();
+                    throw new Exception("Process exited with non-zero exit code of: " + process.ExitCode + Environment.NewLine + "Output from process: " + outputStringBuilder.ToString());
+                }
+            }
+            finally
+            {
+                process.Close();
+            }
+            progress(string.Format("{0} {1}", fileName, args), 100);
+            return outputStringBuilder.ToString();
+        }
         public static void FFMPEG(string args, Func<string, double, bool> progress)
         {
             Process process = new Process();
+            process.StartInfo.WorkingDirectory = Path.Combine(Environment.CurrentDirectory, "ffmpeg");
             process.StartInfo.FileName = "ffmpeg.exe";
             process.StartInfo.Arguments = args;
             progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 0);
@@ -887,6 +925,7 @@ namespace GrabTube
         public static void vidTranscodeLow(string inf, string ouf, Func<string, double, bool> progress)
         {
             Process process = new Process();
+            process.StartInfo.WorkingDirectory = Path.Combine(Environment.CurrentDirectory, "ffmpeg");
             // Configure the process using the StartInfo properties.
             process.StartInfo.FileName = "ffmpeg.exe";
             process.StartInfo.Arguments = string.Format("-i \"{0}\" -acodec copy -profile:v baseline -vcodec libx264 -level:v 1.2 -vf scale=256:144 \"{1}\"", inf, ouf);
@@ -1571,7 +1610,8 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 var b = GTGlobal.BrowserEval("document.documentElement.scrollHeight - document.documentElement.clientHeight;");//maximum value for scrollTop
                 var c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
                 if (c == null) break;
-                if (float.Parse(c) == 1) break;
+                var g = float.Parse(c);
+                if (g == 1 || g > 0.99998) break; //0.9999937525770619
             }
         }
 

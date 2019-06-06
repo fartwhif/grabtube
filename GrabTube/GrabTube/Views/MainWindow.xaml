@@ -30,7 +30,7 @@
                 <!--<MenuItem Header="Import Database" Command="{Binding ImportDatabaseCommand}"/>-->
                 <MenuItem Header="Update Metadata &amp; update filenames" Command="{Binding UpdateDataCommand}"/>
                 <!--<MenuItem Header="Grab missing videos" Command="{Binding impmineCommand}"/>-->
-
+                <MenuItem Header="Find and regrab missing or damaged videos" Command="{Binding CheckForMissingOrDamagedVideosCommand}"/>
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="About" Command="{Binding AboutCommand}"/>

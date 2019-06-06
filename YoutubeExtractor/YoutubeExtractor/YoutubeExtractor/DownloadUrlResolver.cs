@@ -439,6 +439,34 @@ namespace YoutubeExtractor
             JToken ca2 = json["args"]["thumbnail_url"];
             if (ca2 != null) return ca2.ToString();
 
+
+            JToken newCa = json["args"]["player_response"];
+            if (newCa == null) return string.Empty;
+
+            var p = newCa.ToString();
+            newCa = JObject.Parse(p);
+
+            ca = newCa["videoDetails"];
+            if (ca == null) return string.Empty;
+
+            ca = ca["thumbnail"];
+            if (ca == null) return string.Empty;
+
+            ca = ca["thumbnails"];
+            if (ca == null) return string.Empty;
+
+            var thumbs = ca.Select(k => new { url = k["url"].ToString(), height = int.Parse(k["height"].ToString()), width = int.Parse(k["width"].ToString()) });
+
+            if (thumbs.Any())
+            {
+                thumbs = thumbs.OrderByDescending(k => k.width + k.height);
+                var url = thumbs.First().url;
+
+                int lastparam = url.LastIndexOf("&");
+                if (lastparam < 0) return url;
+                return url.Substring(0, lastparam);
+            }
+
             return String.Empty;
         }
 
@@ -446,13 +474,39 @@ namespace YoutubeExtractor
         {
             JToken ca = json["args"]["keywords"];
             if (ca != null) return ca.ToString();
-            return String.Empty;
+
+            JToken newCa = json["args"]["player_response"];
+            if (newCa == null) return string.Empty;
+
+            var p = newCa.ToString();
+            newCa = JObject.Parse(p);
+
+            ca = newCa["videoDetails"];
+            if (ca == null) return string.Empty;
+
+            ca = ca["keywords"];
+            if (ca == null) return string.Empty;
+
+            return ca.Select(k=>k.ToString()).Aggregate((a, b) => a + "," + b);
         }
         private static string GetAvgRating(JObject json)
         {
             JToken ca = json["args"]["avg_rating"];
             if (ca != null) return ca.ToString();
-            return String.Empty;
+
+            JToken newCa = json["args"]["player_response"];
+            if (newCa == null) return string.Empty;
+
+            var p = newCa.ToString();
+            newCa = JObject.Parse(p);
+
+            ca = newCa["videoDetails"];
+            if (ca == null) return string.Empty;
+
+            ca = ca["averageRating"];
+            if (ca == null) return string.Empty;
+
+            return ca.ToString();
         }
         private static string GetUploaded(JObject json)
         {
@@ -464,14 +518,28 @@ namespace YoutubeExtractor
         private static string GetDashManifest(JObject json)
         {
             JToken manifest = json["args"]["dashmpd"];
+            if (manifest != null) return manifest.ToString();
 
-            return manifest == null ? String.Empty : manifest.ToString();
+            return string.Empty;
         }
         private static string GetViews(JObject json)
         {
             JToken ca = json["args"]["view_count"];
             if (ca != null) return ca.ToString();
-            return String.Empty;
+
+            JToken newCa = json["args"]["player_response"];
+            if (newCa == null) return string.Empty;
+
+            var p = newCa.ToString();
+            newCa = JObject.Parse(p);
+
+            ca = newCa["videoDetails"];
+            if (ca == null) return string.Empty;
+
+            ca = ca["viewCount"];
+            if (ca == null) return string.Empty;
+
+            return ca.ToString();
         }
         private static string GetLength(JObject json)
         {

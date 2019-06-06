@@ -15,6 +15,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -132,7 +133,7 @@ namespace GrabTube.ViewModels
             if (ex.GetType() == typeof(System.Net.WebException))
             {
                 var a = ex as System.Net.WebException;
-                url = $"response url: {a.Response.ResponseUri.OriginalString}";
+                url = $"response url: {a.Response?.ResponseUri?.OriginalString}";
             }
 
             var b = $"{DateTime.Now.ToString()} ERROR:{Environment.NewLine}VidUrl: {outer}{Environment.NewLine}{ex.Message}{Environment.NewLine}{url}{Environment.NewLine}{Environment.NewLine}";
@@ -891,6 +892,7 @@ After Login is complete close the browser window.    To forego this process and 
         {
             cancelled = true;
             FeedWatchCanceller.Set();
+            NotifyPropertyChanged("cancelled");
         }
         private bool cancelled = false;
         private void Grab()
@@ -1413,6 +1415,10 @@ After Login is complete close the browser window.    To forego this process and 
                         Paragraph p = new Paragraph(new Run(ht));
                     }
                 }
+                //if (win.fdrDescription.Document != null)
+                //{
+                //    win.fdrDescription.Document.
+                //}
                 win.fdrDescription.Document = doc;
             }
             else
@@ -1464,5 +1470,180 @@ After Login is complete close the browser window.    To forego this process and 
                 process.Start();
             }
         }
+
+        private class DamagedOrMissingVideo
+        {
+            public Vid Vid { get; set; }
+            public enum Type
+            {
+                Damaged,
+                Missing
+            }
+            public Type Kind { get; set; }
+        }
+        private void CheckForMissingOrDamagedVideos()
+        {
+            if (ask("EXPERIMENTAL!!!", "EXPERIMENTAL!!!") != MessageBoxResult.OK) return;
+            new Thread((r) => { CheckForMissingOrDamagedVideos2(); }) { ApartmentState = ApartmentState.STA }.Start();
+        }
+        private MessageBoxResult ask(string title, string body)
+        {
+            object res = MessageBoxResult.No;
+            var func = new Func<MessageBoxResult>(() => { return MessageBox.Show(win, title, body, MessageBoxButton.OKCancel, MessageBoxImage.Exclamation, MessageBoxResult.Cancel); });
+            if (InvokeIfNecessaryWithRes(func, ref res)) return (MessageBoxResult)res;
+            return func();
+        }
+
+        private void CheckForMissingOrDamagedVideos2()
+        {
+            Busy = true;
+            cancelled = false;
+            var pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "regrabbed", Type = (int)PlaylistType.Normal });
+            Func<string, double, bool> progress = (t, d) => { return UpdateProgress(null, pl, t, d); };
+            BlockingCollection<DamagedOrMissingVideo> damages = new BlockingCollection<DamagedOrMissingVideo>();
+            CancellationTokenSource cts = new CancellationTokenSource();
+            try
+            {
+                var vids = Support.GetVideos(db);
+                ParallelOptions po = new ParallelOptions
+                {
+                    CancellationToken = cts.Token,
+                    MaxDegreeOfParallelism = Environment.ProcessorCount
+                };
+
+                Task.Factory.StartNew(() =>
+                {
+                    void CancelFunction(object sender, PropertyChangedEventArgs e)
+                    {
+                        if (e.PropertyName == "cancelled" && cancelled) { cts.Cancel(); }
+                    }
+                    PropertyChanged += CancelFunction;
+                    while (Busy)
+                    {
+                        Thread.Sleep(100);
+                    }
+                    PropertyChanged -= CancelFunction;
+                });
+
+                Parallel.ForEach(vids,po, (vid2) =>
+                {
+                    var vid = vid2;
+                    try
+                    {
+                        bool damaged = false;
+                        bool missing = false;
+                        if (File.Exists(vid.FilePath))
+                        {
+                            try
+                            {
+                                ProbationReport pr = ProbationReport.FromProbeOutput(Support.RunProcess(Path.Combine(Environment.CurrentDirectory, "ffmpeg"), "ffprobe.exe", $"\"{vid.FilePath}\"", (t, g) => { return true; }));
+                                if (!pr.HasBothVideoAndAudio)
+                                {
+                                    damaged = true;
+                                }
+                            }
+                            catch
+                            {
+                                damaged = true;
+                            }
+                        }
+                        else
+                        {
+                            missing = true;
+                        }
+                        if (damaged || missing)
+                        {
+                            damages.Add(new DamagedOrMissingVideo() { Vid = vid, Kind = (damaged) ? DamagedOrMissingVideo.Type.Damaged : DamagedOrMissingVideo.Type.Missing });
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        message(ex.Message);
+                        cts.Cancel();
+                    }
+                    po.CancellationToken.ThrowIfCancellationRequested();
+                });
+            }
+            catch (Exception ex)
+            {
+                message(ex.Message);
+            }
+            if (!cts.IsCancellationRequested && damages.Any() && ask($"Proceed?", $"Regrabbing {damages.Where(k=>k.Kind == DamagedOrMissingVideo.Type.Damaged).Count()} damaged and {damages.Where(k => k.Kind == DamagedOrMissingVideo.Type.Missing).Count()} missing videos") == MessageBoxResult.OK)
+            {
+                try
+                {
+                    foreach (var damaged in damages)
+                    {
+                        var vid = damaged.Vid;
+                        var bakFilePath = vid.FilePath + ".bak";
+                        var bakThumbFilePath = vid.FilePathThumb + ".bak";
+                        var restoreBak = false;
+                        if (damaged.Kind != DamagedOrMissingVideo.Type.Missing)
+                        {
+                            //make backup
+                           
+                            File.Move(vid.FilePath, bakFilePath);
+                            if (File.Exists(vid.FilePathThumb))
+                                File.Move(vid.FilePathThumb, bakThumbFilePath);
+                        }
+                        try
+                        {
+                            if (Support.GetVideo(GrabFolder, pl, vid.Url, ref vid, progress, CookieJar))
+                            {
+                                Support.updateVideoData(db, vid);
+                                Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, vid.Id, pl.Id));
+                                pl.Videos.Add(vid);
+                                RefreshLists(false, pl);
+                            }
+                            else if (cancelled) { restoreBak = true; }
+                            else
+                            {
+                                restoreBak = true;
+                            }
+                        }
+                        catch
+                        {
+                            restoreBak = true;
+                        }
+                        if (restoreBak)
+                        {
+                            //restore backup
+                            if (File.Exists(vid.FilePath) && File.Exists(bakFilePath))
+                                File.Delete(vid.FilePath);
+                            if (File.Exists(bakFilePath))
+                                File.Move(bakFilePath, vid.FilePath);
+                            if (File.Exists(vid.FilePathThumb) && File.Exists(bakThumbFilePath))
+                                File.Delete(vid.FilePathThumb);
+                            if (File.Exists(bakThumbFilePath))
+                                File.Move(bakThumbFilePath, vid.FilePathThumb);
+                        }
+                        else
+                        {
+                            //success, discard backup
+                            if (File.Exists(bakFilePath))
+                                File.Delete(bakFilePath);
+                            if (File.Exists(bakThumbFilePath))
+                                File.Delete(bakThumbFilePath);
+                        }
+                        if (cancelled)
+                        {
+                            break;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    message(ex.Message);
+                }
+            }
+            else if (!cts.IsCancellationRequested && !damages.Any())
+            {
+                message("Did not find any missing or damaged videos.");
+            }
+            Busy = false;
+            pl.Status = string.Empty;
+            RefreshLists(true);
+        }
+
     }
 }

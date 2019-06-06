@@ -32,6 +32,8 @@ namespace GrabTube.ViewModels
 
         bool CanFeedWatchServer { get { return !Busy; } } RelayCommand _FeedWatchServerCommand; public ICommand FeedWatchServerCommand { get { if (_FeedWatchServerCommand == null) { _FeedWatchServerCommand = new RelayCommand(param => this.FeedWatchServerStart(), param => this.CanFeedWatchServer); } return _FeedWatchServerCommand; } }
 
+        bool CanCheckForMissingOrDamagedVideos { get { return !Busy; } } RelayCommand _CheckForMissingOrDamagedVideosCommand; public ICommand CheckForMissingOrDamagedVideosCommand { get { if (_CheckForMissingOrDamagedVideosCommand == null) { _CheckForMissingOrDamagedVideosCommand = new RelayCommand(param => this.CheckForMissingOrDamagedVideos(), param => this.CanCheckForMissingOrDamagedVideos); } return _CheckForMissingOrDamagedVideosCommand; } }
+
 
     }
 }
