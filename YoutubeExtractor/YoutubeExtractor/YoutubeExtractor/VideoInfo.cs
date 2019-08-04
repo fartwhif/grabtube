@@ -252,7 +252,7 @@ namespace YoutubeExtractor
         {
             string frames = (FrameRate != 0) ? ", " + FrameRate.ToString() + " FPS" : "";
             var aud = (this.AudioType == AudioType.Unknown && AudioBitrate == 0) ? "" : $", Audio Type: {AudioType}, Bitrate: {AudioBitrate}";
-            return string.Format($"Full Title: {this.Title + this.VideoExtension}, Type: {VideoType}, Resolution: {Resolution}p{frames}{aud}");
+            return string.Format($"{Author} - {this.Title + this.VideoExtension}, Type: {VideoType}, Resolution: {Resolution}p{frames}{aud}");
         }
     }
 }

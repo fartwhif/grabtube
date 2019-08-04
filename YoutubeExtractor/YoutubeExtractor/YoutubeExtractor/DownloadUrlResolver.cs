@@ -39,6 +39,13 @@ namespace YoutubeExtractor
 
                 string decrypted;
 
+                if (string.IsNullOrEmpty(encryptedSignature))
+                {
+                    var exx = new Exception("got a blank signature from: " + videoInfo.DownloadUrl);
+                    YTEGlobal.Instance.FireDownloadException(exx);
+                    throw exx;
+                }
+
                 try
                 {
                     decrypted = GetDecipheredSignature2(videoInfo.HtmlPlayerVersion, encryptedSignature);
@@ -293,6 +300,7 @@ namespace YoutubeExtractor
 
             foreach (string s in splitByUrls)
             {
+                if (string.IsNullOrWhiteSpace(s)) continue;
                 IDictionary<string, string> queries = HttpHelper.ParseQueryString(s);
                 string url;
 
@@ -522,44 +530,61 @@ namespace YoutubeExtractor
 
             return string.Empty;
         }
+
+        private static JToken GetNewVideoDetails(JObject json)
+        {
+            JToken g = json["args"];
+            if (g == null)
+            {
+                return null;
+            }
+            JToken q = g["player_response"];
+            if (q == null)
+            {
+                return null;
+            }
+            string p = q.ToString();
+            q = JObject.Parse(p);
+            JToken ca = q["videoDetails"];
+            return ca;
+        }
+
         private static string GetViews(JObject json)
         {
             JToken ca = json["args"]["view_count"];
             if (ca != null) return ca.ToString();
 
-            JToken newCa = json["args"]["player_response"];
-            if (newCa == null) return string.Empty;
-
-            var p = newCa.ToString();
-            newCa = JObject.Parse(p);
-
-            ca = newCa["videoDetails"];
-            if (ca == null) return string.Empty;
-
-            ca = ca["viewCount"];
-            if (ca == null) return string.Empty;
-
-            return ca.ToString();
+             return GetVideoDetail(json, "viewCount");
         }
         private static string GetLength(JObject json)
         {
             JToken ca = json["args"]["length_seconds"];
             if (ca != null) return ca.ToString();
-            return String.Empty;
+
+            return GetVideoDetail(json, "lengthSeconds");
+        }
+
+        private static string GetVideoDetail(JObject json, string key)
+        {
+            JToken h = json["args"][key];
+            if (h != null) return h.ToString();
+
+            var p = GetNewVideoDetails(json);
+            if (p == null) return string.Empty;
+
+            p = p[key];
+            if (p == null) return string.Empty;
+            return p.ToString();
         }
 
         private static string GetVideoAuthor(JObject json)
         {
-            JToken author = json["args"]["author"];
-
-            return author == null ? String.Empty : author.ToString();
+            return GetVideoDetail(json, "author");
         }
 
         private static string GetVideoTitle(JObject json)
         {
-            JToken title = json["args"]["title"];
-
-            return title == null ? String.Empty : title.ToString();
+            return GetVideoDetail(json, "title");
         }
 
         private static bool IsVideoUnavailable(string pageSource, out string why)
@@ -641,8 +666,7 @@ namespace YoutubeExtractor
                 return false;
             }
         }
-
-        [DebuggerHidden]
+        
         private static void ThrowYoutubeParseException(Exception innerException, string videoUrl)
         {
             throw new YoutubeParseException("Could not parse the Youtube page for URL " + videoUrl + "\n" +

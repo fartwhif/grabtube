@@ -67,10 +67,18 @@ namespace YoutubeExtractor
 
             foreach (string vp in Regex.Split(s, "&"))
             {
-                string[] strings = Regex.Split(vp, "=");
-                dictionary.Add(strings[0], strings.Length == 2 ? UrlDecode(strings[1]) : string.Empty);
+                var tokenPos = vp.IndexOf('=');
+                if (tokenPos > -1)
+                {
+                    dictionary.Add(vp.Substring(0, tokenPos), vp.Substring(tokenPos + 1));
+                }
+                else
+                {
+                    dictionary.Add(vp, string.Empty);
+                }
+                //string[] strings = Regex.Split(vp, "=");
+                //dictionary.Add(strings[0], strings.Length == 2 ? UrlDecode(strings[1]) : string.Empty);
             }
-
             return dictionary;
         }
 

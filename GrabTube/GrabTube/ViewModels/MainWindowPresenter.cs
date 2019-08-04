@@ -337,6 +337,88 @@ namespace GrabTube.ViewModels
 
             }
         }
+        private void GetMissingMetadata()
+        {
+            if (MessageBox.Show(win, "EXPERIMENTAL!!!", "EXPERIMENTAL!!!", MessageBoxButton.OKCancel, MessageBoxImage.Exclamation, MessageBoxResult.Cancel) != MessageBoxResult.OK)
+            {
+                return;
+            }
+            Busy = true;
+            try
+            {
+                List<Vid> vids = Support.GetVideos(db).Where(k => k.Author == "" || k.Title == "").ToList();
+                foreach (var vid in vids)
+                {
+                    try
+                    {
+                        if (File.Exists(vid.FilePath))
+                        {
+                            string fnam = Path.GetFileName(vid.FilePath);
+                            var infos = DownloadUrlResolver.GetDownloadUrls(vid.Url);
+                            var info = infos.FirstOrDefault(k => k.Author != "" && k.Title != "");
+                            if (info != null)
+                            {
+                                vid.SetInfo(info);
+                                Debug.WriteLine(vid);
+                                string t = Support.MakeValidFileName(vid) + ".mp4";
+                                if (t != fnam)
+                                {
+                                    string u = Path.Combine(Path.GetDirectoryName(vid.FilePath), t);
+                                    try
+                                    {
+                                        File.Move(vid.FilePath, u);
+                                        vid.FilePath = u;
+                                        string fpTh = Path.Combine(Path.GetDirectoryName(vid.FilePath), Path.GetFileNameWithoutExtension(u) + ".jpg");
+
+                                        if (File.Exists(vid.FilePathThumb) && !File.Exists(fpTh))
+                                        {
+                                            try
+                                            {
+                                                File.Move(vid.FilePathThumb, fpTh);
+                                                vid.FilePathThumb = fpTh;
+                                            }
+                                            catch
+                                            {
+                                                try
+                                                {
+                                                    using (var client = YTEGlobal.NewWebClient()) { client.DownloadFile(info.CoverArt, fpTh); }
+                                                    vid.FilePathThumb = fpTh;
+                                                }
+                                                catch { }
+                                            }
+                                        }
+                                        else if (!File.Exists(fpTh))
+                                        {
+                                            try
+                                            {
+                                                using (var client = YTEGlobal.NewWebClient()) { client.DownloadFile(info.CoverArt, fpTh); }
+                                                vid.FilePathThumb = fpTh;
+                                            }
+                                            catch { }
+                                        }
+                                        else
+                                        {
+
+                                        }
+
+                                        Support.updateVideoData(db, vid);
+                                    }
+                                    catch { }
+                                }
+                            }
+                        }
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+            RefreshLists(true);
+            Busy = false;
+        }
         private void UpdateData()
         {
             //UpdateData2(); return;

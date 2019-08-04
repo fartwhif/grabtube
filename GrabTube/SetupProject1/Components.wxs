@@ -11,18 +11,12 @@
             </Component>
             
             
-            <Component Id="cmpD09496E80A2065E2662A7A71FE6F60E6" Guid="*">
-                <File Id="fil42CAD80F7AC68B859FAC31ABACA978A4" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg.exe" />
-            </Component>
             <Component Id="cmpA8D6849CAE35C4DC2F35F00C17EF0D5C" Guid="*">
                 <File Id="fil5850240B9652CAE56BE80D2935BD2F9F" KeyPath="yes" Source="$(var.SourceDir)\GrabTube.exe" />
             <Shortcut Id="ProgExeShortcut" Name="GrabTube" Directory="DesktopFolder" Advertise="yes" WorkingDirectory="INSTALLLOCATION" Icon="a2Icon1.ico"><Icon Id="a2Icon1.ico" SourceFile="$(var.SourceDir)\Resources\Icons\Icon1.ico" /></Shortcut><Shortcut Id="startMenuShotcut" Directory="ApplicationProgramsFolder" Name="GrabTube" WorkingDirectory="INSTALLFOLDER" Icon="Icon1.ico" IconIndex="0" Advertise="yes"><Icon Id="Icon1.ico" SourceFile="$(var.SourceDir)\Resources\Icons\Icon1.ico" /></Shortcut><RemoveFolder Id="ProgramMenuDir" Directory="ApplicationProgramsFolder" On="uninstall" /></Component>
             <Component Id="cmpC95FD37BB0AC51094264EB98C0795477" Guid="*">
                 <File Id="filB6ED6A75EBDA6507C70FD152E181D1F0" KeyPath="yes" Source="$(var.SourceDir)\GrabTube.exe.config" />
             </Component>
-            
-            
-            
             
             <Component Id="cmp2776B662029F8701F5335F0DF08E554F" Guid="*">
                 <Class Id="{081CCCD3-2C0E-39D3-803A-0DC22D34C519}" Context="InprocServer32" Description="HtmlAgilityPack.HasXPathAttribute" ThreadingModel="both" ForeignServer="mscoree.dll">
@@ -168,6 +162,94 @@
             
             <Component Id="cmp33915CACEE630AA836A04EC631AC6BFE" Guid="*">
                 <File Id="fil29325B4952F097B94BD0FA4DF93874E4" KeyPath="yes" Source="$(var.SourceDir)\Interop.SHDocVw.dll" />
+                <RegistryValue Root="HKCR" Key="CLSID\{0002DF01-0000-0000-C000-000000000046}\InprocServer32\1.1.0.0" Name="Class" Value="SHDocVw.InternetExplorerClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{0002DF01-0000-0000-C000-000000000046}\InprocServer32\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{0002DF01-0000-0000-C000-000000000046}\InprocServer32\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{0002DF01-0000-0000-C000-000000000046}\InprocServer32\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{0002DF01-0000-0000-C000-000000000046}\InprocServer32" Name="Class" Value="SHDocVw.InternetExplorerClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{0002DF01-0000-0000-C000-000000000046}\InprocServer32" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{0002DF01-0000-0000-C000-000000000046}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{0002DF01-0000-0000-C000-000000000046}\InprocServer32" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2F2F1F96-2BC1-4B1C-BE28-EA3774F4676A}\InprocServer32\1.1.0.0" Name="Class" Value="SHDocVw.ShellShellNameSpaceClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2F2F1F96-2BC1-4B1C-BE28-EA3774F4676A}\InprocServer32\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2F2F1F96-2BC1-4B1C-BE28-EA3774F4676A}\InprocServer32\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2F2F1F96-2BC1-4B1C-BE28-EA3774F4676A}\InprocServer32\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2F2F1F96-2BC1-4B1C-BE28-EA3774F4676A}\InprocServer32" Name="Class" Value="SHDocVw.ShellShellNameSpaceClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2F2F1F96-2BC1-4B1C-BE28-EA3774F4676A}\InprocServer32" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2F2F1F96-2BC1-4B1C-BE28-EA3774F4676A}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2F2F1F96-2BC1-4B1C-BE28-EA3774F4676A}\InprocServer32" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{55136805-B2DE-11D1-B9F2-00A0C98BC547}\InprocServer32\1.1.0.0" Name="Class" Value="SHDocVw.ShellNameSpaceClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{55136805-B2DE-11D1-B9F2-00A0C98BC547}\InprocServer32\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{55136805-B2DE-11D1-B9F2-00A0C98BC547}\InprocServer32\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{55136805-B2DE-11D1-B9F2-00A0C98BC547}\InprocServer32\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{55136805-B2DE-11D1-B9F2-00A0C98BC547}\InprocServer32" Name="Class" Value="SHDocVw.ShellNameSpaceClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{55136805-B2DE-11D1-B9F2-00A0C98BC547}\InprocServer32" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{55136805-B2DE-11D1-B9F2-00A0C98BC547}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{55136805-B2DE-11D1-B9F2-00A0C98BC547}\InprocServer32" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{64AB4BB7-111E-11D1-8F79-00C04FC2FBE1}\InprocServer32\1.1.0.0" Name="Class" Value="SHDocVw.ShellUIHelperClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{64AB4BB7-111E-11D1-8F79-00C04FC2FBE1}\InprocServer32\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{64AB4BB7-111E-11D1-8F79-00C04FC2FBE1}\InprocServer32\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{64AB4BB7-111E-11D1-8F79-00C04FC2FBE1}\InprocServer32\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{64AB4BB7-111E-11D1-8F79-00C04FC2FBE1}\InprocServer32" Name="Class" Value="SHDocVw.ShellUIHelperClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{64AB4BB7-111E-11D1-8F79-00C04FC2FBE1}\InprocServer32" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{64AB4BB7-111E-11D1-8F79-00C04FC2FBE1}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{64AB4BB7-111E-11D1-8F79-00C04FC2FBE1}\InprocServer32" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8856F961-340A-11D0-A96B-00C04FD705A2}\InprocServer32\1.1.0.0" Name="Class" Value="SHDocVw.WebBrowserClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8856F961-340A-11D0-A96B-00C04FD705A2}\InprocServer32\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8856F961-340A-11D0-A96B-00C04FD705A2}\InprocServer32\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8856F961-340A-11D0-A96B-00C04FD705A2}\InprocServer32\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8856F961-340A-11D0-A96B-00C04FD705A2}\InprocServer32" Name="Class" Value="SHDocVw.WebBrowserClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8856F961-340A-11D0-A96B-00C04FD705A2}\InprocServer32" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8856F961-340A-11D0-A96B-00C04FD705A2}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8856F961-340A-11D0-A96B-00C04FD705A2}\InprocServer32" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{9BA05972-F6A8-11CF-A442-00A0C90A8F39}\InprocServer32\1.1.0.0" Name="Class" Value="SHDocVw.ShellWindowsClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{9BA05972-F6A8-11CF-A442-00A0C90A8F39}\InprocServer32\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{9BA05972-F6A8-11CF-A442-00A0C90A8F39}\InprocServer32\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{9BA05972-F6A8-11CF-A442-00A0C90A8F39}\InprocServer32\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{9BA05972-F6A8-11CF-A442-00A0C90A8F39}\InprocServer32" Name="Class" Value="SHDocVw.ShellWindowsClass" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{9BA05972-F6A8-11CF-A442-00A0C90A8F39}\InprocServer32" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{9BA05972-F6A8-11CF-A442-00A0C90A8F39}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{9BA05972-F6A8-11CF-A442-00A0C90A8F39}\InprocServer32" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B}\InprocServer32\1.1.0.0" Name="Class" Value="SHDocVw.WebBrowser_V1Class" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B}\InprocServer32\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B}\InprocServer32\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B}\InprocServer32\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B}\InprocServer32" Name="Class" Value="SHDocVw.WebBrowser_V1Class" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B}\InprocServer32" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B}\InprocServer32" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{1B0108D7-15B9-3D21-9774-833D14159A38}\1.1.0.0" Name="Class" Value="SHDocVw.tagREADYSTATE" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{1B0108D7-15B9-3D21-9774-833D14159A38}\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{1B0108D7-15B9-3D21-9774-833D14159A38}\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{1B0108D7-15B9-3D21-9774-833D14159A38}\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{324F9525-C2B2-35B4-8892-94073FE77C4C}\1.1.0.0" Name="Class" Value="SHDocVw.OLECMDEXECOPT" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{324F9525-C2B2-35B4-8892-94073FE77C4C}\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{324F9525-C2B2-35B4-8892-94073FE77C4C}\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{324F9525-C2B2-35B4-8892-94073FE77C4C}\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{34A226E0-DF30-11CF-89A9-00A0C9054129}\1.1.0.0" Name="Class" Value="SHDocVw.CommandStateChangeConstants" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{34A226E0-DF30-11CF-89A9-00A0C9054129}\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{34A226E0-DF30-11CF-89A9-00A0C9054129}\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{34A226E0-DF30-11CF-89A9-00A0C9054129}\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{65507BE0-91A8-11D3-A845-009027220E6D}\1.1.0.0" Name="Class" Value="SHDocVw.SecureLockIconConstants" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{65507BE0-91A8-11D3-A845-009027220E6D}\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{65507BE0-91A8-11D3-A845-009027220E6D}\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{65507BE0-91A8-11D3-A845-009027220E6D}\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{6A8102D7-2646-3716-8BD6-D1DAC28AC263}\1.1.0.0" Name="Class" Value="SHDocVw.OLECMDF" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{6A8102D7-2646-3716-8BD6-D1DAC28AC263}\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{6A8102D7-2646-3716-8BD6-D1DAC28AC263}\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{6A8102D7-2646-3716-8BD6-D1DAC28AC263}\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{7716A370-38CA-11D0-A48B-00A0C90A8F39}\1.1.0.0" Name="Class" Value="SHDocVw.ShellWindowFindWindowOptions" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{7716A370-38CA-11D0-A48B-00A0C90A8F39}\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{7716A370-38CA-11D0-A48B-00A0C90A8F39}\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{7716A370-38CA-11D0-A48B-00A0C90A8F39}\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{B8DC3358-160D-360F-B014-E873E39B19C7}\1.1.0.0" Name="Class" Value="SHDocVw.OLECMDID" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{B8DC3358-160D-360F-B014-E873E39B19C7}\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{B8DC3358-160D-360F-B014-E873E39B19C7}\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{B8DC3358-160D-360F-B014-E873E39B19C7}\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{F41E6981-28E5-11D0-82B4-00A0C90C29C5}\1.1.0.0" Name="Class" Value="SHDocVw.ShellWindowTypeConstants" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{F41E6981-28E5-11D0-82B4-00A0C90C29C5}\1.1.0.0" Name="Assembly" Value="Interop.SHDocVw, Version=1.1.0.0, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{F41E6981-28E5-11D0-82B4-00A0C90C29C5}\1.1.0.0" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{F41E6981-28E5-11D0-82B4-00A0C90C29C5}\1.1.0.0" Name="CodeBase" Value="file:///[#fil29325B4952F097B94BD0FA4DF93874E4]" Type="string" Action="write" />
             </Component>
             <Component Id="cmpE48528C4F5932A4EFD89F7331108F45D" Guid="*">
                 <File Id="filF1B84C2C6BCC693224B7A7959445B74F" KeyPath="yes" Source="$(var.SourceDir)\Newtonsoft.Json.dll" />
@@ -194,7 +276,451 @@
                 <File Id="fil5789A3F41EE337A1B8F482A64C786BDE" KeyPath="yes" Source="$(var.SourceDir)\System.Windows.Interactivity.dll" />
             </Component>
             <Component Id="cmp5A36B5516B95A1E1220DD3E4472AB268" Guid="*">
+                <Class Id="{00713027-0D4A-3A77-AB30-BEC8077D505F}" Context="InprocServer32" Description="WatiN.Core.DialogHandlers.SecurityAlertDialogHandler" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DialogHandlers.SecurityAlertDialogHandler" Description="WatiN.Core.DialogHandlers.SecurityAlertDialogHandler" />
+                </Class>
+                <Class Id="{16B5DC00-BB42-3850-BF1F-34F71241E56C}" Context="InprocServer32" Description="WatiN.Core.Exceptions.WatiNException" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Exceptions.WatiNException" Description="WatiN.Core.Exceptions.WatiNException" />
+                </Class>
+                <Class Id="{17B3CBAF-3AFD-3671-8D54-3E451DAED246}" Context="InprocServer32" Description="WatiN.Core.UtilityClasses.ScriptLoader" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.UtilityClasses.ScriptLoader" Description="WatiN.Core.UtilityClasses.ScriptLoader" />
+                </Class>
+                <Class Id="{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}" Context="InprocServer32" Description="WatiN.Core.DefaultSettings" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DefaultSettings" Description="WatiN.Core.DefaultSettings" />
+                </Class>
+                <Class Id="{2840C26C-E90B-319E-946F-2F623DD91102}" Context="InprocServer32" Description="WatiN.Core.DialogHandlers.AlertAndConfirmDialogHandler" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DialogHandlers.AlertAndConfirmDialogHandler" Description="WatiN.Core.DialogHandlers.AlertAndConfirmDialogHandler" />
+                </Class>
+                <Class Id="{2AF65CB3-8A57-310B-8114-47192FC20856}" Context="InprocServer32" Description="WatiN.Core.Logging.DebugLogWriter" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Logging.DebugLogWriter" Description="WatiN.Core.Logging.DebugLogWriter" />
+                </Class>
+                <Class Id="{2BB9345A-B4CA-36DB-8016-F4594D5E1820}" Context="InprocServer32" Description="WatiN.Core.DialogHandlers.DialogHandlerHelper" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DialogHandlers.DialogHandlerHelper" Description="WatiN.Core.DialogHandlers.DialogHandlerHelper" />
+                </Class>
+                <Class Id="{2E3402C1-0682-3C3E-90C8-D4030798159C}" Context="InprocServer32" Description="WatiN.Core.Native.InternetExplorer.ShellWindows2" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Native.InternetExplorer.ShellWindows2" Description="WatiN.Core.Native.InternetExplorer.ShellWindows2" />
+                </Class>
+                <Class Id="{35071548-176C-3CE3-8909-671B59393302}" Context="InprocServer32" Description="WatiN.Core.DialogHandlers.ConfirmDialogHandler" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DialogHandlers.ConfirmDialogHandler" Description="WatiN.Core.DialogHandlers.ConfirmDialogHandler" />
+                </Class>
+                <Class Id="{38704569-5E85-377A-BDE9-86272A5C670B}" Context="InprocServer32" Description="WatiN.Core.DialogHandlers.SimpleJavaDialogHandler" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DialogHandlers.SimpleJavaDialogHandler" Description="WatiN.Core.DialogHandlers.SimpleJavaDialogHandler" />
+                </Class>
+                <Class Id="{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}" Context="InprocServer32" Description="WatiN.Core.Exceptions.ReferenceCountException" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Exceptions.ReferenceCountException" Description="WatiN.Core.Exceptions.ReferenceCountException" />
+                </Class>
+                <Class Id="{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}" Context="InprocServer32" Description="WatiN.Core.FireFox" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.FireFox" Description="WatiN.Core.FireFox" />
+                </Class>
+                <Class Id="{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}" Context="InprocServer32" Description="WatiN.Core.Exceptions.ElementExceptionBase" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Exceptions.ElementExceptionBase" Description="WatiN.Core.Exceptions.ElementExceptionBase" />
+                </Class>
+                <Class Id="{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}" Context="InprocServer32" Description="WatiN.Core.UtilityClasses.VariableNameHelper" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.UtilityClasses.VariableNameHelper" Description="WatiN.Core.UtilityClasses.VariableNameHelper" />
+                </Class>
+                <Class Id="{5F1CF625-C90F-3139-BCFB-0406A471A53F}" Context="InprocServer32" Description="WatiN.Core.Logging.ConsoleLogWriter" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Logging.ConsoleLogWriter" Description="WatiN.Core.Logging.ConsoleLogWriter" />
+                </Class>
+                <Class Id="{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}" Context="InprocServer32" Description="WatiN.Core.FindByDefaultFactory" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.FindByDefaultFactory" Description="WatiN.Core.FindByDefaultFactory" />
+                </Class>
+                <Class Id="{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}" Context="InprocServer32" Description="WatiN.Core.Native.InternetExplorer.AttachToIeHelper" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Native.InternetExplorer.AttachToIeHelper" Description="WatiN.Core.Native.InternetExplorer.AttachToIeHelper" />
+                </Class>
+                <Class Id="{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}" Context="InprocServer32" Description="WatiN.Core.IECollection" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.IECollection" Description="WatiN.Core.IECollection" />
+                </Class>
+                <Class Id="{72BC472D-E8FE-3040-9C8F-0704687611B6}" Context="InprocServer32" Description="WatiN.Core.DialogHandlers.ReturnDialogHandler" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DialogHandlers.ReturnDialogHandler" Description="WatiN.Core.DialogHandlers.ReturnDialogHandler" />
+                </Class>
+                <Class Id="{75E2A106-8D40-37EC-BAA0-59A5E904100C}" Context="InprocServer32" Description="WatiN.Core.Constraints.ConstraintContext" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Constraints.ConstraintContext" Description="WatiN.Core.Constraints.ConstraintContext" />
+                </Class>
+                <Class Id="{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}" Context="InprocServer32" Description="WatiN.Core.FindByAttribute" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.FindByAttribute" Description="WatiN.Core.FindByAttribute" />
+                </Class>
+                <Class Id="{7D0ADD2A-7A47-306A-B7F8-D1318430253F}" Context="InprocServer32" Description="WatiN.Core.DialogHandlers.ReturnDialogHandlerIe9" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DialogHandlers.ReturnDialogHandlerIe9" Description="WatiN.Core.DialogHandlers.ReturnDialogHandlerIe9" />
+                </Class>
+                <Class Id="{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}" Context="InprocServer32" Description="WatiN.Core.Exceptions.MissingAlertException" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Exceptions.MissingAlertException" Description="WatiN.Core.Exceptions.MissingAlertException" />
+                </Class>
+                <Class Id="{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}" Context="InprocServer32" Description="WatiN.Core.Native.Mozilla.AttachToFireFoxHelper" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Native.Mozilla.AttachToFireFoxHelper" Description="WatiN.Core.Native.Mozilla.AttachToFireFoxHelper" />
+                </Class>
+                <Class Id="{8859FA54-B506-3E4D-9771-8AAE10C4B718}" Context="InprocServer32" Description="WatiN.Core.Find" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Find" Description="WatiN.Core.Find" />
+                </Class>
+                <Class Id="{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}" Context="InprocServer32" Description="WatiN.Core.DialogHandlers.AlertDialogHandler" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DialogHandlers.AlertDialogHandler" Description="WatiN.Core.DialogHandlers.AlertDialogHandler" />
+                </Class>
+                <Class Id="{932B56F4-F89C-390E-91E6-72D62746F692}" Context="InprocServer32" Description="WatiN.Core.EmptyElementCollection" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.EmptyElementCollection" Description="WatiN.Core.EmptyElementCollection" />
+                </Class>
+                <Class Id="{A62ED85F-1346-383F-841C-AF9AAC56051E}" Context="InprocServer32" Description="WatiN.Core.Logging.StringLogWriter" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Logging.StringLogWriter" Description="WatiN.Core.Logging.StringLogWriter" />
+                </Class>
+                <Class Id="{A91BE4D2-B346-39AA-AADE-19DD9C18429F}" Context="InprocServer32" Description="WatiN.Core.Logging.NoLog" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Logging.NoLog" Description="WatiN.Core.Logging.NoLog" />
+                </Class>
+                <Class Id="{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}" Context="InprocServer32" Description="WatiN.Core.DialogHandlers.CertificateWarningHandler" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.DialogHandlers.CertificateWarningHandler" Description="WatiN.Core.DialogHandlers.CertificateWarningHandler" />
+                </Class>
+                <Class Id="{DE4030EE-CBC4-372A-BEF5-3810754828ED}" Context="InprocServer32" Description="WatiN.Core.Native.InternetExplorer.WindowsEnumerator" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Native.InternetExplorer.WindowsEnumerator" Description="WatiN.Core.Native.InternetExplorer.WindowsEnumerator" />
+                </Class>
+                <Class Id="{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}" Context="InprocServer32" Description="WatiN.Core.Native.Chrome.ChromeException" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.Native.Chrome.ChromeException" Description="WatiN.Core.Native.Chrome.ChromeException" />
+                </Class>
+                <Class Id="{EB75C1FB-2D34-38C5-A243-730617943ECE}" Context="InprocServer32" Description="WatiN.Core.IE" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.IE" Description="WatiN.Core.IE" />
+                </Class>
+                <Class Id="{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}" Context="InprocServer32" Description="WatiN.Core.PageAttribute" ThreadingModel="both" ForeignServer="mscoree.dll">
+                    <ProgId Id="WatiN.Core.PageAttribute" Description="WatiN.Core.PageAttribute" />
+                </Class>
                 <File Id="fil00414ACE1059F8F945699567434EE8E5" KeyPath="yes" Source="$(var.SourceDir)\WatiN.Core.dll" />
+                <RegistryValue Root="HKCR" Key="CLSID\{00713027-0D4A-3A77-AB30-BEC8077D505F}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{00713027-0D4A-3A77-AB30-BEC8077D505F}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.SecurityAlertDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{00713027-0D4A-3A77-AB30-BEC8077D505F}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{00713027-0D4A-3A77-AB30-BEC8077D505F}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{00713027-0D4A-3A77-AB30-BEC8077D505F}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{00713027-0D4A-3A77-AB30-BEC8077D505F}\InprocServer32" Name="Class" Value="WatiN.Core.DialogHandlers.SecurityAlertDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{00713027-0D4A-3A77-AB30-BEC8077D505F}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{00713027-0D4A-3A77-AB30-BEC8077D505F}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{00713027-0D4A-3A77-AB30-BEC8077D505F}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{16B5DC00-BB42-3850-BF1F-34F71241E56C}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{16B5DC00-BB42-3850-BF1F-34F71241E56C}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Exceptions.WatiNException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{16B5DC00-BB42-3850-BF1F-34F71241E56C}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{16B5DC00-BB42-3850-BF1F-34F71241E56C}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{16B5DC00-BB42-3850-BF1F-34F71241E56C}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{16B5DC00-BB42-3850-BF1F-34F71241E56C}\InprocServer32" Name="Class" Value="WatiN.Core.Exceptions.WatiNException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{16B5DC00-BB42-3850-BF1F-34F71241E56C}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{16B5DC00-BB42-3850-BF1F-34F71241E56C}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{16B5DC00-BB42-3850-BF1F-34F71241E56C}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{17B3CBAF-3AFD-3671-8D54-3E451DAED246}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{17B3CBAF-3AFD-3671-8D54-3E451DAED246}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.UtilityClasses.ScriptLoader" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{17B3CBAF-3AFD-3671-8D54-3E451DAED246}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{17B3CBAF-3AFD-3671-8D54-3E451DAED246}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{17B3CBAF-3AFD-3671-8D54-3E451DAED246}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{17B3CBAF-3AFD-3671-8D54-3E451DAED246}\InprocServer32" Name="Class" Value="WatiN.Core.UtilityClasses.ScriptLoader" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{17B3CBAF-3AFD-3671-8D54-3E451DAED246}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{17B3CBAF-3AFD-3671-8D54-3E451DAED246}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{17B3CBAF-3AFD-3671-8D54-3E451DAED246}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DefaultSettings" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}\InprocServer32" Name="Class" Value="WatiN.Core.DefaultSettings" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{1C17D5A4-C509-30BD-8E4B-8BD14A38682B}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2840C26C-E90B-319E-946F-2F623DD91102}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2840C26C-E90B-319E-946F-2F623DD91102}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.AlertAndConfirmDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2840C26C-E90B-319E-946F-2F623DD91102}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2840C26C-E90B-319E-946F-2F623DD91102}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2840C26C-E90B-319E-946F-2F623DD91102}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2840C26C-E90B-319E-946F-2F623DD91102}\InprocServer32" Name="Class" Value="WatiN.Core.DialogHandlers.AlertAndConfirmDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2840C26C-E90B-319E-946F-2F623DD91102}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2840C26C-E90B-319E-946F-2F623DD91102}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2840C26C-E90B-319E-946F-2F623DD91102}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2AF65CB3-8A57-310B-8114-47192FC20856}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2AF65CB3-8A57-310B-8114-47192FC20856}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Logging.DebugLogWriter" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2AF65CB3-8A57-310B-8114-47192FC20856}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2AF65CB3-8A57-310B-8114-47192FC20856}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2AF65CB3-8A57-310B-8114-47192FC20856}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2AF65CB3-8A57-310B-8114-47192FC20856}\InprocServer32" Name="Class" Value="WatiN.Core.Logging.DebugLogWriter" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2AF65CB3-8A57-310B-8114-47192FC20856}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2AF65CB3-8A57-310B-8114-47192FC20856}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2AF65CB3-8A57-310B-8114-47192FC20856}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2BB9345A-B4CA-36DB-8016-F4594D5E1820}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2BB9345A-B4CA-36DB-8016-F4594D5E1820}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.DialogHandlerHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2BB9345A-B4CA-36DB-8016-F4594D5E1820}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2BB9345A-B4CA-36DB-8016-F4594D5E1820}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2BB9345A-B4CA-36DB-8016-F4594D5E1820}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2BB9345A-B4CA-36DB-8016-F4594D5E1820}\InprocServer32" Name="Class" Value="WatiN.Core.DialogHandlers.DialogHandlerHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2BB9345A-B4CA-36DB-8016-F4594D5E1820}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2BB9345A-B4CA-36DB-8016-F4594D5E1820}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2BB9345A-B4CA-36DB-8016-F4594D5E1820}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2E3402C1-0682-3C3E-90C8-D4030798159C}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2E3402C1-0682-3C3E-90C8-D4030798159C}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Native.InternetExplorer.ShellWindows2" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2E3402C1-0682-3C3E-90C8-D4030798159C}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2E3402C1-0682-3C3E-90C8-D4030798159C}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2E3402C1-0682-3C3E-90C8-D4030798159C}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2E3402C1-0682-3C3E-90C8-D4030798159C}\InprocServer32" Name="Class" Value="WatiN.Core.Native.InternetExplorer.ShellWindows2" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2E3402C1-0682-3C3E-90C8-D4030798159C}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2E3402C1-0682-3C3E-90C8-D4030798159C}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{2E3402C1-0682-3C3E-90C8-D4030798159C}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{35071548-176C-3CE3-8909-671B59393302}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{35071548-176C-3CE3-8909-671B59393302}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.ConfirmDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{35071548-176C-3CE3-8909-671B59393302}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{35071548-176C-3CE3-8909-671B59393302}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{35071548-176C-3CE3-8909-671B59393302}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{35071548-176C-3CE3-8909-671B59393302}\InprocServer32" Name="Class" Value="WatiN.Core.DialogHandlers.ConfirmDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{35071548-176C-3CE3-8909-671B59393302}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{35071548-176C-3CE3-8909-671B59393302}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{35071548-176C-3CE3-8909-671B59393302}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{38704569-5E85-377A-BDE9-86272A5C670B}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{38704569-5E85-377A-BDE9-86272A5C670B}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.SimpleJavaDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{38704569-5E85-377A-BDE9-86272A5C670B}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{38704569-5E85-377A-BDE9-86272A5C670B}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{38704569-5E85-377A-BDE9-86272A5C670B}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{38704569-5E85-377A-BDE9-86272A5C670B}\InprocServer32" Name="Class" Value="WatiN.Core.DialogHandlers.SimpleJavaDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{38704569-5E85-377A-BDE9-86272A5C670B}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{38704569-5E85-377A-BDE9-86272A5C670B}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{38704569-5E85-377A-BDE9-86272A5C670B}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Exceptions.ReferenceCountException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}\InprocServer32" Name="Class" Value="WatiN.Core.Exceptions.ReferenceCountException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F442B74-589D-3BB3-A0B6-25DF4E14E3AD}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.FireFox" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}\InprocServer32" Name="Class" Value="WatiN.Core.FireFox" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{3F640CBE-7E81-3DFE-9CE0-689FB38F3E62}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Exceptions.ElementExceptionBase" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}\InprocServer32" Name="Class" Value="WatiN.Core.Exceptions.ElementExceptionBase" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4EB3E2C0-78F9-372A-990D-B43B8C471BCD}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.UtilityClasses.VariableNameHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}\InprocServer32" Name="Class" Value="WatiN.Core.UtilityClasses.VariableNameHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{4F0BEF42-31F9-36E5-8827-1EA3DBC27E93}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5F1CF625-C90F-3139-BCFB-0406A471A53F}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5F1CF625-C90F-3139-BCFB-0406A471A53F}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Logging.ConsoleLogWriter" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5F1CF625-C90F-3139-BCFB-0406A471A53F}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5F1CF625-C90F-3139-BCFB-0406A471A53F}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5F1CF625-C90F-3139-BCFB-0406A471A53F}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5F1CF625-C90F-3139-BCFB-0406A471A53F}\InprocServer32" Name="Class" Value="WatiN.Core.Logging.ConsoleLogWriter" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5F1CF625-C90F-3139-BCFB-0406A471A53F}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5F1CF625-C90F-3139-BCFB-0406A471A53F}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5F1CF625-C90F-3139-BCFB-0406A471A53F}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.FindByDefaultFactory" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}\InprocServer32" Name="Class" Value="WatiN.Core.FindByDefaultFactory" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{5FF1D5B0-4524-335E-B9B0-2426C570CCAE}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Native.InternetExplorer.AttachToIeHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}\InprocServer32" Name="Class" Value="WatiN.Core.Native.InternetExplorer.AttachToIeHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{63B1A8EB-0F2D-3409-BBF2-8B6CB706A6B5}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.IECollection" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}\InprocServer32" Name="Class" Value="WatiN.Core.IECollection" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{6B61ADAA-6BBC-305E-8A05-C26AC6FD7DD8}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{72BC472D-E8FE-3040-9C8F-0704687611B6}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{72BC472D-E8FE-3040-9C8F-0704687611B6}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.ReturnDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{72BC472D-E8FE-3040-9C8F-0704687611B6}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{72BC472D-E8FE-3040-9C8F-0704687611B6}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{72BC472D-E8FE-3040-9C8F-0704687611B6}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{72BC472D-E8FE-3040-9C8F-0704687611B6}\InprocServer32" Name="Class" Value="WatiN.Core.DialogHandlers.ReturnDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{72BC472D-E8FE-3040-9C8F-0704687611B6}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{72BC472D-E8FE-3040-9C8F-0704687611B6}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{72BC472D-E8FE-3040-9C8F-0704687611B6}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{75E2A106-8D40-37EC-BAA0-59A5E904100C}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{75E2A106-8D40-37EC-BAA0-59A5E904100C}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Constraints.ConstraintContext" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{75E2A106-8D40-37EC-BAA0-59A5E904100C}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{75E2A106-8D40-37EC-BAA0-59A5E904100C}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{75E2A106-8D40-37EC-BAA0-59A5E904100C}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{75E2A106-8D40-37EC-BAA0-59A5E904100C}\InprocServer32" Name="Class" Value="WatiN.Core.Constraints.ConstraintContext" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{75E2A106-8D40-37EC-BAA0-59A5E904100C}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{75E2A106-8D40-37EC-BAA0-59A5E904100C}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{75E2A106-8D40-37EC-BAA0-59A5E904100C}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.FindByAttribute" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}\InprocServer32" Name="Class" Value="WatiN.Core.FindByAttribute" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{795B742A-41B4-3CA0-B0B1-E52B5A945AEF}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7D0ADD2A-7A47-306A-B7F8-D1318430253F}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7D0ADD2A-7A47-306A-B7F8-D1318430253F}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.ReturnDialogHandlerIe9" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7D0ADD2A-7A47-306A-B7F8-D1318430253F}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7D0ADD2A-7A47-306A-B7F8-D1318430253F}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7D0ADD2A-7A47-306A-B7F8-D1318430253F}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7D0ADD2A-7A47-306A-B7F8-D1318430253F}\InprocServer32" Name="Class" Value="WatiN.Core.DialogHandlers.ReturnDialogHandlerIe9" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7D0ADD2A-7A47-306A-B7F8-D1318430253F}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7D0ADD2A-7A47-306A-B7F8-D1318430253F}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{7D0ADD2A-7A47-306A-B7F8-D1318430253F}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Exceptions.MissingAlertException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}\InprocServer32" Name="Class" Value="WatiN.Core.Exceptions.MissingAlertException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8146C3EE-E010-3BDF-AE93-2EB9BFBD559C}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Native.Mozilla.AttachToFireFoxHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}\InprocServer32" Name="Class" Value="WatiN.Core.Native.Mozilla.AttachToFireFoxHelper" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8597E92A-ACDD-3C2A-926C-FA5A2B58E6F2}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8859FA54-B506-3E4D-9771-8AAE10C4B718}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8859FA54-B506-3E4D-9771-8AAE10C4B718}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Find" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8859FA54-B506-3E4D-9771-8AAE10C4B718}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8859FA54-B506-3E4D-9771-8AAE10C4B718}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8859FA54-B506-3E4D-9771-8AAE10C4B718}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8859FA54-B506-3E4D-9771-8AAE10C4B718}\InprocServer32" Name="Class" Value="WatiN.Core.Find" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8859FA54-B506-3E4D-9771-8AAE10C4B718}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8859FA54-B506-3E4D-9771-8AAE10C4B718}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{8859FA54-B506-3E4D-9771-8AAE10C4B718}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.AlertDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}\InprocServer32" Name="Class" Value="WatiN.Core.DialogHandlers.AlertDialogHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{92AC5C68-2926-3E19-A0E0-9A1DD0C157BE}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{932B56F4-F89C-390E-91E6-72D62746F692}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{932B56F4-F89C-390E-91E6-72D62746F692}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.EmptyElementCollection" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{932B56F4-F89C-390E-91E6-72D62746F692}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{932B56F4-F89C-390E-91E6-72D62746F692}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{932B56F4-F89C-390E-91E6-72D62746F692}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{932B56F4-F89C-390E-91E6-72D62746F692}\InprocServer32" Name="Class" Value="WatiN.Core.EmptyElementCollection" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{932B56F4-F89C-390E-91E6-72D62746F692}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{932B56F4-F89C-390E-91E6-72D62746F692}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{932B56F4-F89C-390E-91E6-72D62746F692}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A62ED85F-1346-383F-841C-AF9AAC56051E}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A62ED85F-1346-383F-841C-AF9AAC56051E}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Logging.StringLogWriter" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A62ED85F-1346-383F-841C-AF9AAC56051E}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A62ED85F-1346-383F-841C-AF9AAC56051E}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A62ED85F-1346-383F-841C-AF9AAC56051E}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A62ED85F-1346-383F-841C-AF9AAC56051E}\InprocServer32" Name="Class" Value="WatiN.Core.Logging.StringLogWriter" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A62ED85F-1346-383F-841C-AF9AAC56051E}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A62ED85F-1346-383F-841C-AF9AAC56051E}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A62ED85F-1346-383F-841C-AF9AAC56051E}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A91BE4D2-B346-39AA-AADE-19DD9C18429F}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A91BE4D2-B346-39AA-AADE-19DD9C18429F}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Logging.NoLog" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A91BE4D2-B346-39AA-AADE-19DD9C18429F}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A91BE4D2-B346-39AA-AADE-19DD9C18429F}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A91BE4D2-B346-39AA-AADE-19DD9C18429F}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A91BE4D2-B346-39AA-AADE-19DD9C18429F}\InprocServer32" Name="Class" Value="WatiN.Core.Logging.NoLog" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A91BE4D2-B346-39AA-AADE-19DD9C18429F}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A91BE4D2-B346-39AA-AADE-19DD9C18429F}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{A91BE4D2-B346-39AA-AADE-19DD9C18429F}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.CertificateWarningHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}\InprocServer32" Name="Class" Value="WatiN.Core.DialogHandlers.CertificateWarningHandler" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{CC098F5A-E0CD-3A26-B48A-CF15002F3A98}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{DE4030EE-CBC4-372A-BEF5-3810754828ED}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{DE4030EE-CBC4-372A-BEF5-3810754828ED}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Native.InternetExplorer.WindowsEnumerator" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{DE4030EE-CBC4-372A-BEF5-3810754828ED}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{DE4030EE-CBC4-372A-BEF5-3810754828ED}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{DE4030EE-CBC4-372A-BEF5-3810754828ED}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{DE4030EE-CBC4-372A-BEF5-3810754828ED}\InprocServer32" Name="Class" Value="WatiN.Core.Native.InternetExplorer.WindowsEnumerator" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{DE4030EE-CBC4-372A-BEF5-3810754828ED}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{DE4030EE-CBC4-372A-BEF5-3810754828ED}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{DE4030EE-CBC4-372A-BEF5-3810754828ED}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.Native.Chrome.ChromeException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}\InprocServer32" Name="Class" Value="WatiN.Core.Native.Chrome.ChromeException" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{E00D04FF-10D1-381A-A9CB-20F6A18B8DF5}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EB75C1FB-2D34-38C5-A243-730617943ECE}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EB75C1FB-2D34-38C5-A243-730617943ECE}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.IE" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EB75C1FB-2D34-38C5-A243-730617943ECE}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EB75C1FB-2D34-38C5-A243-730617943ECE}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EB75C1FB-2D34-38C5-A243-730617943ECE}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EB75C1FB-2D34-38C5-A243-730617943ECE}\InprocServer32" Name="Class" Value="WatiN.Core.IE" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EB75C1FB-2D34-38C5-A243-730617943ECE}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EB75C1FB-2D34-38C5-A243-730617943ECE}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{EB75C1FB-2D34-38C5-A243-730617943ECE}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}\InprocServer32\2.1.0.1196" Name="Class" Value="WatiN.Core.PageAttribute" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}\InprocServer32\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}\InprocServer32\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}\InprocServer32\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}\InprocServer32" Name="Class" Value="WatiN.Core.PageAttribute" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}\InprocServer32" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}\InprocServer32" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="CLSID\{FACD2210-AB2A-379B-8F6A-BD12549ABF1B}\InprocServer32" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{3D4B1296-59E7-3589-85EF-9118BD5EDFB4}\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.FileDownloadOptionEnum" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{3D4B1296-59E7-3589-85EF-9118BD5EDFB4}\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{3D4B1296-59E7-3589-85EF-9118BD5EDFB4}\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{3D4B1296-59E7-3589-85EF-9118BD5EDFB4}\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{4771A022-B5C1-323F-9B0E-8998B6E6040F}\2.1.0.1196" Name="Class" Value="WatiN.Core.UtilityClasses.CaptureWebPage+ImageCodecs" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{4771A022-B5C1-323F-9B0E-8998B6E6040F}\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{4771A022-B5C1-323F-9B0E-8998B6E6040F}\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{4771A022-B5C1-323F-9B0E-8998B6E6040F}\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{5CB5E901-9431-361C-8432-A35B6C59EA8C}\2.1.0.1196" Name="Class" Value="WatiN.Core.Native.JavaScriptEngineType" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{5CB5E901-9431-361C-8432-A35B6C59EA8C}\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{5CB5E901-9431-361C-8432-A35B6C59EA8C}\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{5CB5E901-9431-361C-8432-A35B6C59EA8C}\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{715292E9-96C7-3918-B64B-BB2ED59E4925}\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.PrintDialogHandler+ButtonsEnum" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{715292E9-96C7-3918-B64B-BB2ED59E4925}\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{715292E9-96C7-3918-B64B-BB2ED59E4925}\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{715292E9-96C7-3918-B64B-BB2ED59E4925}\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{768205BC-FAA5-3D12-B3EA-6CD06E8DAB7A}\2.1.0.1196" Name="Class" Value="WatiN.Core.ElementTag" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{768205BC-FAA5-3D12-B3EA-6CD06E8DAB7A}\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{768205BC-FAA5-3D12-B3EA-6CD06E8DAB7A}\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{768205BC-FAA5-3D12-B3EA-6CD06E8DAB7A}\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{9ED5A877-AE50-3231-B1EB-C752BC18C72C}\2.1.0.1196" Name="Class" Value="WatiN.Core.Native.Windows.NativeMethods+WindowShowStyle" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{9ED5A877-AE50-3231-B1EB-C752BC18C72C}\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{9ED5A877-AE50-3231-B1EB-C752BC18C72C}\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{9ED5A877-AE50-3231-B1EB-C752BC18C72C}\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{B8401595-F40D-3A30-AC0A-BFE09C57ECC7}\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.CertificateWarningHandler+ButtonsEnum" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{B8401595-F40D-3A30-AC0A-BFE09C57ECC7}\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{B8401595-F40D-3A30-AC0A-BFE09C57ECC7}\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{B8401595-F40D-3A30-AC0A-BFE09C57ECC7}\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{E569373B-81B1-3D98-8793-FA79DEA7B592}\2.1.0.1196" Name="Class" Value="WatiN.Core.Logging.LogMessageType" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{E569373B-81B1-3D98-8793-FA79DEA7B592}\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{E569373B-81B1-3D98-8793-FA79DEA7B592}\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{E569373B-81B1-3D98-8793-FA79DEA7B592}\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{EBADC595-F18B-3026-94CE-28CBA5EC612F}\2.1.0.1196" Name="Class" Value="WatiN.Core.DialogHandlers.VbScriptMsgBoxDialogHandler+Button" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{EBADC595-F18B-3026-94CE-28CBA5EC612F}\2.1.0.1196" Name="Assembly" Value="WatiN.Core, Version=2.1.0.1196, Culture=neutral, PublicKeyToken=db7cfd3acb5ad44e" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{EBADC595-F18B-3026-94CE-28CBA5EC612F}\2.1.0.1196" Name="RuntimeVersion" Value="v2.0.50727" Type="string" Action="write" />
+                <RegistryValue Root="HKCR" Key="Record\{EBADC595-F18B-3026-94CE-28CBA5EC612F}\2.1.0.1196" Name="CodeBase" Value="file:///[#fil00414ACE1059F8F945699567434EE8E5]" Type="string" Action="write" />
             </Component>
             
             <Component Id="cmpDB4824F2DBFE660512099EF8B2B3EA9C" Guid="*">
@@ -250,6 +776,41 @@
             </Component>
             
             
+            <Directory Id="dirAD36C8B972A88289E7D6250CE8A2595D" Name="ffmpeg">
+                <Component Id="cmp0D6EB69A2190F4790F83C609EA223C0B" Guid="*">
+                    <File Id="fil1516A4B31A78FCC317FF9911963D0A0F" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\avcodec-58.dll" />
+                </Component>
+                <Component Id="cmpAB00B16F4339AA250279582A7C0168F0" Guid="*">
+                    <File Id="fil0F49035806585FE0FD3D540DF592BFE9" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\avdevice-58.dll" />
+                </Component>
+                <Component Id="cmp888B7DC573E74D37F729AE2EB41749F1" Guid="*">
+                    <File Id="fil1FA4AF58D4728C97DE5C168E4A8FF0B9" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\avfilter-7.dll" />
+                </Component>
+                <Component Id="cmpE6BCBEEDB8608FAF03384D04C5B81D6D" Guid="*">
+                    <File Id="fil8CBDBFDE5F5D0CB9BE5A015E4420E816" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\avformat-58.dll" />
+                </Component>
+                <Component Id="cmp9FA717A6885FDCBEC610BC6A12ABC5DE" Guid="*">
+                    <File Id="fil4E135B4A3CBC7313A4E86D0BFD99EC70" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\avutil-56.dll" />
+                </Component>
+                <Component Id="cmp5129C782E28A102537FE3480B391D1A5" Guid="*">
+                    <File Id="fil2CEA45CE52F2CDD82A0B915EDD7A9CFD" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\ffmpeg.exe" />
+                </Component>
+                <Component Id="cmp7729D82A9B092E41A3D4C266CB9F3145" Guid="*">
+                    <File Id="fil7B09863FB0B23C9DE1EAE40000AE0248" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\ffplay.exe" />
+                </Component>
+                <Component Id="cmp2702A959D83947344FFAC215A16A96BA" Guid="*">
+                    <File Id="fil973371B0591B6A0987EFE373329BE334" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\ffprobe.exe" />
+                </Component>
+                <Component Id="cmp05084BEF30B8EE0DD54F711A9AF6B33F" Guid="*">
+                    <File Id="filB060CFF2284B0DBD1F93B12E99D041A0" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\postproc-55.dll" />
+                </Component>
+                <Component Id="cmp94C669B3D4EA18B1C92BEFB1FCB6A648" Guid="*">
+                    <File Id="fil4715767A956E030471FBEA381001B71E" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\swresample-3.dll" />
+                </Component>
+                <Component Id="cmpBD63FB5BCFA4F293FAC86D55D9B8BADE" Guid="*">
+                    <File Id="filA387D5F9888C311C4F5D62BEAA721928" KeyPath="yes" Source="$(var.SourceDir)\ffmpeg\swscale-5.dll" />
+                </Component>
+            </Directory>
             <Directory Id="dir4DC39E28E88A7F1F26918FEF6A2132A1" Name="Resources">
                 <Directory Id="dir152EF18F886A034EF9D04553BB84D4DA" Name="Icons">
                     <Component Id="cmp86E77490C558DDA9568DC697588FFC38" Guid="*">
@@ -275,12 +836,8 @@
             <ComponentRef Id="cmpC089A10BB84F4EFA42B4AD836B628DFA" />
             
             
-            <ComponentRef Id="cmpD09496E80A2065E2662A7A71FE6F60E6" />
             <ComponentRef Id="cmpA8D6849CAE35C4DC2F35F00C17EF0D5C" />
             <ComponentRef Id="cmpC95FD37BB0AC51094264EB98C0795477" />
-            
-            
-            
             
             <ComponentRef Id="cmp2776B662029F8701F5335F0DF08E554F" />
             
@@ -303,6 +860,17 @@
             <ComponentRef Id="cmpDB4824F2DBFE660512099EF8B2B3EA9C" />
             
             
+            <ComponentRef Id="cmp0D6EB69A2190F4790F83C609EA223C0B" />
+            <ComponentRef Id="cmpAB00B16F4339AA250279582A7C0168F0" />
+            <ComponentRef Id="cmp888B7DC573E74D37F729AE2EB41749F1" />
+            <ComponentRef Id="cmpE6BCBEEDB8608FAF03384D04C5B81D6D" />
+            <ComponentRef Id="cmp9FA717A6885FDCBEC610BC6A12ABC5DE" />
+            <ComponentRef Id="cmp5129C782E28A102537FE3480B391D1A5" />
+            <ComponentRef Id="cmp7729D82A9B092E41A3D4C266CB9F3145" />
+            <ComponentRef Id="cmp2702A959D83947344FFAC215A16A96BA" />
+            <ComponentRef Id="cmp05084BEF30B8EE0DD54F711A9AF6B33F" />
+            <ComponentRef Id="cmp94C669B3D4EA18B1C92BEFB1FCB6A648" />
+            <ComponentRef Id="cmpBD63FB5BCFA4F293FAC86D55D9B8BADE" />
             <ComponentRef Id="cmp86E77490C558DDA9568DC697588FFC38" />
             <ComponentRef Id="cmp2CC53C18C5BE3BACEE486B4630FB01F0" />
             <ComponentRef Id="cmpEAC9E519DF3BB5A407CDD85A4B128AF0" />

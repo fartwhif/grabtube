@@ -28,8 +28,9 @@
             <MenuItem Header="_Maintenance">
                 <MenuItem Header="Export Database" Command="{Binding ExportDatabaseCommand}"/>
                 <!--<MenuItem Header="Import Database" Command="{Binding ImportDatabaseCommand}"/>-->
-                <MenuItem Header="Update Metadata &amp; update filenames" Command="{Binding UpdateDataCommand}"/>
+                <!--<MenuItem Header="Update Metadata &amp; update filenames" Command="{Binding UpdateDataCommand}"/>-->
                 <!--<MenuItem Header="Grab missing videos" Command="{Binding impmineCommand}"/>-->
+                <!--<MenuItem Header="Get missing metadata" Command="{Binding GetMissingMetadataCommand}"/>-->
                 <MenuItem Header="Find and regrab missing or damaged videos" Command="{Binding CheckForMissingOrDamagedVideosCommand}"/>
             </MenuItem>
             <MenuItem Header="_Help">

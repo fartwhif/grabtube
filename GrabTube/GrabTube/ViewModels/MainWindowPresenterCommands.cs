@@ -23,17 +23,11 @@ namespace GrabTube.ViewModels
         bool CanExportDatabase { get { return !Busy; } } RelayCommand _ExportDatabaseCommand; public ICommand ExportDatabaseCommand { get { if (_ExportDatabaseCommand == null) { _ExportDatabaseCommand = new RelayCommand(param => this.ExportDatabase(), param => this.CanExportDatabase); } return _ExportDatabaseCommand; } }
         bool CanAbout { get { return true; } } RelayCommand _AboutCommand; public ICommand AboutCommand { get { if (_AboutCommand == null) { _AboutCommand = new RelayCommand(param => this.About(), param => this.CanAbout); } return _AboutCommand; } }
         bool Canimpmine { get { return true; } } RelayCommand _impmineCommand; public ICommand impmineCommand { get { if (_impmineCommand == null) { _impmineCommand = new RelayCommand(param => this.impmine(), param => this.Canimpmine); } return _impmineCommand; } }
-
         bool CanSearch { get { return true; } } RelayCommand _SearchCommand; public ICommand SearchCommand { get { if (_SearchCommand == null) { _SearchCommand = new RelayCommand(param => this.Search((string)param), param => this.CanSearch); } return _SearchCommand; } }
         bool CanFeedWatch { get { return !Busy; } } RelayCommand _FeedWatchCommand; public ICommand FeedWatchCommand { get { if (_FeedWatchCommand == null) { _FeedWatchCommand = new RelayCommand(param => this.FeedWatchStart(), param => this.CanFeedWatch); } return _FeedWatchCommand; } }
-
-
         bool CanOptions { get { return true; } } RelayCommand _OptionsCommand; public ICommand OptionsCommand { get { if (_OptionsCommand == null) { _OptionsCommand = new RelayCommand(param => this.Options(), param => this.CanOptions); } return _OptionsCommand; } }
-
         bool CanFeedWatchServer { get { return !Busy; } } RelayCommand _FeedWatchServerCommand; public ICommand FeedWatchServerCommand { get { if (_FeedWatchServerCommand == null) { _FeedWatchServerCommand = new RelayCommand(param => this.FeedWatchServerStart(), param => this.CanFeedWatchServer); } return _FeedWatchServerCommand; } }
-
         bool CanCheckForMissingOrDamagedVideos { get { return !Busy; } } RelayCommand _CheckForMissingOrDamagedVideosCommand; public ICommand CheckForMissingOrDamagedVideosCommand { get { if (_CheckForMissingOrDamagedVideosCommand == null) { _CheckForMissingOrDamagedVideosCommand = new RelayCommand(param => this.CheckForMissingOrDamagedVideos(), param => this.CanCheckForMissingOrDamagedVideos); } return _CheckForMissingOrDamagedVideosCommand; } }
-
-
+        bool CanGetMissingMetadata { get { return !Busy; } } RelayCommand _GetMissingMetadataCommand; public ICommand GetMissingMetadataCommand { get { if (_GetMissingMetadataCommand == null) { _GetMissingMetadataCommand = new RelayCommand(param => this.GetMissingMetadata(), param => this.CanGetMissingMetadata); } return _GetMissingMetadataCommand; } }
     }
 }
