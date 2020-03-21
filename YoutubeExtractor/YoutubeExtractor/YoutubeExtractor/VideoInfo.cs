@@ -1,9 +1,113 @@
 ﻿using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace YoutubeExtractor
 {
     public class VideoInfo
     {
+        public static VideoInfo FromExplodeMuxed(YoutubeExplode.Models.MediaStreams.MuxedStreamInfo inf)
+        {
+            VideoInfo vi = new VideoInfo();
+            vi.ExplodeMuxObj = inf;
+            switch (inf.AudioEncoding)
+            {
+                case YoutubeExplode.Models.MediaStreams.AudioEncoding.Aac:
+                    vi.AudioType = AudioType.Aac;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.AudioEncoding.Opus:
+                    vi.AudioType = AudioType.Opus;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.AudioEncoding.Vorbis:
+                    vi.AudioType = AudioType.Vorbis;
+                    break;
+            }
+            switch (inf.VideoEncoding)
+            {
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.Av1:
+                    vi.VideoType = VideoType.Av1;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.H264:
+                    vi.VideoType = VideoType.H264;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.Mp4V:
+                    vi.VideoType = VideoType.Mp4;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.Vp8:
+                    vi.VideoType = VideoType.Vp8;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.Vp9:
+                    vi.VideoType = VideoType.Vp9;
+                    break;
+            }
+            var match = Regex.Match(inf.VideoQualityLabel, "(\\d+)");
+            if (match.Success)
+            {
+                vi.Resolution = int.Parse(match.Groups[1].Value);
+            }
+            vi.FileSize = inf.Size;
+            vi.DownloadUrl = inf.Url;
+            return vi;
+        }
+        public static VideoInfo FromExplodeAud(YoutubeExplode.Models.MediaStreams.AudioStreamInfo inf)
+        {
+            VideoInfo vi = new VideoInfo();
+            vi.ExplodeAudObj = inf;
+            switch (inf.AudioEncoding)
+            {
+                case YoutubeExplode.Models.MediaStreams.AudioEncoding.Aac:
+                    vi.AudioType = AudioType.Aac;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.AudioEncoding.Opus:
+                    vi.AudioType = AudioType.Opus;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.AudioEncoding.Vorbis:
+                    vi.AudioType = AudioType.Vorbis;
+                    break;
+            }
+            vi.AudioBitrate = (int)inf.Bitrate;
+            vi.FileSize = inf.Size;
+            vi.DownloadUrl = inf.Url;
+            return vi;
+        }
+        public static VideoInfo FromExplodeVid(YoutubeExplode.Models.MediaStreams.VideoStreamInfo inf)
+        {
+            VideoInfo vi = new VideoInfo();
+            vi.ExplodeVidObj = inf;
+            switch (inf.VideoEncoding)
+            {
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.Av1:
+                    vi.VideoType = VideoType.Av1;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.H264:
+                    vi.VideoType = VideoType.H264;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.Mp4V:
+                    vi.VideoType = VideoType.Mp4;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.Vp8:
+                    vi.VideoType = VideoType.Vp8;
+                    break;
+                case YoutubeExplode.Models.MediaStreams.VideoEncoding.Vp9:
+                    vi.VideoType = VideoType.Vp9;
+                    break;
+            }
+            vi.FrameRate = inf.Framerate;
+            var match = Regex.Match(inf.VideoQualityLabel, "(\\d+)");
+            if (match.Success)
+            {
+                vi.Resolution = int.Parse(match.Groups[1].Value);
+            }
+            vi.FileSize = inf.Size;
+            vi.DownloadUrl = inf.Url;
+            return vi;
+        }
+        public YoutubeExplode.Models.Video ExplodeVideo { get; set; }
+        public YoutubeExplode.Models.Channel ExplodeChannel { get; set; }
+        public IReadOnlyList<YoutubeExplode.Models.ClosedCaptions.ClosedCaptionTrackInfo> ExplodeCC { get; set; }
+        public YoutubeExplode.Models.MediaStreams.MuxedStreamInfo ExplodeMuxObj { get; set; }
+        public YoutubeExplode.Models.MediaStreams.AudioStreamInfo ExplodeAudObj { get; set; }
+        public YoutubeExplode.Models.MediaStreams.VideoStreamInfo ExplodeVidObj { get; set; }
+
         public VideoInfo() { }
         internal static IEnumerable<VideoInfo> Defaults = new List<VideoInfo>
         {
@@ -100,6 +204,8 @@ namespace YoutubeExtractor
         public string Uploaded { get; set; }
         public string Views { get; set; }
         public string Length { get; set; }
+        public string Likes { get; set; }
+        public string Dislikes { get; set; }
 
         /// <summary>
         /// Gets the size of the stream in bytes.
@@ -149,7 +255,7 @@ namespace YoutubeExtractor
         /// <summary>
         /// Gets the audio type (encoding).
         /// </summary>
-        public AudioType AudioType { get; set; }
+        public AudioType AudioType { get; set; } = AudioType.None;
 
         /// <summary>
         /// Gets a value indicating whether the audio of this video can be extracted by YoutubeExtractor.
@@ -239,7 +345,7 @@ namespace YoutubeExtractor
         /// <summary>
         /// Gets the video type (container).
         /// </summary>
-        public VideoType VideoType { get; set; }
+        public VideoType VideoType { get; set; } = VideoType.None;
 
         /// <summary>
         /// We use this in the <see cref="DownloadUrlResolver.DecryptDownloadUrl" /> method to
@@ -251,8 +357,10 @@ namespace YoutubeExtractor
         public override string ToString()
         {
             string frames = (FrameRate != 0) ? ", " + FrameRate.ToString() + " FPS" : "";
-            var aud = (this.AudioType == AudioType.Unknown && AudioBitrate == 0) ? "" : $", Audio Type: {AudioType}, Bitrate: {AudioBitrate}";
-            return string.Format($"{Author} - {this.Title + this.VideoExtension}, Type: {VideoType}, Resolution: {Resolution}p{frames}{aud}");
+            var audbr = (AudioBitrate > 0) ? $", Bitrate: {AudioBitrate}" : "";
+            var aud = (this.AudioType == AudioType.None && AudioBitrate == 0) ? "" : $", Audio: {AudioType}{audbr}";
+            var vid = VideoType != VideoType.None ? $"{this.VideoExtension}, Video: {VideoType}, Resolution: {Resolution}p{frames}" : "";
+            return string.Format($"{Author} - {this.Title}{vid}{aud}");
         }
     }
 }

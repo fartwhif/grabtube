@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Text;
 using static YoutubeExtractor.HttpHelper;
 
@@ -35,6 +36,26 @@ namespace YoutubeExtractor
         public event DownloadAttemptInnerDelegate OnDownloadAttemptInner;
         public event DownloadAttemptOuterDelegate OnDownloadAttemptOuter;
 
+        private YoutubeExplode.YoutubeClient __explodeClient;
+        private YoutubeExplode.YoutubeClient _explodeClient
+        {
+            get
+            {
+                HttpClientHandler handler = new HttpClientHandler();
+                HttpClient client = new HttpClient(handler);
+                client.DefaultRequestHeaders.Add("Cookie", Instance.Cookies);
+                if (__explodeClient != null)
+                {
+                    __explodeClient._httpClient = client;
+                    return __explodeClient;
+                }
+                else
+                {
+                    return new YoutubeExplode.YoutubeClient(client);
+                }
+            }
+        }
+        internal static YoutubeExplode.YoutubeClient ExplodeClient => Instance._explodeClient;
 
         public string Cookies { get; set; }
 

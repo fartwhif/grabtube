@@ -9,6 +9,8 @@ using System.Xml;
 using HtmlAgilityPack;
 using System.Text;
 using System.Threading.Tasks;
+using System.Globalization;
+using YoutubeExplode;
 
 namespace YoutubeExtractor
 {
@@ -61,6 +63,52 @@ namespace YoutubeExtractor
             }
         }
 
+        public static string GetVideoIdFromUrl(string videoUrl)
+        {
+            var vidid = "";
+            if (GetVideoIdFromUrl(videoUrl, ref vidid))
+                return vidid;
+            else return null;
+        }
+        public static bool GetVideoIdFromUrl(string videoUrl, ref string VideoId)
+        {
+            VideoId = null;
+            var link2 = videoUrl.Trim();
+            //if (link2.Contains("/watch?"))
+            //{
+            var match = Regex.Match(link2, "\\/watch\\?v=([a-zA-Z0-9\\-_]+)");
+            if (match.Success)
+            { VideoId = match.Groups[1].Value; return true; }
+            else
+            {
+                var match2 = Regex.Match(link2, "v=([a-zA-Z0-9\\-_]+)");
+                if (match2.Success)
+                { VideoId = match2.Groups[1].Value; return true; }
+                else
+                {
+                    var match3 = Regex.Match(link2, "/([a-zA-Z0-9-_]+)$");
+                    if (match3.Success)
+                    { VideoId = match3.Groups[1].Value; return true; }
+                    else return false;
+                }
+            }
+            //}
+            return false;
+        }
+
+        public static class UnixTimestamp
+        {
+            public static DateTime FromSeconds(int timestamp)
+            {
+                DateTime dtDateTime = new DateTime(1970, 1, 1, 0, 0, 0, 0);
+                return dtDateTime.AddSeconds(timestamp).ToLocalTime();
+            }
+            public static int FromDateTime(DateTime dateTime)
+            {
+                return (int)(dateTime.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
+            }
+        }
+
         /// <summary>
         /// Gets a list of <see cref="VideoInfo" />s for the specified URL.
         /// </summary>
@@ -83,7 +131,6 @@ namespace YoutubeExtractor
         /// An error occurred while downloading the YouTube page html.
         /// </exception>
         /// <exception cref="YoutubeParseException">The Youtube page could not be parsed.</exception>
-        //[DebuggerHidden]
         public static IEnumerable<VideoInfo> GetDownloadUrls(string videoUrl, bool decryptSignature = true)
         {
             if (videoUrl == null)
@@ -98,6 +145,55 @@ namespace YoutubeExtractor
 
             try
             {
+                YoutubeClient ytc = YTEGlobal.ExplodeClient;
+                string videoId = GetVideoIdFromUrl(videoUrl);
+                try
+                {
+
+                    var Video = ytc.GetVideoAsync(videoId).Result;
+                    var Channel = ytc.GetVideoAuthorChannelAsync(videoId).Result;
+                    var MediaStreamInfos = ytc.GetVideoMediaStreamInfosAsync(videoId).Result;
+                    var ClosedCaptionTrackInfos = ytc.GetVideoClosedCaptionTrackInfosAsync(videoId).Result;
+
+
+                    List<VideoInfo> infoz = new List<VideoInfo>();
+
+                    for (int i = 0; i < MediaStreamInfos.Video.Count; i++)
+                    {
+                        YoutubeExplode.Models.MediaStreams.VideoStreamInfo inf = MediaStreamInfos.Video[i];
+                        infoz.Add(VideoInfo.FromExplodeVid(inf));
+                    }
+                    for (int i = 0; i < MediaStreamInfos.Audio.Count; i++)
+                    {
+                        YoutubeExplode.Models.MediaStreams.AudioStreamInfo inf = MediaStreamInfos.Audio[i];
+                        infoz.Add(VideoInfo.FromExplodeAud(inf));
+                    }
+                    for (int i = 0; i < MediaStreamInfos.Muxed.Count; i++)
+                    {
+                        YoutubeExplode.Models.MediaStreams.MuxedStreamInfo inf = MediaStreamInfos.Muxed[i];
+                        infoz.Add(VideoInfo.FromExplodeMuxed(inf));
+                    }
+
+                    infoz.ForEach(k =>
+                    {
+                        k.Title = Video.Title;
+                        k.Author = Video.Author;
+                        k.CoverArt = Video.Thumbnails.MaxResUrl ?? Video.Thumbnails.HighResUrl;
+                        k.Keywords = Video.Keywords.Aggregate(( a , b ) => a + "," + b );
+                        k.AvgRating = Video.Statistics.AverageRating.ToString();
+                        k.Uploaded = UnixTimestamp.FromDateTime(Video.UploadDate.LocalDateTime).ToString();
+                        k.Views = Video.Statistics.ViewCount.ToString();
+                        k.Likes = Video.Statistics.LikeCount.ToString();
+                        k.Dislikes = Video.Statistics.DislikeCount.ToString();
+                        k.Length = Video.Duration.TotalSeconds.ToString();
+                        k.ExplodeCC = ClosedCaptionTrackInfos;
+                        k.ExplodeChannel = Channel;
+                        k.ExplodeVideo = Video;
+                    });
+                    return infoz;
+                }
+                catch { }
+
                 var json = LoadJson(videoUrl);
 
                 string videoTitle = GetVideoTitle(json);
@@ -129,6 +225,9 @@ namespace YoutubeExtractor
                     k.Views = videoViews;
                     k.Length = videoLength;
                 });
+
+         
+
 
                 // Query dash manifest URL for additional formats
                 if (!string.IsNullOrEmpty(dashManifestUrl))
@@ -294,11 +393,36 @@ namespace YoutubeExtractor
         }
         private static IEnumerable<ExtractionInfo> ExtractDownloadUrls(JObject json)
         {
-            string[] splitByUrls = GetStreamMap(json).Split(',');
-            string[] adaptiveFmtSplitByUrls = GetAdaptiveStreamMap(json).Split(',');
-            splitByUrls = splitByUrls.Concat(adaptiveFmtSplitByUrls).ToArray();
+            StreamMapType mapType = StreamMapType.Traditional;
+            string strMap = GetStreamMap(json, out mapType);
+            List<string> urls = new List<string>();
+            if (mapType == StreamMapType.Traditional)
+            {
+                string[] splitByUrls = strMap.Split(',');
+                string[] adaptiveFmtSplitByUrls = GetAdaptiveStreamMap(json).Split(',');
+                splitByUrls = splitByUrls.Concat(adaptiveFmtSplitByUrls).ToArray();
+                urls.AddRange(splitByUrls);
+            }
+            else if (mapType == StreamMapType.PlayerResponse)
+            {
+                JObject streamingDatas = JObject.Parse(strMap);
+                List<ExtractionInfo> infos = new List<ExtractionInfo>();
 
-            foreach (string s in splitByUrls)
+                foreach (KeyValuePair<string, JToken> sd in streamingDatas)
+                {
+                    if (sd.Key == "adaptiveFormats" || sd.Key == "formats")
+                    {
+                        foreach (JToken fmt in sd.Value)
+                        {
+                            string url = fmt["url"].ToString();
+                            urls.Add(url);
+                            //bool enc = url.Contains("&sig=");
+                            //yield return new ExtractionInfo() { RequiresDecryption = enc, Uri = new Uri(url) };
+                        }
+                    }
+                }
+            }
+            foreach (string s in urls)
             {
                 if (string.IsNullOrWhiteSpace(s)) continue;
                 IDictionary<string, string> queries = HttpHelper.ParseQueryString(s);
@@ -306,22 +430,25 @@ namespace YoutubeExtractor
 
                 bool requiresDecryption = false;
 
-                if (queries.ContainsKey("s") || queries.ContainsKey("sig"))
+                if (queries.ContainsKey("url"))
                 {
-                    requiresDecryption = queries.ContainsKey("s");
-                    string signature = queries.ContainsKey("s") ? queries["s"] : queries["sig"];
+                    if (queries.ContainsKey("s") || queries.ContainsKey("sig"))
+                    {
+                        requiresDecryption = queries.ContainsKey("s");
+                        string signature = queries.ContainsKey("s") ? queries["s"] : queries["sig"];
 
-                    url = string.Format("{0}&{1}={2}", queries["url"], SignatureQuery, signature);
+                        url = string.Format("{0}&{1}={2}", queries["url"], SignatureQuery, signature);
 
-                    string fallbackHost = queries.ContainsKey("fallback_host") ? "&fallback_host=" + queries["fallback_host"] : String.Empty;
+                        string fallbackHost = queries.ContainsKey("fallback_host") ? "&fallback_host=" + queries["fallback_host"] : String.Empty;
 
-                    url += fallbackHost;
+                        url += fallbackHost;
+                    }
+                    else
+                    {
+                        url = queries["url"];
+                    }
                 }
-
-                else
-                {
-                    url = queries["url"];
-                }
+                else url = s;
 
                 url = HttpHelper.UrlDecode(url);
                 url = HttpHelper.UrlDecode(url);
@@ -332,6 +459,7 @@ namespace YoutubeExtractor
 
                 yield return new ExtractionInfo { RequiresDecryption = requiresDecryption, Uri = new Uri(url) };
             }
+           
         }
 
         private static string GetAdaptiveStreamMap(JObject json)
@@ -387,9 +515,37 @@ namespace YoutubeExtractor
 
         //    return regex.Match(js).Result("$1");
         //}
-        private static string GetStreamMap(JObject json)
+
+        internal enum StreamMapType
+        {
+            Traditional,
+            PlayerResponse
+        }
+        private static JToken GetPlayerResponse(JObject json)
+        {
+            string strPlayerResponse = json["args"]["player_response"].ToString();
+
+            JObject objPlayerResponse = JObject.Parse(strPlayerResponse);
+
+            return objPlayerResponse;
+        }
+        private static string GetStreamMap(JObject json, out StreamMapType mapType)
         {
             JToken streamMap = json["args"]["url_encoded_fmt_stream_map"];
+
+            if (streamMap == null)
+            {
+                JToken playerResp = GetPlayerResponse(json);
+                if (playerResp != null)
+                {
+                    var sd = playerResp["streamingData"];
+                    if (sd != null)
+                    {
+                        mapType = StreamMapType.PlayerResponse;
+                        return sd.ToString();
+                    }
+                }
+            }
 
             string streamMapString = streamMap == null ? null : streamMap.ToString();
 
@@ -397,7 +553,7 @@ namespace YoutubeExtractor
             {
                 throw new VideoNotAvailableException("Video is removed or has an age restriction.");
             }
-
+            mapType = StreamMapType.Traditional;
             return streamMapString;
         }
 
@@ -519,8 +675,39 @@ namespace YoutubeExtractor
         private static string GetUploaded(JObject json)
         {
             JToken ca = json["args"]["timestamp"];
-            if (ca != null) return ca.ToString();
-            return String.Empty;
+            if (ca != null)
+            {
+                return ca.ToString();
+            }
+            JToken playerResp = GetPlayerResponse(json);
+            if (playerResp != null)
+            {
+                JToken mf = playerResp["microformat"];
+                if (mf != null)
+                {
+                    JToken mfr = mf["playerMicroformatRenderer"];
+                    if (mfr != null)
+                    {
+                        string strUploadDate = string.Empty;
+                        strUploadDate = mfr["uploadDate"].ToString();
+                        if (string.IsNullOrWhiteSpace(strUploadDate))
+                        {
+                            strUploadDate = mfr["publishDate"].ToString();
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(strUploadDate))
+                        {
+                            DateTime dtUpl = DateTime.MinValue;
+                            if (DateTime.TryParseExact(strUploadDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out dtUpl))//2020-01-05
+                            {
+                                int unixTimestamp = (Int32)(dtUpl.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
+                                return unixTimestamp.ToString();
+                            }
+                        }
+                    }
+                }
+            }
+            return string.Empty;
         }
 
         private static string GetDashManifest(JObject json)

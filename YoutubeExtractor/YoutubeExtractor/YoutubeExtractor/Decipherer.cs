@@ -10,7 +10,9 @@ namespace YoutubeExtractor
     {
         public static string DecipherWithVersion(string cipher, string cipherVersion)
         {
-            string jsUrl = string.Format("http://s.ytimg.com/yts/jsbin/player-{0}.js", cipherVersion);
+            //https://www.youtube.com/yts/jsbin/player_ias-vflY-95hF/en_US/base.js
+            //string jsUrl = string.Format("http://s.ytimg.com/yts/jsbin/player-{0}.js", cipherVersion);
+            string jsUrl = string.Format("https://www.youtube.com/yts/jsbin/player_ias-{0}.js", cipherVersion);
             string js = HttpHelper.DownloadString(jsUrl);
 
             var decodeArray = FindSignatureCode(js);

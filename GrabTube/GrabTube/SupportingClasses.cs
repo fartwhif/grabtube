@@ -434,7 +434,11 @@ namespace GrabTube
             if (maxRes > 0)
                 selection = selection.Where(k => k.Resolution == maxRes);
 
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Av1); if (video != null) return video;
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.H264); if (video != null) return video;
             video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mp4); if (video != null) return video;
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Vp9); if (video != null) return video;
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Vp8); if (video != null) return video;
             video = selection.FirstOrDefault(info => info.VideoType == VideoType.WebM); if (video != null) return video;
             video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mobile); if (video != null) return video;
             video = selection.FirstOrDefault(info => info.VideoType == VideoType.Flash); if (video != null) return video;
@@ -527,8 +531,8 @@ namespace GrabTube
         {
             VideoId = null;
             var link2 = videoUrl.Trim();
-            if (link2.Contains("/watch?"))
-            {
+            //if (link2.Contains("/watch?"))
+            //{
                 var match = Regex.Match(link2, "\\/watch\\?v=([a-zA-Z0-9\\-_]+)");
                 if (match.Success)
                 { VideoId = match.Groups[1].Value; return true; }
@@ -538,23 +542,21 @@ namespace GrabTube
                     if (match2.Success)
                     { VideoId = match2.Groups[1].Value; return true; }
                     else
-                        return false;
+                    {
+                        var match3 = Regex.Match(link2, "/([a-zA-Z0-9-_]+)$");
+                        if (match3.Success)
+                        { VideoId = match3.Groups[1].Value; return true; }
+                        else return false;
+                    }
                 }
-            }
+            //}
             return false;
         }
         public static bool DownloadThumbnail(string fpMediaCoverArt, string urlFallback, string vid)
         {
             bool ret = false;
-            var urlThumb = GetThumbUrlFromId(vid, THUMB_QUALITY.hqdefault);
-            try
-            {
-                using (var client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlThumb, fpMediaCoverArt); }
-                if (File.Exists(fpMediaCoverArt))
-                    ret = true;
-            }
-            catch { }
-            if (!ret && urlFallback != "")
+            
+            if (urlFallback != "")
             {
                 var mcafe = System.IO.Path.GetExtension(urlFallback);
                 try
@@ -565,10 +567,19 @@ namespace GrabTube
                 }
                 catch { return false; }
             }
+            if (!ret && !string.IsNullOrWhiteSpace(vid))
+            {
+                var urlThumb = GetThumbUrlFromId(vid, THUMB_QUALITY.hqdefault);
+                try
+                {
+                    using (var client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlThumb, fpMediaCoverArt); }
+                    if (File.Exists(fpMediaCoverArt))
+                        ret = true;
+                }
+                catch { }
+            }
             return ret;
         }
-        //[DebuggerHidden]
-
         private class RebuildMedia
         {
             //public VideoType PartA_VideoType { get; set; }
@@ -949,7 +960,6 @@ namespace GrabTube
             if (t.StartsWith("https://") || t.StartsWith("http://")) return playlistId;
             return Constants.urlViewPlUrl + playlistId;
         }
-        //[DebuggerHidden]
         internal static bool GetVideo(string dataFolder, string playlistName, string videoId, ref VideoInfo info, ref string fpThumb, ref string fpVid, Func<string, double, bool> progress, CookieContainer cookieJar)
         {
             //var progress = new ProgressBar();
@@ -1781,6 +1791,20 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
 
 
     }
+
+    public static class UnixTimestamp
+    {
+        public static DateTime FromSeconds(int timestamp)
+        {
+            DateTime dtDateTime = new DateTime(1970, 1, 1, 0, 0, 0, 0);
+            return dtDateTime.AddSeconds(timestamp).ToLocalTime();
+        }
+        public static int FromDateTime(DateTime dateTime)
+        {
+            return (int)(dateTime.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
+        }
+    }
+
     public class Vid : INotifyPropertyChanged
     {
         public override int GetHashCode()
