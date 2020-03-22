@@ -320,7 +320,7 @@ namespace YoutubeExplode
 
             // Extract upload date
             var videoUploadDate = videoWatchPageHtml.GetElementsBySelector("meta[itemprop=\"datePublished\"]")
-                .First().GetAttribute("content").Value.ParseDateTimeOffset("yyyy-MM-dd");
+                .FirstOrDefault()?.GetAttribute("content").Value.ParseDateTimeOffset("yyyy-MM-dd") ?? DateTimeOffset.MinValue;
 
             // Extract like count
             var videoLikeCountRaw = videoWatchPageHtml.GetElementsByClassName("like-button-renderer-like-button")

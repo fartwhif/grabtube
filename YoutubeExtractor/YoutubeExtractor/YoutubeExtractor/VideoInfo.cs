@@ -325,6 +325,21 @@ namespace YoutubeExtractor
             {
                 switch (this.VideoType)
                 {
+                    case VideoType.Av1:
+                        return ".mkv";
+
+                    case VideoType.H264:
+                        return ".mp4";
+
+                    case VideoType.Vp8:
+                        return ".mkv";
+
+                    case VideoType.Vp9:
+                        return ".mkv";
+
+                    case VideoType.Unknown:
+                        return ".mkv";
+
                     case VideoType.Mp4:
                         return ".mp4";
 

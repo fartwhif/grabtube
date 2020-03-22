@@ -179,7 +179,7 @@ namespace YoutubeExtractor
                         k.Title = Video.Title;
                         k.Author = Video.Author;
                         k.CoverArt = Video.Thumbnails.MaxResUrl ?? Video.Thumbnails.HighResUrl;
-                        k.Keywords = Video.Keywords.Aggregate(( a , b ) => a + "," + b );
+                        k.Keywords = Video.Keywords.DefaultIfEmpty("").Aggregate(( a , b ) => a + "," + b );
                         k.AvgRating = Video.Statistics.AverageRating.ToString();
                         k.Uploaded = UnixTimestamp.FromDateTime(Video.UploadDate.LocalDateTime).ToString();
                         k.Views = Video.Statistics.ViewCount.ToString();

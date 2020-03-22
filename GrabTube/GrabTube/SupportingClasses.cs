@@ -1,10 +1,8 @@
-﻿using HtmlAgilityPack;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data.SQLite;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -16,9 +14,9 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web;
 using System.Windows;
-using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using HtmlAgilityPack;
 using WatiN.Core;
 using YoutubeExtractor;
 
@@ -241,18 +239,24 @@ namespace GrabTube
         public static string SafeGetString(this SQLiteDataReader reader, string col)
         {
             if (!reader.IsDBNull(reader.GetOrdinal(col)))
+            {
                 return reader.GetString(reader.GetOrdinal(col));
+            }
+
             return string.Empty;
         }
         public static int SafeGetInt(this SQLiteDataReader reader, string col)
         {
             if (!reader.IsDBNull(reader.GetOrdinal(col)))
+            {
                 return reader.GetInt32(reader.GetOrdinal(col));
+            }
+
             return 0;
         }
         public static System.Windows.Forms.IWin32Window GetIWin32Window(this System.Windows.Media.Visual visual)
         {
-            var source = System.Windows.PresentationSource.FromVisual(visual) as System.Windows.Interop.HwndSource;
+            System.Windows.Interop.HwndSource source = System.Windows.PresentationSource.FromVisual(visual) as System.Windows.Interop.HwndSource;
             System.Windows.Forms.IWin32Window win = new OldWindow(source.Handle);
             return win;
         }
@@ -264,10 +268,7 @@ namespace GrabTube
                 _handle = handle;
             }
             #region IWin32Window Members
-            System.IntPtr System.Windows.Forms.IWin32Window.Handle
-            {
-                get { return _handle; }
-            }
+            System.IntPtr System.Windows.Forms.IWin32Window.Handle => _handle;
             #endregion
         }
     }
@@ -277,16 +278,16 @@ namespace GrabTube
         {
             try
             {
-                var myProcess = Process.GetCurrentProcess();
-                var keepgoing = true;
+                Process myProcess = Process.GetCurrentProcess();
+                bool keepgoing = true;
                 while (keepgoing)
                 {
                     keepgoing = false;
-                    var ies = Process.GetProcessesByName("iexplore");
-                    foreach (var ie in ies)
+                    Process[] ies = Process.GetProcessesByName("iexplore");
+                    foreach (Process ie in ies)
                     {
-                        var parentProcess = ParentProcessUtilities.GetParentProcess(ie.Id);
-                        var grandparentProcess = (parentProcess != null) ? ParentProcessUtilities.GetParentProcess(parentProcess.Id) : null;
+                        Process parentProcess = ParentProcessUtilities.GetParentProcess(ie.Id);
+                        Process grandparentProcess = (parentProcess != null) ? ParentProcessUtilities.GetParentProcess(parentProcess.Id) : null;
                         if ((parentProcess != null && parentProcess.Id == myProcess.Id) || (grandparentProcess != null && grandparentProcess.Id == myProcess.Id))
                         {
                             try
@@ -349,10 +350,11 @@ namespace GrabTube
             public static Process GetParentProcess(IntPtr handle)
             {
                 ParentProcessUtilities pbi = new ParentProcessUtilities();
-                int returnLength;
-                int status = NtQueryInformationProcess(handle, 0, ref pbi, Marshal.SizeOf(pbi), out returnLength);
+                int status = NtQueryInformationProcess(handle, 0, ref pbi, Marshal.SizeOf(pbi), out int returnLength);
                 if (status != 0)
+                {
                     throw new Win32Exception(status);
+                }
 
                 try
                 {
@@ -368,16 +370,22 @@ namespace GrabTube
 
         public static IEnumerable<DependencyObject> GetVisuals(DependencyObject root)
         {
-            foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+            foreach (DependencyObject child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
             {
                 yield return child;
-                foreach (var descendants in GetVisuals(child))
+                foreach (DependencyObject descendants in GetVisuals(child))
+                {
                     yield return descendants;
+                }
             }
         }
         public static ImageSource GetPic(string filPth)
         {
-            if (!File.Exists(filPth)) return null;
+            if (!File.Exists(filPth))
+            {
+                return null;
+            }
+
             try
             {
                 BitmapSource bs = new BitmapImage(new Uri(filPth, UriKind.Absolute));
@@ -392,24 +400,29 @@ namespace GrabTube
         {
             get
             {
-                var pth = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Constants.appName);
+                string pth = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Constants.appName);
                 if (!Directory.Exists(pth))
+                {
                     try
                     {
                         Directory.CreateDirectory(pth);
                     }
                     catch { return null; }
+                }
+
                 return pth;
             }
         }
-        public static string path_entropy { get { return Path.Combine(path_data, ".entropy"); } }
+        public static string path_entropy => Path.Combine(path_data, ".entropy");
         public static byte[] entropy
         {
             get
             {
                 byte[] ent = null;
                 if (File.Exists(path_entropy))
+                {
                     ent = File.ReadAllBytes(path_entropy);
+                }
                 else
                 {
                     ent = new byte[32];
@@ -424,40 +437,102 @@ namespace GrabTube
         {
             VideoInfo video = null;
 
-            var maxFramerate = selection.GroupBy(k => k.FrameRate).Select(k => k.First()).Max(k => k.FrameRate);
+            int maxFramerate = selection.GroupBy(k => k.FrameRate).Select(k => k.First()).Max(k => k.FrameRate);
 
             if (maxFramerate > 0)
+            {
                 selection = selection.Where(k => k.FrameRate == maxFramerate);
+            }
 
-            var maxRes = selection.GroupBy(k => k.Resolution).Select(k => k.First()).Max(k => k.Resolution);
+            int maxRes = selection.GroupBy(k => k.Resolution).Select(k => k.First()).Max(k => k.Resolution);
 
             if (maxRes > 0)
+            {
                 selection = selection.Where(k => k.Resolution == maxRes);
+            }
 
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Av1); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.H264); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mp4); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Vp9); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Vp8); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.WebM); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mobile); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Flash); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Unknown); if (video != null) return video;
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Av1); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Vp9); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.H264); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mp4); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Vp8); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.WebM); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Mobile); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Flash); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.VideoType == VideoType.Unknown); if (video != null)
+            {
+                return video;
+            }
+
             return selection.FirstOrDefault();
         }
         public static VideoInfo GetBestAudio(IEnumerable<VideoInfo> selection)
         {
             VideoInfo video = null;
-            var maxBitrate = selection.GroupBy(k => k.AudioBitrate).Select(k => k.First()).Max(k => k.AudioBitrate);
+            int maxBitrate = selection.GroupBy(k => k.AudioBitrate).Select(k => k.First()).Max(k => k.AudioBitrate);
 
             if (maxBitrate > 0)
+            {
                 selection = selection.Where(k => k.AudioBitrate == maxBitrate);
+            }
 
-            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Aac); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Mp3); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Opus); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Vorbis); if (video != null) return video;
-            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Unknown); if (video != null) return video;
+            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Opus); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Aac); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Mp3); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Vorbis); if (video != null)
+            {
+                return video;
+            }
+
+            video = selection.FirstOrDefault(info => info.AudioType == AudioType.Unknown); if (video != null)
+            {
+                return video;
+            }
+
             return selection.FirstOrDefault();
         }
         public static string MakeValidFileName(Vid vid)
@@ -488,9 +563,13 @@ namespace GrabTube
             foreach (char c in name)
             {
                 if (validFileChars.Contains(c))
+                {
                     t += c;
+                }
                 else
+                {
                     t += "_";
+                }
             }
             t = t.TrimEnd('.');
             return t.Trim();
@@ -498,9 +577,11 @@ namespace GrabTube
         public const string validFileChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ _-[].01234567890";
         public static string MakeValidFileName(VideoInfo vid, string url)
         {
-            var normalUrl = "";
-            if (DownloadUrlResolver.TryNormalizeYoutubeUrl(url, out normalUrl))
+            if (DownloadUrlResolver.TryNormalizeYoutubeUrl(url, out string normalUrl))
+            {
                 url = normalUrl;
+            }
+
             return MakeVideoFileNameSuggestion(vid.Author, vid.Title, GetVideoIdFromUrl(url));
             //return MakeValidFileName(string.Format("{0} - {1}", vid.Author, vid.Title)) + " [" + GetVideoIdFromUrl(url) + "]";
         }
@@ -517,64 +598,76 @@ namespace GrabTube
         }
         public static string GetThumbUrlFromId(string videoId, THUMB_QUALITY qual)
         {
-            var t = videoId.Trim();
+            string t = videoId.Trim();
             return "http://img.youtube.com/vi/" + t + "/" + qual.ToString() + ".jpg";
         }
         public static string GetVideoIdFromUrl(string videoUrl)
         {
-            var vidid = "";
+            string vidid = "";
             if (GetVideoIdFromUrl(videoUrl, ref vidid))
+            {
                 return vidid;
-            else return null;
+            }
+            else
+            {
+                return null;
+            }
         }
         public static bool GetVideoIdFromUrl(string videoUrl, ref string VideoId)
         {
             VideoId = null;
-            var link2 = videoUrl.Trim();
+            string link2 = videoUrl.Trim();
             //if (link2.Contains("/watch?"))
             //{
-                var match = Regex.Match(link2, "\\/watch\\?v=([a-zA-Z0-9\\-_]+)");
-                if (match.Success)
-                { VideoId = match.Groups[1].Value; return true; }
+            Match match = Regex.Match(link2, "\\/watch\\?v=([a-zA-Z0-9\\-_]+)");
+            if (match.Success)
+            { VideoId = match.Groups[1].Value; return true; }
+            else
+            {
+                Match match2 = Regex.Match(link2, "v=([a-zA-Z0-9\\-_]+)");
+                if (match2.Success)
+                { VideoId = match2.Groups[1].Value; return true; }
                 else
                 {
-                    var match2 = Regex.Match(link2, "v=([a-zA-Z0-9\\-_]+)");
-                    if (match2.Success)
-                    { VideoId = match2.Groups[1].Value; return true; }
+                    Match match3 = Regex.Match(link2, "/([a-zA-Z0-9-_]+)$");
+                    if (match3.Success)
+                    { VideoId = match3.Groups[1].Value; return true; }
                     else
                     {
-                        var match3 = Regex.Match(link2, "/([a-zA-Z0-9-_]+)$");
-                        if (match3.Success)
-                        { VideoId = match3.Groups[1].Value; return true; }
-                        else return false;
+                        return false;
                     }
                 }
+            }
             //}
             return false;
         }
         public static bool DownloadThumbnail(string fpMediaCoverArt, string urlFallback, string vid)
         {
             bool ret = false;
-            
+
             if (urlFallback != "")
             {
-                var mcafe = System.IO.Path.GetExtension(urlFallback);
+                string mcafe = System.IO.Path.GetExtension(urlFallback);
                 try
                 {
-                    using (var client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlFallback, fpMediaCoverArt); }
+                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlFallback, fpMediaCoverArt); }
                     if (File.Exists(fpMediaCoverArt))
+                    {
                         ret = true;
+                    }
                 }
                 catch { return false; }
             }
             if (!ret && !string.IsNullOrWhiteSpace(vid))
             {
-                var urlThumb = GetThumbUrlFromId(vid, THUMB_QUALITY.hqdefault);
+                string urlThumb = GetThumbUrlFromId(vid, THUMB_QUALITY.hqdefault);
                 try
                 {
-                    using (var client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlThumb, fpMediaCoverArt); }
+                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlThumb, fpMediaCoverArt); }
                     if (File.Exists(fpMediaCoverArt))
+                    {
                         ret = true;
+                    }
                 }
                 catch { }
             }
@@ -612,56 +705,66 @@ namespace GrabTube
 
             public List<Pass> GetStrategy()
             {
-                List<Pass> passes = new List<Pass>();
-                passes.Add(new Pass()
+                List<Pass> passes = new List<Pass>
                 {
-                    media = BestVid,
-                    KeepVideo = true,
-                    ConvertVideo = BestVid.VideoType != VideoType.Mp4,
-                    KeepAudio = BestVid.AudioBitrate == BestAud.AudioBitrate,
-                    ConvertAudio = BestVid.AudioType != AudioType.Aac
-                });
+                    new Pass()
+                    {
+                        media = BestVid,
+                        KeepVideo = true,
+                        ConvertVideo = BestVid.VideoType != VideoType.Mp4 && BestVid.VideoType != VideoType.H264 && BestVid.VideoType != VideoType.Vp9 && BestVid.VideoType != VideoType.Av1,
+                        KeepAudio = BestVid.AudioBitrate == BestAud.AudioBitrate,
+                        ConvertAudio = BestVid.AudioType != AudioType.Aac && BestVid.AudioType != AudioType.Opus
+                    }
+                };
                 if (BestVid.AudioBitrate != BestAud.AudioBitrate)
+                {
                     passes.Add(new Pass()
                     {
                         media = BestAud,
-                        ConvertAudio = BestAud.AudioType != AudioType.Aac,
+                        ConvertAudio = BestAud.AudioType != AudioType.Aac && BestAud.AudioType != AudioType.Opus,
                         KeepAudio = true,
                         KeepVideo = false,
                     });
+                }
+
                 return passes;
             }
         }
 
         private static RebuildMedia GetBestWithFallback(IEnumerable<VideoInfo> infors)
         {
-            var blacklist = new List<VideoInfo>();
+            List<VideoInfo> blacklist = new List<VideoInfo>();
             string deets = string.Empty;
 
             while (true)
             {
-                var candidates = infors.ToList().Except(blacklist).ToList();
+                List<VideoInfo> candidates = infors.ToList().Except(blacklist).ToList();
                 if (candidates.Count < 1)
+                {
                     throw new Exception(deets);
+                }
 
-                var bestVideo = GetBestVideo(candidates);
-                var bestAudio = GetBestAudio(candidates);
+                VideoInfo bestVideo = GetBestVideo(candidates);
+                VideoInfo bestAudio = GetBestAudio(candidates);
 
                 if (bestVideo.AudioBitrate == 0 && bestAudio.AudioBitrate == 0)
+                {
                     throw new Exception(deets);
+                }
 
-                var rm = new RebuildMedia();
+                RebuildMedia rm = new RebuildMedia
+                {
+                    BestAud = bestAudio,
+                    BestVid = bestVideo
+                };
+                List<RebuildMedia.Pass> strat = rm.GetStrategy();
 
-                rm.BestAud = bestAudio;
-                rm.BestVid = bestVideo;
-                var strat = rm.GetStrategy();
-
-                if (!canDl(rm.BestVid.DownloadUrl,ref deets))
+                if (!canDl(rm.BestVid.DownloadUrl, ref deets))
                 {
                     blacklist.Add(rm.BestVid);
                     continue;
                 }
-                if (!canDl(rm.BestAud.DownloadUrl,ref deets))
+                if (!canDl(rm.BestAud.DownloadUrl, ref deets))
                 {
                     blacklist.Add(rm.BestAud);
                     continue;
@@ -672,7 +775,7 @@ namespace GrabTube
 
         private static bool canDl(string url, ref string output)
         {
-            var req = YTEGlobal.NewWebRequest(url);
+            HttpWebRequest req = YTEGlobal.NewWebRequest(url);
             try
             {
                 using (WebResponse response = req.GetResponse())
@@ -680,14 +783,15 @@ namespace GrabTube
                     using (Stream source = response.GetResponseStream())
                     {
                         byte[] test = new byte[100];
-                        return source.Read(test, 0, 100) == 100;
+                        return source.Read(test, 0, 100) > 0;
                     }
                 }
             }
-            catch(WebException wex)
+            catch (WebException wex)
             {
                 //wex.
-                if (wex.Status == WebExceptionStatus.ProtocolError) {
+                if (wex.Status == WebExceptionStatus.ProtocolError)
+                {
                     if (wex.Message.Contains("(403)"))
                     {
                         output += wex.ToString() + Environment.NewLine;
@@ -696,39 +800,57 @@ namespace GrabTube
                 }
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }
         }
 
-        public static bool Download(string url, string savePath, Func<string, double, bool> progress,ref VideoInfo info, ref string fpMediaCoverArt, ref string fpVidSrc, CookieContainer cookieJar)
+        public static bool Download(string url, string savePath, Func<string, double, bool> progress, ref VideoInfo info, ref string fpMediaCoverArt, ref string fpVidSrc, CookieContainer cookieJar)
         {
             bool fallingBack = true;
             IEnumerable<VideoInfo> videoInfos = DownloadUrlResolver.GetDownloadUrls(url);
             List<VideoInfo> blacklist = new List<VideoInfo>();
             while (fallingBack)
             {
-                var infosAvail = videoInfos.Except(blacklist);
-                if (infosAvail.Count() < 1) break;
-                var rm = GetBestWithFallback(infosAvail);
-                if (rm == null)
-                    throw new Exception($"problem downloading {url}");
+                IEnumerable<VideoInfo> infosAvail = videoInfos.Except(blacklist);
+                if (infosAvail.Count() < 1)
+                {
+                    break;
+                }
 
-                var strat = rm.GetStrategy();
+                RebuildMedia rm = GetBestWithFallback(infosAvail);
+                if (rm == null)
+                {
+                    throw new Exception($"problem downloading {url}");
+                }
+
+                List<RebuildMedia.Pass> strat = rm.GetStrategy();
 
                 if (strat.Count > 1 && strat[0].KeepAudio)
+                {
                     throw new Exception("problem");
+                }
 
                 if (strat.Count > 1 && !strat[0].KeepAudio && !strat[1].KeepAudio)
+                {
                     throw new Exception("could not find audio download");
+                }
+
                 if (strat.Count > 1 && !strat[0].KeepVideo && !strat[1].KeepVideo)
+                {
                     throw new Exception("could not find video download");
+                }
 
                 if (strat.Count == 1 && !strat[0].KeepVideo)
+                {
                     throw new Exception("could not find video download");
+                }
+
                 if (strat.Count == 1 && !strat[0].KeepAudio)
+                {
                     throw new Exception("could not find audio download");
+                }
 
                 info = strat[0].media;
 
@@ -740,43 +862,98 @@ namespace GrabTube
 
 
                 string mediaTitle = MakeValidFileName(strat[0].media, url);
-                var basePth = System.IO.Path.Combine(savePath, mediaTitle);
-                var vidPath = fpVidSrc;
-                var vidExtr = basePth + "extractedVid" + strat[0].media.VideoExtension;
-                var vidCvt = basePth + "convertedVid.mp4";
-                var audExtr = basePth + "extractedAud" + strat[0].media.AudioExtension;
-                var audCvt = basePth + "extractedConvertedAud.aac";
+                string basePth = System.IO.Path.Combine(savePath, mediaTitle);
+                string vidPath = fpVidSrc;
+                string vidExtr = basePth + "extractedVid" + strat[0].media.VideoExtension;
+                string vidCvt = basePth + "convertedVid.mp4";
+                string audExtr = basePth + "extractedAud" + strat[0].media.AudioExtension;
+                string audCvt = basePth + "extractedConvertedAud.aac";
+
+                string cap = basePth + ".vtt";
+                string capSrt = basePth + ".srt";
+
                 //var _fpVid = basePth + "audsrc" + bestAudio.VideoExtension;
                 fpVidSrc = System.IO.Path.Combine(savePath, mediaTitle + strat[0].media.VideoExtension);
-                var comb = basePth + "combined.mp4";
-                var fnl = basePth + ".mp4";
-                fpMediaCoverArt = basePth + ".jpg";
-                var vid = "";
+
+                string fnlExt = (strat.Count > 1 && strat[0].ConvertVideo) ? ".mp4" : strat[0].media.VideoExtension;
+
+                string comb = $"{basePth}combined{fnlExt}";
+                string fnl = $"{basePth}{fnlExt}";
+                fpMediaCoverArt = $"{basePth}.jpg";
+                string vid = "";
 
                 if (File.Exists(vidExtr))
+                {
                     File.Delete(vidExtr);
+                }
+
                 if (File.Exists(vidCvt))
+                {
                     File.Delete(vidCvt);
+                }
+
                 if (File.Exists(audExtr))
+                {
                     File.Delete(audExtr);
+                }
+
                 if (File.Exists(audCvt))
+                {
                     File.Delete(audCvt);
+                }
+
                 if (File.Exists(comb))
+                {
                     File.Delete(comb);
+                }
 
                 if (!GetVideoIdFromUrl(url, ref vid))
+                {
                     vid = url;
-                if (!DownloadThumbnail(fpMediaCoverArt, strat[0].media.CoverArt, vid)) fpMediaCoverArt = "";
+                }
 
-                bool test = true;
+                if (!DownloadThumbnail(fpMediaCoverArt, strat[0].media.CoverArt, vid))
+                {
+                    fpMediaCoverArt = "";
+                }
+                if (strat[0].media.ExplodeCC.Any())
+                {
+                    if (!File.Exists(cap) && !File.Exists(capSrt))
+                    {
+                        DownloadThumbnail(cap, strat[0].media.ExplodeCC.FirstOrDefault()?.Url, null);
+                        if (File.Exists(cap))
+                        {
+                            try
+                            {
+                                SRTConvert.ConvertTTMLToSRT(cap, capSrt);
+                                File.Delete(cap);
+                            }
+                            catch { }
+                        }
+                    }
+                    else
+                    {
+                        if (!File.Exists(capSrt))
+                        {
+                            try
+                            {
+                                SRTConvert.ConvertTTMLToSRT(cap, capSrt);
+                                File.Delete(cap);
+                            }
+                            catch { }
+                        }
+                    }
+                }
                 if (/*!test || test && */!File.Exists(fpVidSrc))
                 {
-                    var videoDownloader = new VideoDownloader(strat[0].media, fpVidSrc) { CookieJar = cookieJar };
-                    var q = strat[0].media.ToString();
+                    VideoDownloader videoDownloader = new VideoDownloader(strat[0].media, fpVidSrc) { CookieJar = cookieJar };
+                    string q = strat[0].media.ToString();
                     videoDownloader.DownloadProgressChanged += (sender, g) =>
                     {
                         if (!progress("Downloading video: " + q, g.ProgressPercentage))
+                        {
                             videoDownloader.cancelExecution = true;
+                        }
                     };
                     if (!videoDownloader.Execute())
                     {
@@ -785,93 +962,190 @@ namespace GrabTube
                         {
                             File.Delete(fpVidSrc);
                         }
-                        if (videoDownloader.cancelExecution) return false;
+                        if (videoDownloader.cancelExecution)
+                        {
+                            return false;
+                        }
+
                         continue;
                     }
-                    if (videoDownloader.cancelExecution) return false;
+                    if (videoDownloader.cancelExecution)
+                    {
+                        return false;
+                    }
                 }
-                if (!File.Exists(fpVidSrc)) return false;
+                if (!File.Exists(fpVidSrc))
+                {
+                    return false;
+                }
+
                 string fpAudSrc = string.Empty;
                 if (strat.Count > 1)
                 {
-                    fpAudSrc = basePth + "audsrc" + strat[1].media.VideoExtension;
-                    var audioDownloader = new VideoDownloader(strat[1].media, fpAudSrc) { CookieJar = cookieJar };
-                    audioDownloader.DownloadProgressChanged += (sender, g) =>
+                    fpAudSrc = basePth + "audsrc" + strat[1].media.AudioExtension;
+                    if (!File.Exists(fpAudSrc))
                     {
-                        if (!progress("Downloading audio: " + strat[1].media.ToString(), g.ProgressPercentage))
-                            audioDownloader.cancelExecution = true;
-                    };
-                    if (!audioDownloader.Execute())
-                    {
-                        blacklist.Add(strat[1].media);
-                        if (File.Exists(fpAudSrc))
+                        VideoDownloader audioDownloader = new VideoDownloader(strat[1].media, fpAudSrc) { CookieJar = cookieJar };
+                        audioDownloader.DownloadProgressChanged += (sender, g) =>
                         {
-                            File.Delete(fpAudSrc);
+                            if (!progress("Downloading audio: " + strat[1].media.ToString(), g.ProgressPercentage))
+                            {
+                                audioDownloader.cancelExecution = true;
+                            }
+                        };
+                        if (!audioDownloader.Execute())
+                        {
+                            blacklist.Add(strat[1].media);
+                            if (File.Exists(fpAudSrc))
+                            {
+                                File.Delete(fpAudSrc);
+                            }
+                            if (audioDownloader.cancelExecution)
+                            {
+                                return false;
+                            }
+
+                            continue;
                         }
-                        if (audioDownloader.cancelExecution) return false;
-                        continue;
+                        if (audioDownloader.cancelExecution)
+                        {
+                            return false;
+                        }
+
+                        if (!File.Exists(fpAudSrc))
+                        {
+                            return false;
+                        }
                     }
-                    if (audioDownloader.cancelExecution) return false;
-                    if (!File.Exists(fpAudSrc)) return false;
                 }
 
-                FFMPEG(string.Format("-i \"{0}\" -vcodec copy -an \"{1}\"", fpVidSrc, vidExtr), (t, g) => { return progress("Extracting video: " + t, g); });
-                if (!File.Exists(vidExtr)) return false;
+                FFMPEG(string.Format("-y -i \"{0}\" -vcodec copy -an \"{1}\"", fpVidSrc, vidExtr), (t, g) => { return progress("Extracting video: " + t, g); });
+                if (!File.Exists(vidExtr))
+                {
+                    return false;
+                }
+
                 rm.FinalVideo = vidExtr;
 
                 if (strat[0].ConvertVideo)
                 {
-                    FFMPEG(string.Format("-i \"{0}\" -vcodec libx264 -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); });
-                    if (!File.Exists(vidCvt)) return false;
+                    FFMPEG(string.Format("-y -i \"{0}\" -vcodec libx264 -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); });
+                    //FFMPEG(string.Format("-i \"{0}\" -c:v libaom-av1 -crf 30 -b:v 0 -strict experimental -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); }); //TOO DAMN SLOW!!!
+                    if (!File.Exists(vidCvt))
+                    {
+                        return false;
+                    }
+
                     rm.FinalVideo = vidCvt;
                 }
 
                 if (strat[0].KeepAudio)
                 {
                     audExtr = basePth + "extractedAud" + strat[0].media.AudioExtension;
-                    FFMPEG(string.Format("-i \"{0}\" -vn -acodec copy \"{1}\"", fpVidSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
-                    if (!File.Exists(audExtr)) return false;
+                    FFMPEG(string.Format("-y -i \"{0}\" -vn -acodec copy \"{1}\"", fpVidSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
+                    if (!File.Exists(audExtr))
+                    {
+                        return false;
+                    }
+
                     rm.FinalAudio = audExtr;
                 }
 
                 if (strat[0].KeepAudio && strat[0].ConvertAudio)
                 {
-                    FFMPEG(string.Format("-i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
-                    if (!File.Exists(audCvt)) return false;
+                    FFMPEG(string.Format("-y -i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+                    //FFMPEG(string.Format("-i \"{0}\" -vn -c:a libopus -b:a 160K \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+                    if (!File.Exists(audCvt))
+                    {
+                        return false;
+                    }
+
                     rm.FinalAudio = audCvt;
                 }
 
                 if (strat.Count > 1)
                 {
                     audExtr = basePth + "extractedAud" + strat[1].media.AudioExtension;
-                    FFMPEG(string.Format("-i \"{0}\" -vn -acodec copy \"{1}\"", fpAudSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
-                    if (!File.Exists(audExtr)) return false;
+                    FFMPEG(string.Format("-y -i \"{0}\" -vn -acodec copy \"{1}\"", fpAudSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
+                    if (!File.Exists(audExtr))
+                    {
+                        return false;
+                    }
+
                     rm.FinalAudio = audExtr;
                     if (strat[1].ConvertAudio)
                     {
-                        FFMPEG(string.Format("-i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
-                        if (!File.Exists(audCvt)) return false;
+                        FFMPEG(string.Format("-y -i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+                        //FFMPEG(string.Format("-i \"{0}\" -vn -c:a libopus -b:a 160K \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+                        if (!File.Exists(audCvt))
+                        {
+                            return false;
+                        }
+
                         rm.FinalAudio = audCvt;
                     }
                 }
 
-                FFMPEG(string.Format("-i \"{0}\" -i \"{1}\" -movflags faststart -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{2}\"", rm.FinalVideo, rm.FinalAudio, comb), (t, g) => { return progress("Combining video and audio: " + t, g); });
-                if (!File.Exists(comb)) return false;
+                var movflags = (Path.GetExtension(rm.FinalVideo) == ".mp4") ? $" -movflags faststart" : "";
+                var capIncl = (File.Exists(capSrt)) ? $" -f srt -i \"{capSrt}\" -disposition:s:0 default" : "";
+
+                if (Path.GetExtension(rm.FinalAudio) != ".aac")
+                {
+                    FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy -c:a copy \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
+                }
+                else
+                {
+                    FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
+                }
+                if (!File.Exists(comb))
+                {
+                    return false;
+                }
 
                 if (File.Exists(vidExtr))
+                {
                     File.Delete(vidExtr);
+                }
+
                 if (File.Exists(vidCvt))
+                {
                     File.Delete(vidCvt);
+                }
+
                 if (File.Exists(audExtr))
+                {
                     File.Delete(audExtr);
+                }
+
                 if (File.Exists(audCvt))
+                {
                     File.Delete(audCvt);
+                }
+
                 if (File.Exists(fpAudSrc))
+                {
                     File.Delete(fpAudSrc);
+                }
+
                 if (File.Exists(fnl))
+                {
                     File.Delete(fnl);
+                }
+
                 if (File.Exists(fpVidSrc))
+                {
                     File.Delete(fpVidSrc);
+                }
+
+                if (File.Exists(cap))
+                {
+                    File.Delete(cap);
+                }
+
+                if (File.Exists(capSrt))
+                {
+                    File.Delete(capSrt);
+                }
 
                 File.Move(comb, fnl);
 
@@ -950,14 +1224,22 @@ namespace GrabTube
 
         internal static string GetVideoUrlFromId(string videoId)
         {
-            var t = videoId.Trim();
-            if (t.StartsWith("https://") || t.StartsWith("http://")) return videoId;
+            string t = videoId.Trim();
+            if (t.StartsWith("https://") || t.StartsWith("http://"))
+            {
+                return videoId;
+            }
+
             return Constants.urlWatchUrl + videoId;
         }
         internal static string GetPlaylistUrlFromId(string playlistId)
         {
-            var t = playlistId.Trim();
-            if (t.StartsWith("https://") || t.StartsWith("http://")) return playlistId;
+            string t = playlistId.Trim();
+            if (t.StartsWith("https://") || t.StartsWith("http://"))
+            {
+                return playlistId;
+            }
+
             return Constants.urlViewPlUrl + playlistId;
         }
         internal static bool GetVideo(string dataFolder, string playlistName, string videoId, ref VideoInfo info, ref string fpThumb, ref string fpVid, Func<string, double, bool> progress, CookieContainer cookieJar)
@@ -965,7 +1247,11 @@ namespace GrabTube
             //var progress = new ProgressBar();
             string destFldr = DerivePath(dataFolder, playlistName);
             string videoUrl = GetVideoUrlFromId(videoId);
-            if (!Directory.Exists(destFldr)) Directory.CreateDirectory(destFldr);
+            if (!Directory.Exists(destFldr))
+            {
+                Directory.CreateDirectory(destFldr);
+            }
+
             try
             {
 
@@ -988,80 +1274,102 @@ namespace GrabTube
         }
         internal static void ReLocate(SQLiteConnection db, string From, string To)
         {
-            var allvids = GetVideos(db);
+            List<Vid> allvids = GetVideos(db);
             allvids.ToList().ForEach(k =>
             {
                 if (k.FilePath.StartsWith(From) || k.FilePathThumb.StartsWith(From))
                 {
                     if (k.FilePath.StartsWith(From))
+                    {
                         k.FilePath = k.FilePath.Replace(From, To);
+                    }
+
                     if (k.FilePathThumb.StartsWith(From))
+                    {
                         k.FilePathThumb = k.FilePathThumb.Replace(From, To);
+                    }
+
                     updateVideoData(db, k);
                 }
             });
         }
         internal static string AppendToFilePath(string filePath, string appendage)
         {
-            var fnwe = Path.GetFileNameWithoutExtension(filePath);
-            var fldr = Path.GetDirectoryName(filePath);
-            var ext = Path.GetExtension(filePath);
+            string fnwe = Path.GetFileNameWithoutExtension(filePath);
+            string fldr = Path.GetDirectoryName(filePath);
+            string ext = Path.GetExtension(filePath);
             return string.Format("{0}{1}{2}", Path.Combine(fldr, fnwe), appendage, ext);
         }
         internal static void BrandFilenames(SQLiteConnection db)
         {
-            var allvids = GetVideos(db);
+            List<Vid> allvids = GetVideos(db);
             allvids.ToList().ForEach(k =>
             {
-                var vidid = "";
+                string vidid = "";
                 if (k.Url.StartsWith("http://") || k.Url.StartsWith("https://"))
+                {
                     GetVideoIdFromUrl(k.Url, ref vidid);
+                }
                 else
+                {
                     vidid = k.Url;
+                }
 
                 if (k.Downloaded)
                 {
                     if (File.Exists(k.FilePath) && File.Exists(k.FilePathThumb))
                     {
-                        var g = false;
-                        var y = false;
+                        bool g = false;
+                        bool y = false;
                         if (!k.FilePath.Contains("[" + vidid + "]"))
                         {
-                            var newFp = AppendToFilePath(k.FilePath, " [" + vidid + "]");
+                            string newFp = AppendToFilePath(k.FilePath, " [" + vidid + "]");
                             try { File.Move(k.FilePath, newFp); g = true; }
                             catch { }
-                            if (g) k.FilePath = newFp;
+                            if (g)
+                            {
+                                k.FilePath = newFp;
+                            }
                         }
                         if (!k.FilePathThumb.Contains("[" + vidid + "]"))
                         {
-                            var newFp = AppendToFilePath(k.FilePathThumb, " [" + vidid + "]");
+                            string newFp = AppendToFilePath(k.FilePathThumb, " [" + vidid + "]");
                             try { File.Move(k.FilePathThumb, newFp); y = true; }
                             catch { }
-                            if (y) k.FilePathThumb = newFp;
+                            if (y)
+                            {
+                                k.FilePathThumb = newFp;
+                            }
                         }
-                        if (g || y) updateVideoData(db, k);
+                        if (g || y)
+                        {
+                            updateVideoData(db, k);
+                        }
                     }
                 }
             });
         }
         internal static void UpgradeThumbnails(SQLiteConnection db)
         {
-            var allvids = GetVideos(db);
+            List<Vid> allvids = GetVideos(db);
             allvids.ToList().ForEach(k =>
             {
                 FileInfo fi = new FileInfo(k.FilePathThumb);
                 if (!fi.Exists || fi.Length < 150000)
                 {
-                    var vid = "";
+                    string vid = "";
                     if (!GetVideoIdFromUrl(k.Url, ref vid))
+                    {
                         vid = k.Url;
-                    var candidateUrl = GetThumbUrlFromId(vid, THUMB_QUALITY.hqdefault);
-                    Int64 bytes_total = 0;
+                    }
+
+                    string candidateUrl = GetThumbUrlFromId(vid, THUMB_QUALITY.hqdefault);
+                    long bytes_total = 0;
                     try
                     {
                         using (System.Net.WebClient client2 = new System.Net.WebClient())
                         {
-                            using (var t = client2.OpenRead(candidateUrl))
+                            using (Stream t = client2.OpenRead(candidateUrl))
                             {
                                 bytes_total = Convert.ToInt64(client2.ResponseHeaders["Content-Length"]);
                             }
@@ -1080,10 +1388,10 @@ namespace GrabTube
                         //Console.WriteLine("Skipping already upgraded thumbnail: " + k.FilePathThumb);
                         return;
                     }
-                    var tmpfil = Path.Combine(Path.GetTempPath(), Path.GetTempFileName());
+                    string tmpfil = Path.Combine(Path.GetTempPath(), Path.GetTempFileName());
                     try
                     {
-                        using (var client = YTEGlobal.NewWebClient())
+                        using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient())
                         {
                             client.DownloadFile(candidateUrl, tmpfil);
                             FileInfo fi2 = new FileInfo(tmpfil);
@@ -1091,10 +1399,13 @@ namespace GrabTube
                             {
                                 if (fi.Exists && fi.Length < fi2.Length)
                                 {
-                                    var tnfp = MakeValidFileName(new VideoInfo() { Author = k.Author, Title = k.Title }, k.Url) + ".jpg";
-                                    var tnfp2 = Path.Combine(Path.GetDirectoryName(k.FilePath), tnfp);
+                                    string tnfp = MakeValidFileName(new VideoInfo() { Author = k.Author, Title = k.Title }, k.Url) + ".jpg";
+                                    string tnfp2 = Path.Combine(Path.GetDirectoryName(k.FilePath), tnfp);
                                     if (File.Exists(k.FilePathThumb))
+                                    {
                                         File.Delete(k.FilePathThumb);
+                                    }
+
                                     fi2.MoveTo(tnfp2);
                                     Console.WriteLine("Saved: " + tnfp2);
                                     System.DateTime dt = new DateTime(1970, 1, 1, 0, 0, 0, 0, System.DateTimeKind.Utc);
@@ -1141,31 +1452,39 @@ namespace GrabTube
         {
             try
             {
-                using (var client = YTEGlobal.NewWebClient())
+                using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient())
                 {
-                    var byaDesc = client.DownloadData(GetVideoUrlFromId(vidId));
+                    byte[] byaDesc = client.DownloadData(GetVideoUrlFromId(vidId));
                     if (byaDesc.Length > 0)
                     {
-                        var doc = new HtmlDocument();
+                        HtmlDocument doc = new HtmlDocument();
                         doc.LoadHtml(Encoding.UTF8.GetString(byaDesc));
                         //doc.LoadHtml(desc);
-                        var elems = doc.DocumentNode.SelectNodes("//div[@id='watch-description-text']");
-                        if (elems == null) elems = doc.DocumentNode.SelectNodes("//ytd-expander[@class='description style-scope ytd-video-secondary-info-renderer']");
+                        HtmlNodeCollection elems = doc.DocumentNode.SelectNodes("//div[@id='watch-description-text']");
+                        if (elems == null)
+                        {
+                            elems = doc.DocumentNode.SelectNodes("//ytd-expander[@class='description style-scope ytd-video-secondary-info-renderer']");
+                        }
+
                         if (elems != null)
                         {
-                            var descNode = elems.First();
+                            HtmlNode descNode = elems.First();
                             v.Description = descNode.InnerHtml;
                         }
                         elems = doc.DocumentNode.SelectNodes("//meta[@itemprop='datePublished']");// <meta itemprop="datePublished" content="2015-01-18">
                         if (elems != null)
                         {
-                            var descNode = elems.First();
-                            var att = descNode.Attributes.ToList().Where(g => g.Name.ToLower() == "content").FirstOrDefault();
+                            HtmlNode descNode = elems.First();
+                            HtmlAttribute att = descNode.Attributes.ToList().Where(g => g.Name.ToLower() == "content").FirstOrDefault();
                             if (att != null)
                             {
-                                var date = att.Value;
-                                var dt = DateTime.Parse(date);
-                                if (v.Uploaded == 0) v.UploadedDT = dt;
+                                string date = att.Value;
+                                DateTime dt = DateTime.Parse(date);
+                                if (v.Uploaded == 0)
+                                {
+                                    v.UploadedDT = dt;
+                                }
+
                                 SetTimesOnFiles(v);
                             }
                         }
@@ -1300,8 +1619,12 @@ namespace GrabTube
         internal static Vid GetExistingData(string url, SQLiteConnection db)
         {
             Vid v = new Vid();
-            var t = GetExistingRows(url, db);
-            if (t.Count() > 0) return t.First();
+            List<Vid> t = GetExistingRows(url, db);
+            if (t.Count() > 0)
+            {
+                return t.First();
+            }
+
             return v;
         }
         internal static List<Vid> GetVideos(SQLiteConnection db, string where = "")
@@ -1314,27 +1637,29 @@ namespace GrabTube
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    Vid v = new Vid();
-                    //v.Playlist = reader.SafeGetString("playlist");
-                    v.Url = (string)reader["url"];
-                    v.Title = (string)reader["title"];
-                    v.Author = (string)reader["author"];
-                    v.FilePath = (string)reader["filepath"];
-                    v.FilePathThumb = (string)reader["filepaththumb"];
-                    v.Keywords = (string)reader["keywords"];
-                    v.Watched = (((long)reader["watched"]) == 0) ? false : true;
-                    v.Downloaded = (((long)reader["downloaded"]) == 0) ? false : true;
-                    v.TimeDownloaded = (long)reader["timedownloaded"];
-                    v.Rating = (float)(double)reader["avg_rating"];
-                    v.Uploaded = Convert.ToInt32((long)reader["uploaded"]);
-                    v.Views = Convert.ToInt32((long)reader["view_count"]);
-                    v.Length = Convert.ToInt32((long)reader["length_seconds"]);
-                    v.Description = (string)reader["description"];
-                    v.Id = Convert.ToInt32((long)reader["id"]);
+                    Vid v = new Vid
+                    {
+                        //v.Playlist = reader.SafeGetString("playlist");
+                        Url = (string)reader["url"],
+                        Title = (string)reader["title"],
+                        Author = (string)reader["author"],
+                        FilePath = (string)reader["filepath"],
+                        FilePathThumb = (string)reader["filepaththumb"],
+                        Keywords = (string)reader["keywords"],
+                        Watched = (((long)reader["watched"]) == 0) ? false : true,
+                        Downloaded = (((long)reader["downloaded"]) == 0) ? false : true,
+                        TimeDownloaded = (long)reader["timedownloaded"],
+                        Rating = (float)(double)reader["avg_rating"],
+                        Uploaded = Convert.ToInt32((long)reader["uploaded"]),
+                        Views = Convert.ToInt32((long)reader["view_count"]),
+                        Length = Convert.ToInt32((long)reader["length_seconds"]),
+                        Description = (string)reader["description"],
+                        Id = Convert.ToInt32((long)reader["id"])
+                    };
                     Vids.Add(v);
                 }
             }
-            catch (Exception ex) { }
+            catch (Exception) { }
             return Vids;
         }
         internal static List<PlaylistVidLookup> GetPlaylistVidLookups(SQLiteConnection db, string where = "")
@@ -1346,7 +1671,9 @@ namespace GrabTube
                 SQLiteCommand command = new SQLiteCommand(sql, db);
                 SQLiteDataReader reader = command.ExecuteReader();
                 while (reader.Read())
+                {
                     lists.Add(new PlaylistVidLookup((int)(long)reader["id"], (int)(long)reader["video_id"], (int)(long)reader["list_id"]));
+                }
             }
             catch { }
             return lists;
@@ -1359,43 +1686,54 @@ namespace GrabTube
             SQLiteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
-                Vid v = new Vid();
-                v.Url = (string)reader["url"];
-                v.Title = (string)reader["title"];
-                v.Author = (string)reader["author"];
-                v.FilePath = (string)reader["filepath"];
-                v.FilePathThumb = (string)reader["filepaththumb"];
-                v.Keywords = (string)reader["keywords"];
-                v.Watched = (((long)reader["watched"]) == 0) ? false : true;
-                v.Downloaded = (((long)reader["downloaded"]) == 0) ? false : true;
-                v.TimeDownloaded = (long)reader["timedownloaded"];
-                v.Rating = (float)(double)reader["avg_rating"];
-                v.Uploaded = Convert.ToInt32((long)reader["uploaded"]);
-                v.Views = Convert.ToInt32((long)reader["view_count"]);
-                v.Length = Convert.ToInt32((long)reader["length_seconds"]);
-                v.Description = (string)reader["description"];
-                v.Id = Convert.ToInt32((long)reader["id"]);
+                Vid v = new Vid
+                {
+                    Url = (string)reader["url"],
+                    Title = (string)reader["title"],
+                    Author = (string)reader["author"],
+                    FilePath = (string)reader["filepath"],
+                    FilePathThumb = (string)reader["filepaththumb"],
+                    Keywords = (string)reader["keywords"],
+                    Watched = (((long)reader["watched"]) == 0) ? false : true,
+                    Downloaded = (((long)reader["downloaded"]) == 0) ? false : true,
+                    TimeDownloaded = (long)reader["timedownloaded"],
+                    Rating = (float)(double)reader["avg_rating"],
+                    Uploaded = Convert.ToInt32((long)reader["uploaded"]),
+                    Views = Convert.ToInt32((long)reader["view_count"]),
+                    Length = Convert.ToInt32((long)reader["length_seconds"]),
+                    Description = (string)reader["description"],
+                    Id = Convert.ToInt32((long)reader["id"])
+                };
                 Vids.Add(v);
             }
             return Vids;
         }
         internal static List<Vid> VideoDownloaded(string id, SQLiteConnection db, bool checkforfile = true)
         {
-            var vids = GetExistingRows(id, db);
+            List<Vid> vids = GetExistingRows(id, db);
             if (checkforfile)
+            {
                 return vids.Where(k => k.Downloaded && File.Exists(k.FilePath)).ToList();
+            }
             else
+            {
                 return vids.Where(k => k.Downloaded).ToList();
+            }
         }
         internal static string VideoDownloadedInfer(string dataFolder, string url)
         {
-            var fils = Directory.GetFiles(dataFolder, "*.*", SearchOption.AllDirectories);
-            var vidid = "";
+            string[] fils = Directory.GetFiles(dataFolder, "*.*", SearchOption.AllDirectories);
+            string vidid = "";
             if (url.StartsWith("http://") || url.StartsWith("https://"))
+            {
                 GetVideoIdFromUrl(url, ref vidid);
+            }
             else
+            {
                 vidid = url;
-            var foundthem = fils.Where(k => k.Contains(" [" + vidid + "]")).ToList();
+            }
+
+            List<string> foundthem = fils.Where(k => k.Contains(" [" + vidid + "]")).ToList();
             return foundthem.FirstOrDefault(k => k.EndsWith(".mp4"));
         }
         internal static Vid sanertize(Vid v)
@@ -1420,7 +1758,7 @@ namespace GrabTube
             Vid t = GetExistingData(v.Url, db);
             v = sanertize(v);
             string sql = "";
-            var insert = false;
+            bool insert = false;
             if (t.Url != "")
             {
                 sql = string.Format(
@@ -1447,8 +1785,9 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             SQLiteCommand command = new SQLiteCommand(sql, db);
             command.ExecuteNonQuery();
             if (insert)
+            {
                 v.Id = GetLastInsertedId(db);
-
+            }
         }
         internal static int GetLastInsertedId(SQLiteConnection cnctn)
         {
@@ -1462,11 +1801,14 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         internal static Process playMedia(string inf1, GrabTube.ViewModels.Options options)
         {
-            if (!File.Exists(inf1)) return null;
+            if (!File.Exists(inf1))
+            {
+                return null;
+            }
 
             Process process = new Process();
-            var swD3dfs = (options.D3dfs) ? " /d3dfs" : "";
-            var swMon = " /monitor " + options.MonitorNumber.ToString();
+            string swD3dfs = (options.D3dfs) ? " /d3dfs" : "";
+            string swMon = " /monitor " + options.MonitorNumber.ToString();
             // Configure the process using the StartInfo properties.
             process.StartInfo.FileName = Constants.GetMPCPath();// @"C:\Program Files (x86)\K-Lite Codec Pack\MPC-HC64\mpc-hc64.exe";
             process.StartInfo.Arguments = string.Format("\"{0}\" /fullscreen /nofocus /play /close" + swMon + swD3dfs, inf1);
@@ -1482,10 +1824,16 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             progress("Getting Playlists, Page 1", 0);
             Thread.Sleep(1000);
             Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Playlists, Page " + d, 0); };
-            TubeScroll(ref cancelled, progress2);
-            if (cancelled) return new List<YoutubePlaylist>();
+
+            List<string> pages = new List<string>();
+            TubeScroll(ref cancelled, progress2, ref pages);
+            if (cancelled)
+            {
+                return new List<YoutubePlaylist>();
+            }
+
             List<YoutubePlaylist> playlists = new List<YoutubePlaylist>();
-            var doc = new HtmlDocument();
+            HtmlDocument doc = new HtmlDocument();
             doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
             foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
             {
@@ -1495,26 +1843,40 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 {
                     YoutubePlaylist list = new YoutubePlaylist();
 
-                    var g = link.ParentNode.ParentNode;
-                    var t = g.SelectNodes(".//a[@class='yt-uix-sessionlink yt-uix-tile-link  spf-link  yt-ui-ellipsis yt-ui-ellipsis-2']");
+                    HtmlNode g = link.ParentNode.ParentNode;
+                    HtmlNodeCollection t = g.SelectNodes(".//a[@class='yt-uix-sessionlink yt-uix-tile-link  spf-link  yt-ui-ellipsis yt-ui-ellipsis-2']");
                     list.Name = HttpUtility.HtmlDecode(t.FirstOrDefault().InnerText);
                     list.Grab = (list.Name.ToLower() != "liked videos");
-                    var e = g.SelectSingleNode(".//span[@class='formatted-video-count-label']");
-                    var u = e.InnerText.Trim();
-                    var f = Regex.Match(u, "(\\d+)\\s.+");
+                    HtmlNode e = g.SelectSingleNode(".//span[@class='formatted-video-count-label']");
+                    string u = e.InnerText.Trim();
+                    Match f = Regex.Match(u, "(\\d+)\\s.+");
                     if (f.Success)
+                    {
                         list.NumVideos = int.Parse(f.Groups[1].Value);
-                    var a = g.SelectNodes(".//ul[@class='yt-lockup-meta-info']");
+                    }
+
+                    HtmlNodeCollection a = g.SelectNodes(".//ul[@class='yt-lockup-meta-info']");
                     if (a != null)
-                        foreach (var mi in a)
+                    {
+                        foreach (HtmlNode mi in a)
+                        {
                             list.MetaInfo.Add(mi.InnerText);
-                    var h = g.SelectSingleNode(".//img");
+                        }
+                    }
+
+                    HtmlNode h = g.SelectSingleNode(".//img");
                     if (h != null)
+                    {
                         list.UrlThumb = HttpUtility.HtmlDecode(h.GetAttributeValue("src", string.Empty));
+                    }
+
                     list.Url = HttpUtility.HtmlDecode(link2);
-                    var match = Regex.Match(list.Url, "list=([a-zA-Z0-9\\-_]+)");
+                    Match match = Regex.Match(list.Url, "list=([a-zA-Z0-9\\-_]+)");
                     if (match.Success)
+                    {
                         list.Url = match.Groups[1].Value;
+                    }
+
                     playlists.Add(list);
                 }
             }
@@ -1535,9 +1897,13 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             try
             {
                 pl = null;
-                if (!GTGlobal.BrowserGoTo(Constants.urlTube)) return GetLibraryUrlResult.DocumentNotLoading;
-                var doc = new HtmlDocument();
-                var source = GTGlobal.BrowserCurrentHTML;
+                if (!GTGlobal.BrowserGoTo(Constants.urlTube))
+                {
+                    return GetLibraryUrlResult.DocumentNotLoading;
+                }
+
+                HtmlDocument doc = new HtmlDocument();
+                string source = GTGlobal.BrowserCurrentHTML;
                 doc.LoadHtml(source);
                 foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                 {
@@ -1548,22 +1914,30 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                         break;
                     }
                 }
-                if (pl == null) return GetLibraryUrlResult.CouldNotFindLink;
+                if (pl == null)
+                {
+                    return GetLibraryUrlResult.CouldNotFindLink;
+                }
+
                 string z = "";
 
-                var token1 = "\"user_display_name\":\"";
-                var token2 = "\",\"";
-                var i = source.IndexOf(token1);
+                string token1 = "\"user_display_name\":\"";
+                string token2 = "\",\"";
+                int i = source.IndexOf(token1);
                 if (i != -1)
                 {
-                    var g = source.IndexOf(token2, i);
+                    int g = source.IndexOf(token2, i);
                     if (g != -1)
                     {
-                        var r = source.Substring(i + token1.Length, (g - i) - token1.Length);
+                        string r = source.Substring(i + token1.Length, (g - i) - token1.Length);
                         z = r + "'s library";
                     }
                 }
-                if (z == "") z = "library";
+                if (z == "")
+                {
+                    z = "library";
+                }
+
                 pl.Name = z;
                 return GetLibraryUrlResult.FoundLink;
             }
@@ -1573,55 +1947,131 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             }
             return GetLibraryUrlResult.CouldNotFindLink;
         }
-        internal static void TubeScroll(ref bool cancelled, Func<string, double, bool> progress, int pageLimit = -1)
+        internal static void WaitForScrollFinished()
+        {
+            string a = GTGlobal.BrowserEval("document.documentElement.scrollTop;");//position
+            while (true)
+            {
+                Thread.Sleep(4000);
+                string c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");
+
+                if (c == a) return;
+                a = c;
+            }
+        }
+        internal static void TubeScroll(ref bool cancelled, Func<string, double, bool> progress, ref List<string> documentPages, int pageLimit = -1 )
         {
             HtmlDocument doc = null;
+
+            GTGlobal.BrowserRunScript(@"
+document.delItems = function(){ 
+	var g = document.getElementsByTagName('ytd-video-renderer');
+	for (var i = g.length - 1; i > -1; i--)
+	{
+		var p=g[i];
+		p.parentNode.removeChild(p); 
+	}
+};");
+
+            GTGlobal.BrowserRunScript(@"
+document.noImg = function(){ 
+	document.myImgs = document.getElementsByTagName('img');
+	var f = document.lowerBnd;
+	for (var i = document.myImgs.length - 1; i > -1; i--)
+	{
+		var p=document.myImgs[i];
+		p.parentNode.removeChild(p); 
+	}
+	setTimeout(document.noImg, 100);
+};");
+
+            GTGlobal.BrowserRunScript("document.noImg();");
+
+
             int page = 0;
             while (true)
             {
+                if (cancelled)
+                {
+                    return;
+                }
+                GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
+                page++; if (pageLimit > -1 && page == pageLimit)
+                {
+                    break;
+                }
+                progress(string.Empty, page);
 
-                if (cancelled) return;
-                //GTGlobal.Instance.RunAction(() => { GTGlobal.BrowserRunScript("window.scrollTo(0, document.body.scrollHeight);"); });
-                GTGlobal.BrowserRunScript("window.scrollTo(0, document.body.scrollHeight);");
+                //
+                //GTGlobal.BrowserRunScript("$(\"ytd-browse\").scrollIntoView(false);");
+                //GTGlobal.BrowserRunScript("window.scrollTo(0, document.body.scrollHeight);");
 
-                Thread.Sleep(4000);
+                //Thread.Sleep(4000);
                 doc = new HtmlDocument();
-                doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
-                var elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button']");
-                if (elem != null)
+
+                Thread.Sleep(1500);
+                WaitForScrollFinished();
+
+                documentPages?.Add(GTGlobal.BrowserCurrentHTML);
+
+                
+                
+                GTGlobal.BrowserRunScript("document.delItems();");
+                GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
+
+                
+
+                //doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
+                //HtmlNode elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button']");
+                //if (elem != null)
+                //{
+                //    GTGlobal.RunBrowserAction(() =>
+                //    {
+                //        WatiN.Core.Constraints.AttributeConstraint el = Find.By("data-uix-load-more-target-id", "pl-load-more-destination");
+                //        Button btn = GTGlobal.Instance.browser.Button(el);
+                //        btn.ClickNoWait();
+                //    });
+                //    page++; if (pageLimit > -1 && page == pageLimit)
+                //    {
+                //        break;
+                //    }
+
+                //    progress(string.Empty, page);
+                //    Thread.Sleep(2000);
+                //}
+                //else
+                //{
+                //    elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button yt-uix-sessionlink']");
+                //    if (elem != null)
+                //    {
+                //        GTGlobal.RunBrowserAction(() =>
+                //        {
+                //            WatiN.Core.Constraints.AttributeConstraint el = Find.By("data-scrolldetect-offset", "600");
+                //            Button btn = GTGlobal.Instance.browser.Button(el);
+                //            btn.ClickNoWait();
+                //        });
+                //        page++; if (pageLimit > -1 && page == pageLimit)
+                //        {
+                //            break;
+                //        }
+
+                //        progress(string.Empty, page);
+                //        Thread.Sleep(2000);
+                //    }
+                //}
+                //string a = GTGlobal.BrowserEval("document.documentElement.scrollTop;");//position
+                //string b = GTGlobal.BrowserEval("document.documentElement.scrollHeight - document.documentElement.clientHeight;");//maximum value for scrollTop
+                string c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
+                if (c == null)
                 {
-                    GTGlobal.RunBrowserAction(() =>
-                    {
-                        var el = Find.By("data-uix-load-more-target-id", "pl-load-more-destination");
-                        var btn = GTGlobal.Instance.browser.Button(el);
-                        btn.ClickNoWait();
-                    });
-                    page++; if (pageLimit > -1 && page == pageLimit) break;
-                    progress(string.Empty, page);
-                    Thread.Sleep(2000);
+                    break;
                 }
-                else
+
+                float g = float.Parse(c);
+                if (g == 1 || g > 0.99998)
                 {
-                    elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button yt-uix-sessionlink']");
-                    if (elem != null)
-                    {
-                        GTGlobal.RunBrowserAction(() =>
-                        {
-                            var el = Find.By("data-scrolldetect-offset", "600");
-                            var btn = GTGlobal.Instance.browser.Button(el);
-                            btn.ClickNoWait();
-                        });
-                        page++; if (pageLimit > -1 && page == pageLimit) break;
-                        progress(string.Empty, page);
-                        Thread.Sleep(2000);
-                    }
+                    break; //0.9999937525770619
                 }
-                var a = GTGlobal.BrowserEval("document.documentElement.scrollTop;");//position
-                var b = GTGlobal.BrowserEval("document.documentElement.scrollHeight - document.documentElement.clientHeight;");//maximum value for scrollTop
-                var c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
-                if (c == null) break;
-                var g = float.Parse(c);
-                if (g == 1 || g > 0.99998) break; //0.9999937525770619
             }
         }
 
@@ -1641,42 +2091,52 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 progress("Getting Videos, Page 1", 0);
                 Thread.Sleep(1000);
                 Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Videos, Page " + d, 0); };
-                TubeScroll(ref cancelled, progress2, pageLimit);
-                if (cancelled) return new List<VideoId>();
+                List<string> pages = new List<string>();
+                TubeScroll(ref cancelled, progress2,ref pages, pageLimit);
+                if (cancelled)
+                {
+                    return new List<VideoId>();
+                }
+
                 Thread.Sleep(500);
-                var doc = new HtmlDocument();
-                doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
                 GTGlobal.BrowserGoTo(Constants.blankPage);
                 List<VideoId> linkies = new List<VideoId>();
-                foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
+                foreach (var page in pages)
                 {
-                    string link2 = HttpUtility.HtmlDecode(link.GetAttributeValue("href", string.Empty));
-                    var vid = "";
-                    if (GetVideoIdFromUrl(link2, ref vid))
+                    HtmlDocument doc = new HtmlDocument();
+                    doc.LoadHtml(page);
+                    
+                    foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                     {
-                        var vidid = new VideoId() { url = vid };
-                        //grab exactly when it was posted, more recent = higher rez
-                        foreach (var node in link.ParentNode.ParentNode.SelectNodes(".//li"))
+                        string link2 = HttpUtility.HtmlDecode(link.GetAttributeValue("href", string.Empty));
+                        string vid = "";
+                        if (GetVideoIdFromUrl(link2, ref vid))
                         {
-                            var txt = node.InnerText;
-                            if (!string.IsNullOrWhiteSpace(txt))
+                            try
                             {
-                                var mat = Regex.Match(txt, "(\\d+)\\s(\\w+)\\sago");
-                                var mat2 = Regex.Match(txt, "just\\snow");
-                                if (mat.Success)
+                                VideoId vidid = new VideoId() { url = vid };
+                                //grab exactly when it was posted, more recent = higher rez
+                                var txt = link.InnerHtml;
+                                if (!string.IsNullOrWhiteSpace(txt))
                                 {
-                                    var number = mat.Groups[1].Value;
-                                    var unit = mat.Groups[2].Value;
-                                    vidid.UploadedTimeOffset = ParseFancyTime(number, unit);
-                                    break;
-                                }
-                                else if (mat2.Success)
-                                {
-                                    vidid.UploadedTimeOffset = TimeSpan.Zero;
+                                    Match mat = Regex.Match(txt, "(\\d+)\\s(\\w+)\\sago");
+                                    Match mat2 = Regex.Match(txt, "just\\snow");
+                                    if (mat.Success)
+                                    {
+                                        string number = mat.Groups[1].Value;
+                                        string unit = mat.Groups[2].Value;
+                                        vidid.UploadedTimeOffset = ParseFancyTime(number, unit);
+                                        linkies.Add(vidid);
+                                    }
+                                    else if (mat2.Success)
+                                    {
+                                        vidid.UploadedTimeOffset = TimeSpan.Zero;
+                                        linkies.Add(vidid);
+                                    }
                                 }
                             }
+                            catch { }
                         }
-                        linkies.Add(vidid);
                     }
                 }
                 progress("Getting Videos", 100);
@@ -1734,24 +2194,28 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         public override bool Equals(object obj)
         {
-            if (obj.GetType() != typeof(YoutubePlaylist)) return false;
+            if (obj.GetType() != typeof(YoutubePlaylist))
+            {
+                return false;
+            }
+
             return Id == ((YoutubePlaylist)obj).Id;
         }
         public int Id { get; set; }
         public string Name { get; set; }
         public string Url { get; set; }
         public int _NumVideos = 0;
-        public int NumVideos { get { return _NumVideos; } set { _NumVideos = value; OnNotifyPropertyChanged(); } }
+        public int NumVideos { get => _NumVideos; set { _NumVideos = value; OnNotifyPropertyChanged(); } }
         public List<string> MetaInfo { get; set; }
         public List<Vid> Videos { get; set; }
         public string UrlThumb { get; set; }
         private string _Status = string.Empty;
-        public string Status { get { return _Status; } set { _Status = value; OnNotifyPropertyChanged(); } }
+        public string Status { get => _Status; set { _Status = value; OnNotifyPropertyChanged(); } }
         public PlaylistType Type { get; set; }
         public bool Grab { get; set; }
         public YoutubePlaylist(int Id, string Name, string Url, int NumVideos, List<string> MetaInfo, string UrlThumb, bool grab)
         {
-            this.Grab = grab;
+            Grab = grab;
             this.Id = Id;
             this.Name = Name;
             this.Url = Url;
@@ -1761,14 +2225,14 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         public YoutubePlaylist()
         {
-            this.Id = -1;
-            this.Name = string.Empty;
-            this.Url = string.Empty;
-            this.NumVideos = 0;
-            this.MetaInfo = new List<string>();
-            this.UrlThumb = string.Empty;
-            this.Status = string.Empty;
-            this.Type = PlaylistType.Normal;
+            Id = -1;
+            Name = string.Empty;
+            Url = string.Empty;
+            NumVideos = 0;
+            MetaInfo = new List<string>();
+            UrlThumb = string.Empty;
+            Status = string.Empty;
+            Type = PlaylistType.Normal;
         }
         public override string ToString()
         {
@@ -1813,7 +2277,11 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         public override bool Equals(object obj)
         {
-            if (obj.GetType() != typeof(Vid)) return false;
+            if (obj.GetType() != typeof(Vid))
+            {
+                return false;
+            }
+
             return Id == ((Vid)obj).Id;
         }
         public int Id { get; set; }
@@ -1826,7 +2294,11 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         {
             get
             {
-                if (string.IsNullOrWhiteSpace(_FilePath)) return _FilePath;
+                if (string.IsNullOrWhiteSpace(_FilePath))
+                {
+                    return _FilePath;
+                }
+
                 return Path.Combine(GTGlobal.Instance.GrabFolder, _FilePath);
             }
             set
@@ -1839,7 +2311,11 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         {
             get
             {
-                if (string.IsNullOrWhiteSpace(_FilePathThumb)) return _FilePathThumb;
+                if (string.IsNullOrWhiteSpace(_FilePathThumb))
+                {
+                    return _FilePathThumb;
+                }
+
                 return Path.Combine(GTGlobal.Instance.GrabFolder, _FilePathThumb);
             }
             set
@@ -1861,7 +2337,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             }
         }
         public bool _Watched = false;
-        public bool Watched { get { return _Watched; } set { _Watched = value; OnNotifyPropertyChanged(); } }
+        public bool Watched { get => _Watched; set { _Watched = value; OnNotifyPropertyChanged(); } }
         public bool Downloaded { get; set; }
         public string Author { get; set; }
         public string Keywords { get; set; }
@@ -1873,10 +2349,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 System.DateTime dtDateTime = new System.DateTime(1970, 1, 1, 0, 0, 0, 0);
                 return dtDateTime.AddSeconds(TimeDownloaded).ToLocalTime();
             }
-            set
-            {
-                TimeDownloaded = (Int32)(value.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
-            }
+            set => TimeDownloaded = (int)(value.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
         }
         public float Rating { get; set; }
         public int Uploaded { get; set; }
@@ -1887,16 +2360,13 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 System.DateTime dtDateTime = new System.DateTime(1970, 1, 1, 0, 0, 0, 0);
                 return dtDateTime.AddSeconds(Uploaded).ToLocalTime();
             }
-            set
-            {
-                Uploaded = (Int32)(value.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
-            }
+            set => Uploaded = (int)(value.ToUniversalTime().Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
         }
         //[Obsolete]
         //public string Playlist { get; set; }
         public int Views { get; set; }
         public int Length { get; set; }
-        public TimeSpan LengthTS { get { return new TimeSpan(0, 0, Length); } }
+        public TimeSpan LengthTS => new TimeSpan(0, 0, Length);
         public string Description { get; set; }
         public Vid()
         {
@@ -1919,12 +2389,12 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         public void SetInfo(VideoInfo info)
         {
-            this.Author = (string.IsNullOrWhiteSpace(info.Author)) ? "" : info.Author;
-            this.Keywords = (string.IsNullOrWhiteSpace(info.Keywords)) ? "" : info.Keywords;
-            this.Rating = (string.IsNullOrWhiteSpace(info.AvgRating)) ? 0 : float.Parse(info.AvgRating);
-            this.Views = (string.IsNullOrWhiteSpace(info.Views)) ? 0 : int.Parse(info.Views);
-            this.Length = (string.IsNullOrWhiteSpace(info.Length)) ? 0 : int.Parse(info.Length);
-            this.Title = (string.IsNullOrWhiteSpace(info.Title)) ? "" : info.Title;
+            Author = (string.IsNullOrWhiteSpace(info.Author)) ? "" : info.Author;
+            Keywords = (string.IsNullOrWhiteSpace(info.Keywords)) ? "" : info.Keywords;
+            Rating = (string.IsNullOrWhiteSpace(info.AvgRating)) ? 0 : float.Parse(info.AvgRating);
+            Views = (string.IsNullOrWhiteSpace(info.Views)) ? 0 : int.Parse(info.Views);
+            Length = (string.IsNullOrWhiteSpace(info.Length)) ? 0 : int.Parse(info.Length);
+            Title = (string.IsNullOrWhiteSpace(info.Title)) ? "" : info.Title;
         }
         public override string ToString()
         {
@@ -1932,8 +2402,8 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         public void SetInfoFromFilename(string filename)
         {
-            var fn = Path.GetFileName(filename);
-            var match = Regex.Match(fn, "([^-]*){1}\\s-\\s(.+)\\s\\[(.+)\\]");
+            string fn = Path.GetFileName(filename);
+            Match match = Regex.Match(fn, "([^-]*){1}\\s-\\s(.+)\\s\\[(.+)\\]");
             if (match.Success)
             {
                 Author = match.Groups[1].Value;
@@ -1962,15 +2432,26 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         {
             get
             {
-                if (this.Url == null) return null;
-                if (this._ExternalId != null) return _ExternalId;
-                var md5 = MD5.Create();
-                byte[] inputBytes = Encoding.ASCII.GetBytes(this.Url + salt);
+                if (Url == null)
+                {
+                    return null;
+                }
+
+                if (_ExternalId != null)
+                {
+                    return _ExternalId;
+                }
+
+                MD5 md5 = MD5.Create();
+                byte[] inputBytes = Encoding.ASCII.GetBytes(Url + salt);
                 byte[] hash = md5.ComputeHash(inputBytes);
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < hash.Length; i++)
+                {
                     sb.Append(hash[i].ToString("X2"));
-                var t = sb.ToString();
+                }
+
+                string t = sb.ToString();
                 _ExternalId = t;
                 return t;
             }
@@ -1992,9 +2473,13 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
 
         public void EnsureQuality(Bitrate bitrate)
         {
-            if (!File.Exists(FilePath)) return;
-            var fp = FilePathByBitrate(bitrate);
-            var fileLock = fp + ".lock";
+            if (!File.Exists(FilePath))
+            {
+                return;
+            }
+
+            string fp = FilePathByBitrate(bitrate);
+            string fileLock = fp + ".lock";
             DateTime st = DateTime.Now;
 
             if (bitrate == Bitrate.Low)

@@ -130,6 +130,7 @@
     <Compile Include="GTGlobal.cs" />
     <Compile Include="ProbationReport.cs" />
     <Compile Include="Server.cs" />
+    <Compile Include="SRTConvert.cs" />
     <Compile Include="StrSvrMan.cs" />
     <Compile Include="ViewModels\AboutWindowPresenter.cs" />
     <Compile Include="ViewModels\Converters\IntegerToStringValueConverter.cs" />
