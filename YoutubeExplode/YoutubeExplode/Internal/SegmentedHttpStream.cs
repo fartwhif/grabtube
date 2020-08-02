@@ -1,21 +1,22 @@
-﻿using System;
+using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using YoutubeExplode.ReverseEngineering;
 
 namespace YoutubeExplode.Internal
 {
     internal class SegmentedHttpStream : Stream
     {
-        private readonly HttpClient _httpClient;
+        private readonly YoutubeHttpClient _httpClient;
         private readonly string _url;
         private readonly long _segmentSize;
 
         private Stream? _currentStream;
         private long _position;
 
-        public SegmentedHttpStream(HttpClient httpClient, string url, long length, long segmentSize)
+        public SegmentedHttpStream(YoutubeHttpClient httpClient, string url, long length, long segmentSize)
         {
             _url = url;
             _httpClient = httpClient;
@@ -23,10 +24,13 @@ namespace YoutubeExplode.Internal
             _segmentSize = segmentSize;
         }
 
+        [ExcludeFromCodeCoverage]
         public override bool CanRead => true;
 
+        [ExcludeFromCodeCoverage]
         public override bool CanSeek => true;
 
+        [ExcludeFromCodeCoverage]
         public override bool CanWrite => false;
 
         public override long Length { get; }
@@ -53,6 +57,14 @@ namespace YoutubeExplode.Internal
             _currentStream = null;
         }
 
+        private long GetNewPosition(long offset, SeekOrigin origin) => origin switch
+        {
+            SeekOrigin.Begin => offset,
+            SeekOrigin.Current => Position + offset,
+            SeekOrigin.End => Length + offset,
+            _ => throw new ArgumentOutOfRangeException(nameof(origin))
+        };
+
         public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
         {
             // If full length has been exceeded - return 0
@@ -62,11 +74,11 @@ namespace YoutubeExplode.Internal
             // If current stream is not set - resolve it
             if (_currentStream == null)
             {
-                _currentStream = await _httpClient.GetStreamAsync(_url, Position, Position + _segmentSize - 1).ConfigureAwait(false);
+                _currentStream = await _httpClient.GetStreamAsync(_url, Position, Position + _segmentSize - 1);
             }
 
             // Read from current stream
-            var bytesRead = await _currentStream.ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
+            var bytesRead = await _currentStream.ReadAsync(buffer, offset, count, cancellationToken);
 
             // Advance the position (using field directly to avoid clearing stream)
             _position += bytesRead;
@@ -78,41 +90,27 @@ namespace YoutubeExplode.Internal
                 ClearCurrentStream();
 
                 // Recursively read again
-                bytesRead = await ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
+                bytesRead = await ReadAsync(buffer, offset, count, cancellationToken);
             }
 
             return bytesRead;
         }
 
+        [ExcludeFromCodeCoverage]
         public override int Read(byte[] buffer, int offset, int count) =>
             ReadAsync(buffer, offset, count).GetAwaiter().GetResult();
 
-        private long GetNewPosition(long offset, SeekOrigin origin)
-        {
-            switch (origin)
-            {
-                case SeekOrigin.Begin:
-                    return offset;
-                case SeekOrigin.Current:
-                    return Position + offset;
-                case SeekOrigin.End:
-                    return Length + offset;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(origin));
-            }
-        }
-
+        [ExcludeFromCodeCoverage]
         public override long Seek(long offset, SeekOrigin origin) => Position = GetNewPosition(offset, origin);
 
-        #region Not supported
-
+        [ExcludeFromCodeCoverage]
         public override void Flush() => throw new NotSupportedException();
 
+        [ExcludeFromCodeCoverage]
         public override void SetLength(long value) => throw new NotSupportedException();
 
+        [ExcludeFromCodeCoverage]
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-        #endregion
 
         protected override void Dispose(bool disposing)
         {
