@@ -873,7 +873,7 @@ namespace GrabTube
                 string capSrt = basePth + ".srt";
 
                 //var _fpVid = basePth + "audsrc" + bestAudio.VideoExtension;
-                fpVidSrc = System.IO.Path.Combine(savePath, mediaTitle + strat[0].media.VideoExtension);
+                fpVidSrc = System.IO.Path.Combine(savePath, mediaTitle +"vidsrc"+ strat[0].media.VideoExtension);
 
                 string fnlExt = (strat.Count > 1 && strat[0].ConvertVideo) ? ".mp4" : strat[0].media.VideoExtension;
 
@@ -916,7 +916,7 @@ namespace GrabTube
                 {
                     fpMediaCoverArt = "";
                 }
-                if (strat[0].media.ExplodeCC.Any())
+                if (strat[0].media.ExplodeCC?.Any()??false)
                 {
                     if (!File.Exists(cap) && !File.Exists(capSrt))
                     {
@@ -942,6 +942,14 @@ namespace GrabTube
                             }
                             catch { }
                         }
+                    }
+                }
+                if (File.Exists(fpVidSrc))
+                {
+                    FileInfo fi = new FileInfo(fpVidSrc);
+                    if (fi.Length != strat[0].media.FileSize)
+                    {
+                        fi.Delete();
                     }
                 }
                 if (/*!test || test && */!File.Exists(fpVidSrc))
@@ -1089,14 +1097,26 @@ namespace GrabTube
                 var movflags = (Path.GetExtension(rm.FinalVideo) == ".mp4") ? $" -movflags faststart" : "";
                 var capIncl = (File.Exists(capSrt)) ? $" -f srt -i \"{capSrt}\" -disposition:s:0 default" : "";
 
-                if (Path.GetExtension(rm.FinalAudio) != ".aac")
+
+
+                var audioCodec = "-c:a copy";
+               
+
+                if (Path.GetExtension(rm.FinalVideo) == ".mp4")
                 {
-                    FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy -c:a copy \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
+                    movflags = "";
+                    if (Path.GetExtension(rm.FinalAudio) != ".aac")
+                    {
+                        audioCodec = "-c:a aac";
+                    }
+
                 }
-                else
-                {
-                    FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
-                }
+
+                // finally, combine the streams
+
+                FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy {audioCodec} \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
+                //FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
+
                 if (!File.Exists(comb))
                 {
                     return false;
@@ -1142,10 +1162,10 @@ namespace GrabTube
                     File.Delete(cap);
                 }
 
-                if (File.Exists(capSrt))
-                {
-                    File.Delete(capSrt);
-                }
+                //if (Path.GetExtension(rm.FinalVideo) != ".mp4" && File.Exists(capSrt))
+                //{
+                //    File.Delete(capSrt);
+                //}
 
                 File.Move(comb, fnl);
 
@@ -1734,7 +1754,8 @@ namespace GrabTube
             }
 
             List<string> foundthem = fils.Where(k => k.Contains(" [" + vidid + "]")).ToList();
-            return foundthem.FirstOrDefault(k => k.EndsWith(".mp4"));
+            var m = foundthem.FirstOrDefault(k => (k.EndsWith(".mp4")|| k.EndsWith(".mkv")) && !k.Contains("]vidsrc"));
+            return (foundthem.Count() > 2) ? null : m;
         }
         internal static Vid sanertize(Vid v)
         {
@@ -2068,7 +2089,7 @@ document.noImg = function(){
                 }
 
                 float g = float.Parse(c);
-                if (g == 1 || g > 0.99998)
+                if (g == 1 || g > 0.999)
                 {
                     break; //0.9999937525770619
                 }

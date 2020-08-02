@@ -352,7 +352,12 @@ namespace YoutubeExplode
             var videoInfoDic = await GetVideoInfoDicAsync(videoId).ConfigureAwait(false);
 
             // Get player response JSON
-            var playerResponseJson = JToken.Parse(videoInfoDic["player_response"]);
+            var playerResponseJson = videoInfoDic.ContainsKey("player_response") ? JToken.Parse(videoInfoDic["player_response"]) : null;
+
+            if (playerResponseJson == null)
+            {
+                throw new VideoUnavailableException(videoId, $"Video [{videoId}] is unavailable.");
+            }
 
             // If video is unavailable - throw
             if (string.Equals(playerResponseJson.SelectToken("playabilityStatus.status")?.Value<string>(), "error",
@@ -784,6 +789,22 @@ namespace YoutubeExplode
             var videoInfoDic = await GetVideoInfoDicAsync(videoId).ConfigureAwait(false);
 
             // Get player response JSON
+            if (videoInfoDic.ContainsKey("status") && !videoInfoDic.ContainsKey("player_response"))
+            {
+                if (videoInfoDic["status"] == "fail")
+                {
+                    string reason = $"Video [{videoId}] is unavailable. ( status: fail )";
+                    if (videoInfoDic.ContainsKey("reason"))
+                    {
+                        reason = videoInfoDic["reason"];
+                    }
+                    throw new VideoUnavailableException(videoId, reason);
+                }
+            }
+            if (!videoInfoDic.ContainsKey("player_response"))
+            {
+                throw new VideoUnavailableException(videoId, $"Video [{videoId}] is unavailable. (no player_response)");
+            }
             var playerResponseJson = JToken.Parse(videoInfoDic["player_response"]);
 
             // If video is unavailable - throw

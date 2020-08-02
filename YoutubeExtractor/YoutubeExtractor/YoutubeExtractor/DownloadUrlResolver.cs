@@ -150,10 +150,13 @@ namespace YoutubeExtractor
                 try
                 {
 
-                    var Video = ytc.GetVideoAsync(videoId).Result;
-                    var Channel = ytc.GetVideoAuthorChannelAsync(videoId).Result;
-                    var MediaStreamInfos = ytc.GetVideoMediaStreamInfosAsync(videoId).Result;
-                    var ClosedCaptionTrackInfos = ytc.GetVideoClosedCaptionTrackInfosAsync(videoId).Result;
+
+                    YoutubeExplode.Models.Video Video = ytc.GetVideoAsync(videoId).Result;
+                    YoutubeExplode.Models.Channel Channel = null;
+                    //try { Channel = ytc.GetVideoAuthorChannelAsync(videoId).Result; } catch { }
+                    YoutubeExplode.Models.MediaStreams.MediaStreamInfoSet MediaStreamInfos = ytc.GetVideoMediaStreamInfosAsync(videoId).Result;
+                    IReadOnlyList<YoutubeExplode.Models.ClosedCaptions.ClosedCaptionTrackInfo> ClosedCaptionTrackInfos = null;
+                    try { ClosedCaptionTrackInfos = ytc.GetVideoClosedCaptionTrackInfosAsync(videoId).Result; } catch { }
 
 
                     List<VideoInfo> infoz = new List<VideoInfo>();

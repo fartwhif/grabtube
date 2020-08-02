@@ -54,10 +54,10 @@ namespace YoutubeExplode
 
             // Extract info
             var channelTitle = channelPageHtml.GetElementsBySelector("meta[property=\"og:title\"]")
-                .First().GetAttribute("content").Value;
+                .FirstOrDefault()?.GetAttribute("content").Value??"";
 
             var channelLogoUrl = channelPageHtml.GetElementsBySelector("meta[property=\"og:image\"]")
-                .First().GetAttribute("content").Value;
+                .FirstOrDefault()?.GetAttribute("content").Value ?? "";
 
             return new Channel(channelId, channelTitle, channelLogoUrl);
         }
