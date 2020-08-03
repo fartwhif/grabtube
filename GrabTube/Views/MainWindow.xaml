@@ -1,0 +1,272 @@
+﻿<Window x:Class="GrabTube.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:GrabTube.ViewModels"
+        xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity" 
+        Title="GrabTube" Height="659" Width="969" MinHeight="280" MinWidth="402" Icon="/;component/Resources/Icons/Icon1.ico">
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="18"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Menu Grid.Row="0" VerticalAlignment="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="Set Grab Folder" Command="{Binding SetGrabFolderCommand}"/>
+                <MenuItem Header="Single Grab" Command="{Binding SingleGrabCommand}"/>
+                <MenuItem Header="Login" Command="{Binding LoginCommand}"/>
+                <MenuItem Header="Gather Lists" Command="{Binding GatherListsCommand}"/>
+                <MenuItem Header="Start" Command="{Binding StartCommand}"/>
+                <MenuItem Header="FeedWatch" Command="{Binding FeedWatchCommand}"/>
+                <MenuItem Header="FeedWatch Streaming Server" Command="{Binding FeedWatchServerCommand}"/>
+                <MenuItem Header="Cancel" Command="{Binding CancelCommand}"/>
+                <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="Options" Command="{Binding OptionsCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Maintenance">
+                <MenuItem Header="Export Database" Command="{Binding ExportDatabaseCommand}"/>
+                <!--<MenuItem Header="Import Database" Command="{Binding ImportDatabaseCommand}"/>-->
+                <!--<MenuItem Header="Update Metadata &amp; update filenames" Command="{Binding UpdateDataCommand}"/>-->
+                <!--<MenuItem Header="Grab missing videos" Command="{Binding impmineCommand}"/>-->
+                <!--<MenuItem Header="Get missing metadata" Command="{Binding GetMissingMetadataCommand}"/>-->
+                <MenuItem Header="Find and regrab missing or damaged videos" Command="{Binding CheckForMissingOrDamagedVideosCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="About" Command="{Binding AboutCommand}"/>
+            </MenuItem>
+        </Menu>
+        <TabControl Grid.Row="1">
+            <TabItem Header="Lists">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal">
+                        <Button Content="Add List" Command="{Binding AddListCommand}"/>
+                        <Separator Style="{DynamicResource VerticalSeparatorStyle}"/>
+                        <Button Content="Delete List" Command="{Binding DeleteListCommand}"/>
+                    </StackPanel>
+                    <ListView Grid.Row="1" Name="lvLists" SelectionMode="Single" SelectionChanged="lvLists_SelectionChanged">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Name" Click="GridViewColumnHeader_Lists">Name</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Path=Name}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Url">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Path=Url}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="NumVideos" Click="GridViewColumnHeader_Lists">NumVideos</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Path=NumVideos}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Videos.Count" Click="GridViewColumnHeader_Lists">Grabbed</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Path=Videos.Count}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Grab" Click="GridViewColumnHeader_Lists">Grab</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Path=Grab}" Checked="CheckBox_Checked" Unchecked="CheckBox_Checked"  Tag="{Binding .}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Status">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Path=Status}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Videos">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="6"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Grid.Row="0">
+                        
+                        <TextBox Width="100" Name="SearchInputTextBox">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" 
+                                    Command="{Binding SearchCommand}"
+                                    CommandParameter="{Binding ElementName=SearchInputTextBox, Path=Text}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        
+                        <Button Content="Search" Margin="0,0,3,0" VerticalAlignment="Center" HorizontalAlignment="Stretch" 
+                                Command="{Binding SearchCommand}" 
+                                CommandParameter="{Binding ElementName=SearchInputTextBox, Path=Text}"/>
+                        
+                        <TextBlock Text="{Binding Path=SelectedPlaylist}" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+                        
+                    </StackPanel>
+                    <ListView Grid.Row="1" Name="lvVideos" SelectionMode="Single" SelectionChanged="lvVideos_SelectionChanged" ItemsSource="{Binding Path=SelectedPlaylist.Videos}">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Author" Click="GridViewColumnHeader_Videos">Author</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Author}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Title" Click="GridViewColumnHeader_Videos">Title</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Title}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="UploadedDT" Click="GridViewColumnHeader_Videos">Uploaded</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding UploadedDT}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Watch">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Watch" Name="btnWatch" Click="btnWatch_Click"  Tag="{Binding .}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Share">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Share" Name="btnShare" Click="btnShare_Click" Tag="{Binding .}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Web">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Web" Name="btnWeb" Click="btnWeb_Click"  Tag="{Binding .}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Find">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Find" Name="btnWeb" Click="btnWeb_Click_1" Tag="{Binding .}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="TimeDownloadedDT" Click="GridViewColumnHeader_Videos">Downloaded</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding TimeDownloadedDT}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Length" Click="GridViewColumnHeader_Videos">Length</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding LengthTS}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Watched" Click="GridViewColumnHeader_Videos">Watched</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Watched}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Views" Click="GridViewColumnHeader_Videos">Views</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Views}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn>
+                                    <GridViewColumnHeader Tag="Rating" Click="GridViewColumnHeader_Videos">Rating</GridViewColumnHeader>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Rating}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Url">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Url}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+
+                                <GridViewColumn Header="Keywords">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Keywords}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                    <GridSplitter Grid.Row="2" Height="6" HorizontalAlignment="Stretch"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Grid.Row="3" Name="svDescription">
+                        <!--<i:Interaction.Behaviors>
+                            <vm:BubbleScrollEvent />
+                        </i:Interaction.Behaviors>-->
+                        <StackPanel>
+                            <Image Source="{Binding Path=SelectedVideo.ThumbImage}" Width="240" Height="180" HorizontalAlignment="Left"/>
+                            <TextBox FontWeight="Bold" FontSize="16" IsReadOnly="True" >
+                                <TextBox.Text>
+                                    <MultiBinding 
+                                    ConverterParameter=" {0} - {1}"
+                                    Converter="{StaticResource FormattedMultiStringsValueConverter}">
+                                        <Binding Path="SelectedVideo.Author" FallbackValue=""/>
+                                        <Binding Path="SelectedVideo.Title" FallbackValue=""/>
+                                    </MultiBinding>
+                                </TextBox.Text>
+                            </TextBox>
+                            <FlowDocumentReader Name="fdrDescription" HorizontalContentAlignment="Stretch" Zoom="80" ViewingMode="Scroll">
+
+                            </FlowDocumentReader>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

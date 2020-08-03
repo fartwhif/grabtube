@@ -1,9 +1,0 @@
-C:\Users\matth\Desktop\httpmachine\src\HttpMachine\bin\Debug\HttpMachine.dll
-C:\Users\matth\Desktop\httpmachine\src\HttpMachine\bin\Debug\HttpMachine.pdb
-C:\Users\matth\Desktop\httpmachine\src\HttpMachine\obj\Debug\HttpMachine.csprojResolveAssemblyReference.cache
-C:\Users\matth\Desktop\httpmachine\src\HttpMachine\obj\Debug\HttpMachine.dll
-C:\Users\matth\Desktop\httpmachine\src\HttpMachine\obj\Debug\HttpMachine.pdb
-C:\Users\matth\Desktop\GrabTube\httpmachine\src\HttpMachine\bin\Debug\HttpMachine.dll
-C:\Users\matth\Desktop\GrabTube\httpmachine\src\HttpMachine\bin\Debug\HttpMachine.pdb
-C:\Users\matth\Desktop\GrabTube\httpmachine\src\HttpMachine\obj\Debug\HttpMachine.dll
-C:\Users\matth\Desktop\GrabTube\httpmachine\src\HttpMachine\obj\Debug\HttpMachine.pdb

@@ -1,0 +1,209 @@
+﻿using GrabTube.Views;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Threading;
+using WatiN.Core;
+
+namespace GrabTube
+{
+    public sealed class GTGlobal
+    {
+        private static readonly Lazy<GTGlobal> lazy =
+            new Lazy<GTGlobal>(() => new GTGlobal());
+
+        public static GTGlobal Instance { get { return lazy.Value; } }
+
+        private GTGlobal()
+        {
+            GrabFolder = string.Empty;
+            BrowserQueue = new ConcurrentQueue<BrowserAction>();
+            BrowserThread = new Thread(new ThreadStart(BrowserThreadLoop));
+            BrowserThread.SetApartmentState(ApartmentState.STA);
+            BrowserThread.Name = "BrowserThread";
+            BrowserThreadAlive = true;
+            BrowserThread.Start();
+        }
+        public string GrabFolder { get; set; }
+        private IE _browser { get; set; }
+        public IE browser { get {
+                browserReady.WaitOne();
+                return _browser;
+            } }
+
+        public Dispatcher MainWindowDispatcher { get; set; }
+        public MainWindow MainWin { get; set; }
+        public Thread BrowserThread { get; set; } = null;
+        public bool BrowserThreadAlive = false;
+
+        private static void BrowserThreadLoop()
+        {
+            while (Instance.BrowserThreadAlive)
+            {
+                Thread.Sleep(500);
+                BrowserAction act = null;
+                while (Instance.BrowserQueue.TryDequeue(out act) && Instance.BrowserThreadAlive)
+                {
+                    try
+                    {
+                        act.Action();
+                    }
+                    catch (Exception ex) { }
+                    finally
+                    {
+                        act.CompletionToken.Set();
+                    }
+                }
+            }
+        }
+        public static void RunBrowserAction(Action act)
+        {
+            BrowserAction ba = new BrowserAction() { Action = act, CompletionToken = new ManualResetEvent(false) };
+            Instance.BrowserQueue.Enqueue(ba);
+            while (!ba.CompletionToken.WaitOne(500) && Instance.BrowserThreadAlive) { }
+        }
+        public class BrowserAction
+        {
+            public Action Action { get; set; } = null;
+            public ManualResetEvent CompletionToken { get; set; } = null;
+        }
+        ConcurrentQueue<BrowserAction> BrowserQueue;
+
+        public static bool BrowserGoTo(string url)
+        {
+            RunBrowserAction(new Action(() =>
+            {
+                Instance.browser.GoTo(url);
+            }));
+            Thread.Sleep(1500);
+            return true;
+            //return BrowserWaitForLoad();
+        }
+
+        public static bool BrowserWaitForLoad()
+        {
+            bool x = false;
+            RunBrowserAction(new Action(() =>
+            {
+                var loaded = Instance.browser.Eval("(document.readyState === \"complete\");");
+                Stopwatch sw = new Stopwatch(); sw.Start();
+                while (loaded != "true")
+                {
+                    if (sw.ElapsedMilliseconds > 15000) { x = false; return; } // document isn't loading, internet connection problems?
+                    Thread.Sleep(500);
+                    loaded = Instance.browser.Eval("(document.readyState === \"complete\");");
+                }
+                x = true;
+            }));
+            return x;
+        }
+
+        public static string BrowserCurrentHTML { get { return BrowserGetCurrentHTML(); } }
+
+
+        public static void BrowserStopThread()
+        {
+            Instance.BrowserThreadAlive = false;
+        }
+
+        public static string BrowserGetCurrentHTML()
+        {
+            string x = null;
+            RunBrowserAction(new Action(() =>
+            {
+                x = Instance.browser.Html;
+            }));
+            return x;
+        }
+
+        public static string BrowserEval(string statement)
+        {
+            string x = null;
+            RunBrowserAction(new Action(() =>
+            {
+                x = Instance.browser.Eval(statement);
+            }));
+            return x;
+        }
+
+        public static void BrowserDispose()
+        {
+            RunBrowserAction(() => { Instance.browser.Dispose(); });
+        }
+
+        public static void BrowserRunScript(string script)
+        {
+            RunBrowserAction(() => { Instance.browser.RunScript(script); });
+        }
+
+        public static void BrowserRenew()
+        {
+            browserReady.Reset();
+            RunBrowserAction(new Action(() =>
+            {
+                if (Instance._browser != null)
+                    try
+                    {
+                        Instance._browser.ForceClose();
+                        Instance._browser.Dispose();
+                    }
+                    catch { }
+
+                var hint = @"C:\Program Files\Internet Explorer\iexplore.exe";
+
+                if (File.Exists(hint))
+                {
+                    string pathvar = Environment.GetEnvironmentVariable("PATH");
+                    Environment.SetEnvironmentVariable("PATH", @$"{pathvar};{Path.GetDirectoryName(hint)}");
+                }
+
+                Instance._browser = new IE(Constants.browserInProc);
+                if (!Instance.ShowBrowser)
+                    ShowWindowAsync((int)Instance._browser.hWnd, (int)SW.SHOWMAXIMIZED);
+                Instance._browser.Visible = Instance.ShowBrowser;
+                browserReady.Set();
+            }));
+        }
+
+        static ManualResetEvent browserReady = new ManualResetEvent(false);
+
+        public static void BrowserSetShowBrowser(bool show)
+        {
+            if (show != Instance.ShowBrowser)
+            {
+                Instance.ShowBrowser = show;
+                RunBrowserAction(new Action(() =>
+                {
+                    Instance.browser.Visible = show;
+                }));
+            }
+        }
+
+        public bool ShowBrowser = false;
+
+        [DllImport("user32.dll")]
+        public static extern bool ShowWindowAsync(int hWnd, int nCmdShow);
+
+        public enum SW : int
+        {
+            HIDE = 0,
+            SHOWNORMAL = 1,
+            SHOWMINIMIZED = 2,
+            SHOWMAXIMIZED = 3,
+            SHOWNOACTIVATE = 4,
+            SHOW = 5,
+            MINIMIZE = 6,
+            SHOWMINNOACTIVE = 7,
+            SHOWNA = 8,
+            RESTORE = 9,
+            SHOWDEFAULT = 10
+        }
+    }
+}
