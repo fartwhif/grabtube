@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+﻿using System.IO;
 using System.Reflection;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace GrabTube
 {
@@ -34,7 +30,10 @@ namespace GrabTube
         {
             foreach (string k in MPC)
             {
-                if (File.Exists(k)) return k;
+                if (File.Exists(k))
+                {
+                    return k;
+                }
             }
             return null;
         }
@@ -87,7 +86,10 @@ namespace GrabTube
                 get
                 {
                     if (_StyleBytes != null)
+                    {
                         return _StyleBytes;
+                    }
+
                     _StyleBytes = Encoding.UTF8.GetBytes(Style);
                     return _StyleBytes;
                 }
@@ -97,12 +99,15 @@ namespace GrabTube
                 get
                 {
                     if (_Style != null)
+                    {
                         return _Style;
-                    var assembly = Assembly.GetExecutingAssembly();
+                    }
+
+                    Assembly assembly = Assembly.GetExecutingAssembly();
                     using (Stream stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".server.style.css"))
                     using (StreamReader reader = new StreamReader(stream))
                     {
-                        var file = reader.ReadToEnd();
+                        string file = reader.ReadToEnd();
                         _Style = file;
 
                         return _Style;
@@ -116,7 +121,10 @@ namespace GrabTube
                 get
                 {
                     if (_AppJsBytes != null)
+                    {
                         return _AppJsBytes;
+                    }
+
                     _AppJsBytes = Encoding.UTF8.GetBytes(AppJs);
                     return _AppJsBytes;
                 }
@@ -126,12 +134,15 @@ namespace GrabTube
                 get
                 {
                     if (_AppJs != null)
+                    {
                         return _AppJs;
-                    var assembly = Assembly.GetExecutingAssembly();
+                    }
+
+                    Assembly assembly = Assembly.GetExecutingAssembly();
                     using (Stream stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".server.app.js"))
                     using (StreamReader reader = new StreamReader(stream))
                     {
-                        var file = reader.ReadToEnd();
+                        string file = reader.ReadToEnd();
                         _AppJs = file;
 
                         return _AppJs;
@@ -145,7 +156,10 @@ namespace GrabTube
                 get
                 {
                     if (_JQueryBytes != null)
+                    {
                         return _JQueryBytes;
+                    }
+
                     _JQueryBytes = Encoding.UTF8.GetBytes(JQuery);
                     return _JQueryBytes;
                 }
@@ -155,12 +169,15 @@ namespace GrabTube
                 get
                 {
                     if (_JQuery != null)
+                    {
                         return _JQuery;
-                    var assembly = Assembly.GetExecutingAssembly();
+                    }
+
+                    Assembly assembly = Assembly.GetExecutingAssembly();
                     using (Stream stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".server.jquery.min.js"))
                     using (StreamReader reader = new StreamReader(stream))
                     {
-                        var file = reader.ReadToEnd();
+                        string file = reader.ReadToEnd();
                         _JQuery = file;
 
                         return _JQuery;
@@ -174,7 +191,10 @@ namespace GrabTube
                 get
                 {
                     if (_StreamingPageBytes != null)
+                    {
                         return _StreamingPageBytes;
+                    }
+
                     _StreamingPageBytes = Encoding.UTF8.GetBytes(StreamingPage);
                     return _StreamingPageBytes;
                 }
@@ -184,12 +204,15 @@ namespace GrabTube
                 get
                 {
                     if (_StreamingPage != null)
+                    {
                         return _StreamingPage;
-                    var assembly = Assembly.GetExecutingAssembly();
+                    }
+
+                    Assembly assembly = Assembly.GetExecutingAssembly();
                     using (Stream stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".server.stream.html"))
                     using (StreamReader reader = new StreamReader(stream))
                     {
-                        var file = reader.ReadToEnd();
+                        string file = reader.ReadToEnd();
                         _StreamingPage = file;
 
                         return _StreamingPage;

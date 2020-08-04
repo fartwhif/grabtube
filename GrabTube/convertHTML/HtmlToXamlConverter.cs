@@ -11,16 +11,13 @@
 namespace HTMLConverter
 {
     using System;
-    using System.Xml;
-    using System.Diagnostics;
     using System.Collections;
     using System.Collections.Generic;
-    using System.Text;
-    using System.IO;
-
+    using System.Diagnostics;
     using System.Windows; // DependencyProperty
     using System.Windows.Documents; // TextElement
-  
+    using System.Xml;
+
     /// <summary>
     /// HtmlToXamlConverter is a static class that takes an HTML string
     /// and converts it into XAML
@@ -358,8 +355,7 @@ namespace HTMLConverter
                 // The Div has some nested blocks, so we treat it as a Section
 
                 // Create currentProperties as a compilation of local and inheritedProperties, set localProperties
-                Hashtable localProperties;
-                Hashtable currentProperties = GetElementProperties(htmlElement, inheritedProperties, out localProperties, stylesheet, sourceContext);
+                Hashtable currentProperties = GetElementProperties(htmlElement, inheritedProperties, out Hashtable localProperties, stylesheet, sourceContext);
 
                 // Create a XAML element corresponding to this html element
                 XmlElement xamlElement = xamlParentElement.OwnerDocument.CreateElement(/*prefix:*/null, /*localName:*/HtmlToXamlConverter.Xaml_Section, _xamlNamespace);
@@ -407,8 +403,7 @@ namespace HTMLConverter
         private static void AddParagraph(XmlElement xamlParentElement, XmlElement htmlElement, Hashtable inheritedProperties, CssStylesheet stylesheet, List<XmlElement> sourceContext)
         {
             // Create currentProperties as a compilation of local and inheritedProperties, set localProperties
-            Hashtable localProperties;
-            Hashtable currentProperties = GetElementProperties(htmlElement, inheritedProperties, out localProperties, stylesheet, sourceContext);
+            Hashtable currentProperties = GetElementProperties(htmlElement, inheritedProperties, out Hashtable localProperties, stylesheet, sourceContext);
 
             // Create a XAML element corresponding to this html element
             XmlElement xamlElement = xamlParentElement.OwnerDocument.CreateElement(/*prefix:*/null, /*localName:*/HtmlToXamlConverter.Xaml_Paragraph, _xamlNamespace);
@@ -565,7 +560,7 @@ namespace HTMLConverter
                 if (htmlNode is XmlElement)
                 {
                     string htmlChildName = ((XmlElement)htmlNode).LocalName.ToLower();
-                    if (HtmlSchema.IsInlineElement(htmlChildName) || HtmlSchema.IsBlockElement(htmlChildName) || 
+                    if (HtmlSchema.IsInlineElement(htmlChildName) || HtmlSchema.IsBlockElement(htmlChildName) ||
                         htmlChildName == "img" || htmlChildName == "br" || htmlChildName == "hr")
                     {
                         elementHasChildren = true;
@@ -577,8 +572,7 @@ namespace HTMLConverter
             string xamlElementName = elementHasChildren ? HtmlToXamlConverter.Xaml_Span : HtmlToXamlConverter.Xaml_Run;
 
             // Create currentProperties as a compilation of local and inheritedProperties, set localProperties
-            Hashtable localProperties;
-            Hashtable currentProperties = GetElementProperties(htmlElement, inheritedProperties, out localProperties, stylesheet, sourceContext);
+            Hashtable currentProperties = GetElementProperties(htmlElement, inheritedProperties, out Hashtable localProperties, stylesheet, sourceContext);
 
             // Create a XAML element corresponding to this html element
             XmlElement xamlElement = xamlParentElement.OwnerDocument.CreateElement(/*prefix:*/null, /*localName:*/xamlElementName, _xamlNamespace);
@@ -600,7 +594,7 @@ namespace HTMLConverter
             // Remove control characters
             for (int i = 0; i < textData.Length; i++)
             {
-                if (Char.IsControl(textData[i]))
+                if (char.IsControl(textData[i]))
                 {
                     textData = textData.Remove(i--, 1);  // decrement i to compensate for character removal
                 }
@@ -628,8 +622,7 @@ namespace HTMLConverter
             else
             {
                 // Create currentProperties as a compilation of local and inheritedProperties, set localProperties
-                Hashtable localProperties;
-                Hashtable currentProperties = GetElementProperties(htmlElement, inheritedProperties, out localProperties, stylesheet, sourceContext);
+                Hashtable currentProperties = GetElementProperties(htmlElement, inheritedProperties, out Hashtable localProperties, stylesheet, sourceContext);
 
                 // Create a XAML element corresponding to this html element
                 XmlElement xamlElement = xamlParentElement.OwnerDocument.CreateElement(/*prefix:*/null, /*localName:*/HtmlToXamlConverter.Xaml_Hyperlink, _xamlNamespace);
@@ -744,8 +737,7 @@ namespace HTMLConverter
         {
             string htmlListElementName = htmlListElement.LocalName.ToLower();
 
-            Hashtable localProperties;
-            Hashtable currentProperties = GetElementProperties(htmlListElement, inheritedProperties, out localProperties, stylesheet, sourceContext);
+            Hashtable currentProperties = GetElementProperties(htmlListElement, inheritedProperties, out Hashtable localProperties, stylesheet, sourceContext);
 
             // Create Xaml List element
             XmlElement xamlListElement = xamlParentElement.OwnerDocument.CreateElement(null, Xaml_List, _xamlNamespace);
@@ -842,7 +834,7 @@ namespace HTMLConverter
             {
                 AddListItem(xamlListElement, (XmlElement)htmlChildNode, inheritedProperties, stylesheet, sourceContext);
                 lastProcessedListItemElement = (XmlElement)htmlChildNode;
-                htmlChildNode = htmlChildNode.NextSibling;               
+                htmlChildNode = htmlChildNode.NextSibling;
                 htmlChildNodeName = htmlChildNode == null ? null : htmlChildNode.LocalName.ToLower();
             }
 
@@ -870,8 +862,7 @@ namespace HTMLConverter
             Debug.Assert(htmlLIElement.LocalName.ToLower() == "li");
             Debug.Assert(inheritedProperties != null);
 
-            Hashtable localProperties;
-            Hashtable currentProperties = GetElementProperties(htmlLIElement, inheritedProperties, out localProperties, stylesheet, sourceContext);
+            Hashtable currentProperties = GetElementProperties(htmlLIElement, inheritedProperties, out Hashtable localProperties, stylesheet, sourceContext);
 
             XmlElement xamlListItemElement = xamlListElement.OwnerDocument.CreateElement(null, Xaml_ListItem, _xamlNamespace);
 
@@ -914,8 +905,7 @@ namespace HTMLConverter
             Debug.Assert(inheritedProperties != null);
 
             // Create current properties to be used by children as inherited properties, set local properties
-            Hashtable localProperties;
-            Hashtable currentProperties = GetElementProperties(htmlTableElement, inheritedProperties, out localProperties, stylesheet, sourceContext);
+            Hashtable currentProperties = GetElementProperties(htmlTableElement, inheritedProperties, out Hashtable localProperties, stylesheet, sourceContext);
 
             // TODO: process localProperties for tables to override defaults, decide cell spacing defaults
 
@@ -964,8 +954,7 @@ namespace HTMLConverter
                         sourceContext.Add((XmlElement)htmlChildNode);
 
                         // Get properties of Html tbody element
-                        Hashtable tbodyElementLocalProperties;
-                        Hashtable tbodyElementCurrentProperties = GetElementProperties((XmlElement)htmlChildNode, currentProperties, out tbodyElementLocalProperties, stylesheet, sourceContext);
+                        Hashtable tbodyElementCurrentProperties = GetElementProperties((XmlElement)htmlChildNode, currentProperties, out Hashtable tbodyElementLocalProperties, stylesheet, sourceContext);
                         // TODO: apply local properties for tbody
 
                         // Process children of htmlChildNode, which is tbody, for tr elements
@@ -1142,8 +1131,7 @@ namespace HTMLConverter
         /// </param>
         private static void AddTableColumnGroup(XmlElement xamlTableElement, XmlElement htmlColgroupElement, Hashtable inheritedProperties, CssStylesheet stylesheet, List<XmlElement> sourceContext)
         {
-            Hashtable localProperties;
-            Hashtable currentProperties = GetElementProperties(htmlColgroupElement, inheritedProperties, out localProperties, stylesheet, sourceContext);
+            Hashtable currentProperties = GetElementProperties(htmlColgroupElement, inheritedProperties, out Hashtable localProperties, stylesheet, sourceContext);
 
             // TODO: process local properties for colgroup
 
@@ -1172,8 +1160,7 @@ namespace HTMLConverter
         /// <param name="sourceContext"></param>
         private static void AddTableColumn(XmlElement xamlTableElement, XmlElement htmlColElement, Hashtable inheritedProperties, CssStylesheet stylesheet, List<XmlElement> sourceContext)
         {
-            Hashtable localProperties;
-            Hashtable currentProperties = GetElementProperties(htmlColElement, inheritedProperties, out localProperties, stylesheet, sourceContext);
+            Hashtable currentProperties = GetElementProperties(htmlColElement, inheritedProperties, out Hashtable localProperties, stylesheet, sourceContext);
 
             XmlElement xamlTableColumnElement = xamlTableElement.OwnerDocument.CreateElement(null, Xaml_TableColumn, _xamlNamespace);
 
@@ -1227,8 +1214,7 @@ namespace HTMLConverter
                     sourceContext.Add((XmlElement)htmlChildNode);
 
                     // Get tr element properties
-                    Hashtable trElementLocalProperties;
-                    Hashtable trElementCurrentProperties = GetElementProperties((XmlElement)htmlChildNode, currentProperties, out trElementLocalProperties, stylesheet, sourceContext);
+                    Hashtable trElementCurrentProperties = GetElementProperties((XmlElement)htmlChildNode, currentProperties, out Hashtable trElementLocalProperties, stylesheet, sourceContext);
                     // TODO: apply local properties to tr element
 
                     AddTableCellsToTableRow(xamlTableRowElement, htmlChildNode.FirstChild, trElementCurrentProperties, columnStarts, activeRowSpans, stylesheet, sourceContext);
@@ -1242,13 +1228,13 @@ namespace HTMLConverter
 
                     // Advance
                     htmlChildNode = htmlChildNode.NextSibling;
-                    
+
                 }
                 else if (htmlChildNode.LocalName.ToLower() == "td")
                 {
                     // Tr element is not present. We create one and add td elements to it
                     XmlElement xamlTableRowElement = xamlTableBodyElement.OwnerDocument.CreateElement(null, Xaml_TableRow, _xamlNamespace);
-                    
+
                     // This is incorrect formatting and the column starts should not be set in this case
                     Debug.Assert(columnStarts == null);
 
@@ -1258,7 +1244,7 @@ namespace HTMLConverter
                         xamlTableBodyElement.AppendChild(xamlTableRowElement);
                     }
                 }
-                else 
+                else
                 {
                     // Not a tr or td  element. Ignore it.
                     // TODO: consider better recovery here
@@ -1307,8 +1293,7 @@ namespace HTMLConverter
 
                     sourceContext.Add((XmlElement)htmlChildNode);
 
-                    Hashtable tdElementLocalProperties;
-                    Hashtable tdElementCurrentProperties = GetElementProperties((XmlElement)htmlChildNode, currentProperties, out tdElementLocalProperties, stylesheet, sourceContext);
+                    Hashtable tdElementCurrentProperties = GetElementProperties((XmlElement)htmlChildNode, currentProperties, out Hashtable tdElementLocalProperties, stylesheet, sourceContext);
 
                     // TODO: determine if localProperties can be used instead of htmlChildNode in this call, and if they can,
                     // make necessary changes and use them instead.
@@ -1334,7 +1319,7 @@ namespace HTMLConverter
                         Debug.Assert(columnIndex + columnSpan < columnStarts.Count);
 
                         xamlTableCellElement.SetAttribute(Xaml_TableCell_ColumnSpan, columnSpan.ToString());
-                        
+
                         // Apply row span
                         for (int spannedColumnIndex = columnIndex; spannedColumnIndex < columnIndex + columnSpan; spannedColumnIndex++)
                         {
@@ -1522,7 +1507,7 @@ namespace HTMLConverter
             ClearActiveRowSpans(activeRowSpans);
 
             XmlNode htmlChildNode = htmlTbodyElement.FirstChild;
-          
+
             // Analyze tr elements
             while (htmlChildNode != null && columnWidthsAvailable)
             {
@@ -1731,10 +1716,10 @@ namespace HTMLConverter
             string rowSpanAsString;
             int rowSpan;
 
-            rowSpanAsString = GetAttribute((XmlElement)htmlTDElement, "rowspan");
+            rowSpanAsString = GetAttribute(htmlTDElement, "rowspan");
             if (rowSpanAsString != null)
             {
-                if (!Int32.TryParse(rowSpanAsString, out rowSpan))
+                if (!int.TryParse(rowSpanAsString, out rowSpan))
                 {
                     // Ignore invalid value of rowspan; treat it as 1
                     rowSpan = 1;
@@ -1795,7 +1780,7 @@ namespace HTMLConverter
             return spannedColumnIndex;
         }
 
-        
+
         /// <summary>
         /// Used for clearing activeRowSpans array in the beginning/end of each tbody
         /// </summary>
@@ -1842,7 +1827,7 @@ namespace HTMLConverter
         {
             double columnWidth;
             double nextColumnStart;
-            
+
             // Parameter validation
             Debug.Assert(htmlTDElement.LocalName.ToLower() == "td" || htmlTDElement.LocalName.ToLower() == "th");
             Debug.Assert(columnStart >= 0);
@@ -1918,7 +1903,7 @@ namespace HTMLConverter
             columnSpan = 0;
             subColumnWidth = 0;
 
-            while (columnSpanningValue <  columnWidth && columnSpanningIndex < columnStarts.Count - 1)
+            while (columnSpanningValue < columnWidth && columnSpanningIndex < columnStarts.Count - 1)
             {
                 subColumnWidth = (double)columnStarts[columnSpanningIndex + 1] - (double)columnStarts[columnSpanningIndex];
                 Debug.Assert(subColumnWidth > 0);
@@ -2229,10 +2214,25 @@ namespace HTMLConverter
             string thickness;
 
             // We do not accept negative margins
-            if (left[0] == '0' || left[0] == '-') left = "0";
-            if (right[0] == '0' || right[0] == '-') right = "0";
-            if (top[0] == '0' || top[0] == '-') top = "0";
-            if (bottom[0] == '0' || bottom[0] == '-') bottom = "0";
+            if (left[0] == '0' || left[0] == '-')
+            {
+                left = "0";
+            }
+
+            if (right[0] == '0' || right[0] == '-')
+            {
+                right = "0";
+            }
+
+            if (top[0] == '0' || top[0] == '-')
+            {
+                top = "0";
+            }
+
+            if (bottom[0] == '0' || bottom[0] == '-')
+            {
+                bottom = "0";
+            }
 
             if (left == right && top == bottom)
             {
@@ -2265,7 +2265,7 @@ namespace HTMLConverter
                     xamlElement.SetAttribute(property.Name, stringValue);
                 }
             }
-            catch(Exception)
+            catch (Exception)
             {
             }
         }
@@ -2481,7 +2481,7 @@ namespace HTMLConverter
         /// <returns></returns>
         private static bool TryGetLengthValue(string lengthAsString, out double length)
         {
-            length = Double.NaN;
+            length = double.NaN;
 
             if (lengthAsString != null)
             {
@@ -2491,33 +2491,33 @@ namespace HTMLConverter
                 if (lengthAsString.EndsWith("pt"))
                 {
                     lengthAsString = lengthAsString.Substring(0, lengthAsString.Length - 2);
-                    if (Double.TryParse(lengthAsString, out length))
+                    if (double.TryParse(lengthAsString, out length))
                     {
                         length = (length * 96.0) / 72.0; // convert from points to pixels
                     }
                     else
                     {
-                        length = Double.NaN;
+                        length = double.NaN;
                     }
                 }
                 else if (lengthAsString.EndsWith("px"))
                 {
                     lengthAsString = lengthAsString.Substring(0, lengthAsString.Length - 2);
-                    if (!Double.TryParse(lengthAsString, out length))
+                    if (!double.TryParse(lengthAsString, out length))
                     {
-                        length = Double.NaN;
+                        length = double.NaN;
                     }
                 }
                 else
                 {
-                    if (!Double.TryParse(lengthAsString, out length)) // Assuming pixels
+                    if (!double.TryParse(lengthAsString, out length)) // Assuming pixels
                     {
-                        length = Double.NaN;
+                        length = double.NaN;
                     }
                 }
             }
 
-            return !Double.IsNaN(length);
+            return !double.IsNaN(length);
         }
 
         // .................................................................
@@ -2553,7 +2553,7 @@ namespace HTMLConverter
             // set default border thickness for xamlTableCellElement to enable gridlines
             xamlTableCellElement.SetAttribute(Xaml_TableCell_BorderThickness, "1,1,1,1");
             xamlTableCellElement.SetAttribute(Xaml_TableCell_BorderBrush, Xaml_Brushes_Black);
-            string rowSpanString = GetAttribute((XmlElement)htmlChildNode, "rowspan");
+            string rowSpanString = GetAttribute(htmlChildNode, "rowspan");
             if (rowSpanString != null)
             {
                 xamlTableCellElement.SetAttribute(Xaml_TableCell_RowSpan, rowSpanString);
@@ -2623,11 +2623,11 @@ namespace HTMLConverter
 
         public const string Xaml_FontSize = "FontSize";
         public const string Xaml_FontSize_XXLarge = "22pt"; // "XXLarge";
-        public const string Xaml_FontSize_XLarge  = "20pt"; // "XLarge";
-        public const string Xaml_FontSize_Large   = "18pt"; // "Large";
-        public const string Xaml_FontSize_Medium  = "16pt"; // "Medium";
-        public const string Xaml_FontSize_Small   = "12pt"; // "Small";
-        public const string Xaml_FontSize_XSmall  = "10pt"; // "XSmall";
+        public const string Xaml_FontSize_XLarge = "20pt"; // "XLarge";
+        public const string Xaml_FontSize_Large = "18pt"; // "Large";
+        public const string Xaml_FontSize_Medium = "16pt"; // "Medium";
+        public const string Xaml_FontSize_Small = "12pt"; // "Small";
+        public const string Xaml_FontSize_XSmall = "10pt"; // "XSmall";
         public const string Xaml_FontSize_XXSmall = "8pt"; // "XXSmall";
 
         public const string Xaml_FontWeight = "FontWeight";
@@ -2651,7 +2651,7 @@ namespace HTMLConverter
 
         #region Private Fields
 
-        static string _xamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        private static readonly string _xamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 
         #endregion Private Fields
     }

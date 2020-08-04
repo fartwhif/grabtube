@@ -1,14 +1,10 @@
 ﻿using GrabTube.Views;
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Threading;
 using WatiN.Core;
 
@@ -19,7 +15,7 @@ namespace GrabTube
         private static readonly Lazy<GTGlobal> lazy =
             new Lazy<GTGlobal>(() => new GTGlobal());
 
-        public static GTGlobal Instance { get { return lazy.Value; } }
+        public static GTGlobal Instance => lazy.Value;
 
         private GTGlobal()
         {
@@ -33,10 +29,14 @@ namespace GrabTube
         }
         public string GrabFolder { get; set; }
         private IE _browser { get; set; }
-        public IE browser { get {
+        public IE browser
+        {
+            get
+            {
                 browserReady.WaitOne();
                 return _browser;
-            } }
+            }
+        }
 
         public Dispatcher MainWindowDispatcher { get; set; }
         public MainWindow MainWin { get; set; }
@@ -55,7 +55,7 @@ namespace GrabTube
                     {
                         act.Action();
                     }
-                    catch (Exception ex) { }
+                    catch (Exception) { }
                     finally
                     {
                         act.CompletionToken.Set();
@@ -74,7 +74,8 @@ namespace GrabTube
             public Action Action { get; set; } = null;
             public ManualResetEvent CompletionToken { get; set; } = null;
         }
-        ConcurrentQueue<BrowserAction> BrowserQueue;
+
+        private readonly ConcurrentQueue<BrowserAction> BrowserQueue;
 
         public static bool BrowserGoTo(string url)
         {
@@ -92,7 +93,7 @@ namespace GrabTube
             bool x = false;
             RunBrowserAction(new Action(() =>
             {
-                var loaded = Instance.browser.Eval("(document.readyState === \"complete\");");
+                string loaded = Instance.browser.Eval("(document.readyState === \"complete\");");
                 Stopwatch sw = new Stopwatch(); sw.Start();
                 while (loaded != "true")
                 {
@@ -105,7 +106,7 @@ namespace GrabTube
             return x;
         }
 
-        public static string BrowserCurrentHTML { get { return BrowserGetCurrentHTML(); } }
+        public static string BrowserCurrentHTML => BrowserGetCurrentHTML();
 
 
         public static void BrowserStopThread()
@@ -149,14 +150,16 @@ namespace GrabTube
             RunBrowserAction(new Action(() =>
             {
                 if (Instance._browser != null)
+                {
                     try
                     {
                         Instance._browser.ForceClose();
                         Instance._browser.Dispose();
                     }
                     catch { }
+                }
 
-                var hint = @"C:\Program Files\Internet Explorer\iexplore.exe";
+                string hint = @"C:\Program Files\Internet Explorer\iexplore.exe";
 
                 if (File.Exists(hint))
                 {
@@ -166,13 +169,16 @@ namespace GrabTube
 
                 Instance._browser = new IE(Constants.browserInProc);
                 if (!Instance.ShowBrowser)
+                {
                     ShowWindowAsync((int)Instance._browser.hWnd, (int)SW.SHOWMAXIMIZED);
+                }
+
                 Instance._browser.Visible = Instance.ShowBrowser;
                 browserReady.Set();
             }));
         }
 
-        static ManualResetEvent browserReady = new ManualResetEvent(false);
+        private static readonly ManualResetEvent browserReady = new ManualResetEvent(false);
 
         public static void BrowserSetShowBrowser(bool show)
         {

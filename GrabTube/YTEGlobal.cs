@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -13,7 +11,7 @@ namespace GrabTube
     {
         private static readonly Lazy<YTEGlobal> lazy =
             new Lazy<YTEGlobal>(() => new YTEGlobal());
-        public static YTEGlobal Instance { get { return lazy.Value; } }
+        public static YTEGlobal Instance => lazy.Value;
 
         private YTEGlobal()
         {
@@ -85,7 +83,7 @@ namespace GrabTube
 
         public static HttpWebRequest NewWebRequest(string url)
         {
-            var request = (HttpWebRequest)WebRequest.Create(url);
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
             request.CookieContainer = null;
             request.Headers.Add(HttpRequestHeader.Cookie, Instance.Cookies);
             request.Headers.Add(HttpRequestHeader.AcceptLanguage, "en-US");
@@ -96,8 +94,10 @@ namespace GrabTube
         }
         public static CookieAwareWebClient NewWebClient()
         {
-            var client = new CookieAwareWebClient();
-            client.CookieJar = null;
+            CookieAwareWebClient client = new CookieAwareWebClient
+            {
+                CookieJar = null
+            };
             client.Headers.Add(HttpRequestHeader.Cookie, Instance.Cookies);
             client.Headers.Add(HttpRequestHeader.UserAgent, "Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko");
             client.Headers.Add(HttpRequestHeader.Accept, "*/*");

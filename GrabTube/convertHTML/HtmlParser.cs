@@ -9,12 +9,9 @@
 //---------------------------------------------------------------------------
 
 using System;
-using System.Xml;
-using System.Diagnostics;
-using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Text; // StringBuilder
+using System.Xml;
 
 // important TODOS: 
 // TODO 1. Start tags: The ParseXmlElement function has been modified to be called after both the 
@@ -172,7 +169,7 @@ namespace HTMLConverter
             }
             // TODO: We assume that indices represented by strictly 10 zeros ("0123456789".Length),
             // which could be wrong assumption. We need to implement more flrxible parsing here
-            startHtmlIndex = Int32.Parse(htmlDataString.Substring(startHtmlIndex + "StartHTML:".Length, "0123456789".Length));
+            startHtmlIndex = int.Parse(htmlDataString.Substring(startHtmlIndex + "StartHTML:".Length, "0123456789".Length));
             if (startHtmlIndex < 0 || startHtmlIndex > htmlDataString.Length)
             {
                 return "ERROR: Urecognized html header";
@@ -185,7 +182,7 @@ namespace HTMLConverter
             }
             // TODO: We assume that indices represented by strictly 10 zeros ("0123456789".Length),
             // which could be wrong assumption. We need to implement more flrxible parsing here
-            endHtmlIndex = Int32.Parse(htmlDataString.Substring(endHtmlIndex + "EndHTML:".Length, "0123456789".Length));
+            endHtmlIndex = int.Parse(htmlDataString.Substring(endHtmlIndex + "EndHTML:".Length, "0123456789".Length));
             if (endHtmlIndex > htmlDataString.Length)
             {
                 endHtmlIndex = htmlDataString.Length;
@@ -551,14 +548,14 @@ namespace HTMLConverter
 
         internal const string XhtmlNamespace = "http://www.w3.org/1999/xhtml";
 
-        private HtmlLexicalAnalyzer _htmlLexicalAnalyzer;
+        private readonly HtmlLexicalAnalyzer _htmlLexicalAnalyzer;
 
         // document from which all elements are created
-        private XmlDocument _document;
+        private readonly XmlDocument _document;
 
         // stack for open elements
-        Stack<XmlElement> _openedElements;
-        Stack<XmlElement> _pendingInlineElements;
+        private readonly Stack<XmlElement> _openedElements;
+        private readonly Stack<XmlElement> _pendingInlineElements;
 
         #endregion Private Fields
     }

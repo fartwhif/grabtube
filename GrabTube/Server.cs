@@ -1,18 +1,11 @@
 ﻿using GrabTube.ViewModels;
 using HttpMachine;
-using Newtonsoft.Json;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
-using System.Web;
 
 namespace GrabTube
 {
@@ -26,12 +19,12 @@ namespace GrabTube
             {
                 server.server.Stop();
             }
-            catch(Exception ex) { }
+            catch (Exception) { }
             StrSvrMan.Shutdown = true;
         }
 
-        SocketServer server = null;
-        YoutubePlaylist pl = null;
+        private SocketServer server = null;
+        private YoutubePlaylist pl = null;
         private static Dictionary<string, string> GetCookies(Server.SocketServer.HttpRequest req)
         {
             if (req.Headers.ContainsKey("Cookie"))
@@ -47,30 +40,39 @@ namespace GrabTube
         {
             StrSvrMan.Shutdown = false;
             this.pl = pl;
-            server = new SocketServer();
-            //server.onLogMessage += (what) => { Console.WriteLine(what); };
-            server.RequestHandler = (req) =>
+            server = new SocketServer
             {
-                try
+                //server.onLogMessage += (what) => { Console.WriteLine(what); };
+                RequestHandler = (req) =>
                 {
-                    var cookies = GetCookies(req);
-                    if (!cookies.ContainsKey("session") || StrSvrMan.GetSession(cookies["session"]) == null)
+                    try
                     {
-                        var newSess = StrSvrMan.GetSession();
-                        newSess.pl = this.pl;
-                        newSess.HandleRequest(req, new Tuple<string, string>[] { new Tuple<string, string>("Set-Cookie", "session=" + newSess.Name + @";path=/") });
+                        Dictionary<string, string> cookies = GetCookies(req);
+                        if (!cookies.ContainsKey("session") || StrSvrMan.GetSession(cookies["session"]) == null)
+                        {
+                            StrSvrMan newSess = StrSvrMan.GetSession();
+                            newSess.pl = this.pl;
+                            newSess.HandleRequest(req, new Tuple<string, string>[] { new Tuple<string, string>("Set-Cookie", "session=" + newSess.Name + @";path=/") });
+                        }
+                        else
+                        {
+                            StrSvrMan.GetSession(cookies["session"]).HandleRequest(req);
+                        }
+
+                        if (req.Client.Connected)
+                        {
+                            req.NetworkStream.Dispose();
+                        }
                     }
-                    else
-                        StrSvrMan.GetSession(cookies["session"]).HandleRequest(req);
-                    if (req.Client.Connected)
-                        req.NetworkStream.Dispose();
-                }
-                catch (Exception ex)
-                {
-                    if (req.Client.Connected)
-                        try { req.NetworkStream.Close(); }
-                        catch { }
-                    //Console.WriteLine(ex.Message);
+                    catch (Exception)
+                    {
+                        if (req.Client.Connected)
+                        {
+                            try { req.NetworkStream.Close(); }
+                            catch { }
+                        }
+                        //Console.WriteLine(ex.Message);
+                    }
                 }
             };
             server.Listen(Settings);
@@ -84,7 +86,9 @@ namespace GrabTube
             private void log(string what)
             {
                 if (onLogMessage != null)
+                {
                     onLogMessage(what);
+                }
             }
             public bool ContinueListen = true;
             public TcpListener server = null;
@@ -158,19 +162,22 @@ namespace GrabTube
                     {
                         try
                         {
-                            parlay((TcpClient)c);
+                            parlay(c);
                         }
                         catch (Exception ex)
                         {
                             if (c.Connected)
+                            {
                                 try { c.Close(); }
                                 catch { }
+                            }
+
                             log(ex.Message);
                         }
                     }).Start(c);
                     tcpClientConnected.Set();
                 }
-                catch (SocketException ex)
+                catch (SocketException)
                 {
                     //Console.WriteLine("Error accepting TCP connection: {0}", ex.Message);
 
@@ -191,7 +198,7 @@ namespace GrabTube
             }
             private void parlay(TcpClient clnt)
             {
-                using (var clientStream = clnt.GetStream())
+                using (NetworkStream clientStream = clnt.GetStream())
                 {
                     string strBuffer = string.Empty;
                     List<byte> buffer = new List<byte>();
@@ -236,8 +243,9 @@ namespace GrabTube
                 {
                     this.RequestHandler = RequestHandler;
                 }
-                Action<HttpRequest> RequestHandler = null;
-                HttpRequest request = new HttpRequest();
+
+                private readonly Action<HttpRequest> RequestHandler = null;
+                private readonly HttpRequest request = new HttpRequest();
                 public void OnBody(HttpParser parser, ArraySegment<byte> data)
                 {
                 }
@@ -255,7 +263,9 @@ namespace GrabTube
                 public void OnHeaderValue(HttpParser parser, string value)
                 {
                     if (!string.IsNullOrWhiteSpace(request.Method) && request.Headers.ContainsKey(request.Method))
+                    {
                         request.Headers[request.Method] = value;
+                    }
                 }
                 public void OnMessageBegin(HttpParser parser)
                 {
@@ -263,7 +273,9 @@ namespace GrabTube
                 public void OnMessageEnd(HttpParser parser)
                 {
                     if (RequestHandler != null)
-                        RequestHandler(this.request);
+                    {
+                        RequestHandler(request);
+                    }
                 }
                 public void OnFragment(HttpParser parser, string fragment)
                 {

@@ -9,9 +9,8 @@
 //---------------------------------------------------------------------------
 
 using System;
-using System.IO;
 using System.Diagnostics;
-using System.Collections;
+using System.IO;
 using System.Text;
 
 namespace HTMLConverter
@@ -50,7 +49,7 @@ namespace HTMLConverter
             _nextToken = new StringBuilder(100);
             _nextTokenType = HtmlTokenType.Text;
             // read the first character so we have some value for the NextCharacter property
-            this.GetNextCharacter();
+            GetNextCharacter();
         }
 
         #endregion Constructors
@@ -74,23 +73,23 @@ namespace HTMLConverter
         {
             Debug.Assert(_nextTokenType != HtmlTokenType.EOF);
             _nextToken.Length = 0;
-            if (this.IsAtEndOfStream)
+            if (IsAtEndOfStream)
             {
                 _nextTokenType = HtmlTokenType.EOF;
                 return;
             }
 
-            if (this.IsAtTagStart)
+            if (IsAtTagStart)
             {
-                this.GetNextCharacter();
+                GetNextCharacter();
 
-                if (this.NextCharacter == '/')
+                if (NextCharacter == '/')
                 {
                     _nextToken.Append("</");
                     _nextTokenType = HtmlTokenType.ClosingTagStart;
 
                     // advance
-                    this.GetNextCharacter();
+                    GetNextCharacter();
                     _ignoreNextWhitespace = false; // Whitespaces after closing tags are significant
                 }
                 else
@@ -100,40 +99,40 @@ namespace HTMLConverter
                     _ignoreNextWhitespace = true; // Whitespaces after opening tags are insignificant
                 }
             }
-            else if (this.IsAtDirectiveStart)
+            else if (IsAtDirectiveStart)
             {
                 // either a comment or CDATA
-                this.GetNextCharacter();
+                GetNextCharacter();
                 if (_lookAheadCharacter == '[')
                 {
                     // cdata
-                    this.ReadDynamicContent();
+                    ReadDynamicContent();
                 }
                 else if (_lookAheadCharacter == '-')
                 {
-                    this.ReadComment();
+                    ReadComment();
                 }
                 else
                 {
                     // neither a comment nor cdata, should be something like DOCTYPE
                     // skip till the next tag ender
-                    this.ReadUnknownDirective();
+                    ReadUnknownDirective();
                 }
             }
             else
             {
                 // read text content, unless you encounter a tag
                 _nextTokenType = HtmlTokenType.Text;
-                while (!this.IsAtTagStart && !this.IsAtEndOfStream && !this.IsAtDirectiveStart)
+                while (!IsAtTagStart && !IsAtEndOfStream && !IsAtDirectiveStart)
                 {
-                    if (this.NextCharacter == '<' && !this.IsNextCharacterEntity && _lookAheadCharacter == '?')
+                    if (NextCharacter == '<' && !IsNextCharacterEntity && _lookAheadCharacter == '?')
                     {
                         // ignore processing directive
-                        this.SkipProcessingDirective();
+                        SkipProcessingDirective();
                     }
                     else
                     {
-                        if (this.NextCharacter <= ' ')
+                        if (NextCharacter <= ' ')
                         {
                             //  Respect xml:preserve or its equivalents for whitespace processing
                             if (_ignoreNextWhitespace)
@@ -149,10 +148,10 @@ namespace HTMLConverter
                         }
                         else
                         {
-                            _nextToken.Append(this.NextCharacter);
+                            _nextToken.Append(NextCharacter);
                             _ignoreNextWhitespace = false;
                         }
-                        this.GetNextCharacter();
+                        GetNextCharacter();
                     }
                 }
             }
@@ -165,32 +164,32 @@ namespace HTMLConverter
         internal void GetNextTagToken()
         {
             _nextToken.Length = 0;
-            if (this.IsAtEndOfStream)
+            if (IsAtEndOfStream)
             {
                 _nextTokenType = HtmlTokenType.EOF;
                 return;
             }
 
-            this.SkipWhiteSpace();
+            SkipWhiteSpace();
 
-            if (this.NextCharacter == '>' && !this.IsNextCharacterEntity)
+            if (NextCharacter == '>' && !IsNextCharacterEntity)
             {
                 // &gt; should not end a tag, so make sure it's not an entity
                 _nextTokenType = HtmlTokenType.TagEnd;
                 _nextToken.Append('>');
-                this.GetNextCharacter();
+                GetNextCharacter();
                 // Note: _ignoreNextWhitespace must be set appropriately on tag start processing
             }
-            else if (this.NextCharacter == '/' && _lookAheadCharacter == '>')
+            else if (NextCharacter == '/' && _lookAheadCharacter == '>')
             {
                 // could be start of closing of empty tag
                 _nextTokenType = HtmlTokenType.EmptyTagEnd;
                 _nextToken.Append("/>");
-                this.GetNextCharacter();
-                this.GetNextCharacter();
+                GetNextCharacter();
+                GetNextCharacter();
                 _ignoreNextWhitespace = false; // Whitespace after no-scope tags are sifnificant
             }
-            else if (IsGoodForNameStart(this.NextCharacter))
+            else if (IsGoodForNameStart(NextCharacter))
             {
                 _nextTokenType = HtmlTokenType.Name;
 
@@ -200,18 +199,18 @@ namespace HTMLConverter
                 // just stop and return whatever is in the token
                 // if the parser is not expecting end of file after this it will call
                 // the get next token function and throw an exception
-                while (IsGoodForName(this.NextCharacter) && !this.IsAtEndOfStream)
+                while (IsGoodForName(NextCharacter) && !IsAtEndOfStream)
                 {
-                    _nextToken.Append(this.NextCharacter);
-                    this.GetNextCharacter();
+                    _nextToken.Append(NextCharacter);
+                    GetNextCharacter();
                 }
             }
             else
             {
                 // Unexpected type of token for a tag. Reprot one character as Atom, expecting that HtmlParser will ignore it.
                 _nextTokenType = HtmlTokenType.Atom;
-                _nextToken.Append(this.NextCharacter);
-                this.GetNextCharacter();
+                _nextToken.Append(NextCharacter);
+                GetNextCharacter();
             }
         }
 
@@ -228,12 +227,12 @@ namespace HTMLConverter
             _nextToken.Append('=');
             _nextTokenType = HtmlTokenType.EqualSign;
 
-            this.SkipWhiteSpace();
+            SkipWhiteSpace();
 
-            if (this.NextCharacter == '=')
+            if (NextCharacter == '=')
             {
                 // '=' is not in the list of entities, so no need to check for entities here
-                this.GetNextCharacter();
+                GetNextCharacter();
             }
         }
 
@@ -247,24 +246,24 @@ namespace HTMLConverter
             Debug.Assert(_nextTokenType != HtmlTokenType.EOF);
             _nextToken.Length = 0;
 
-            this.SkipWhiteSpace();
+            SkipWhiteSpace();
 
             _nextTokenType = HtmlTokenType.Atom;
 
-            if ((this.NextCharacter == '\'' || this.NextCharacter == '"') && !this.IsNextCharacterEntity)
+            if ((NextCharacter == '\'' || NextCharacter == '"') && !IsNextCharacterEntity)
             {
-                char startingQuote = this.NextCharacter;
-                this.GetNextCharacter();
+                char startingQuote = NextCharacter;
+                GetNextCharacter();
 
                 // Consume all characters between quotes
-                while (!(this.NextCharacter == startingQuote && !this.IsNextCharacterEntity) && !this.IsAtEndOfStream)
+                while (!(NextCharacter == startingQuote && !IsNextCharacterEntity) && !IsAtEndOfStream)
                 {
-                    _nextToken.Append(this.NextCharacter);
-                    this.GetNextCharacter();
+                    _nextToken.Append(NextCharacter);
+                    GetNextCharacter();
                 }
-                if (this.NextCharacter == startingQuote)
+                if (NextCharacter == startingQuote)
                 {
-                    this.GetNextCharacter();
+                    GetNextCharacter();
                 }
 
                 // complete the quoted value
@@ -279,10 +278,10 @@ namespace HTMLConverter
             }
             else
             {
-                while (!this.IsAtEndOfStream && !Char.IsWhiteSpace(this.NextCharacter) && this.NextCharacter != '>')
+                while (!IsAtEndOfStream && !char.IsWhiteSpace(NextCharacter) && NextCharacter != '>')
                 {
-                    _nextToken.Append(this.NextCharacter);
-                    this.GetNextCharacter();
+                    _nextToken.Append(NextCharacter);
+                    GetNextCharacter();
                 }
             }
         }
@@ -297,21 +296,9 @@ namespace HTMLConverter
 
         #region Internal Properties
 
-        internal HtmlTokenType NextTokenType
-        {
-            get
-            {
-                return _nextTokenType;
-            }
-        }
+        internal HtmlTokenType NextTokenType => _nextTokenType;
 
-        internal string NextToken
-        {
-            get
-            {
-                return _nextToken.ToString();
-            }
-        }
+        internal string NextToken => _nextToken.ToString();
 
         #endregion Internal Properties
 
@@ -346,7 +333,7 @@ namespace HTMLConverter
             // next character not an entity as of now
             _isNextCharacterEntity = false;
 
-            this.ReadLookAheadCharacter();
+            ReadLookAheadCharacter();
 
             if (_nextCharacter == '&')
             {
@@ -355,18 +342,18 @@ namespace HTMLConverter
                     // numeric entity - parse digits - &#DDDDD;
                     int entityCode;
                     entityCode = 0;
-                    this.ReadLookAheadCharacter();
+                    ReadLookAheadCharacter();
 
                     // largest numeric entity is 7 characters
-                    for (int i = 0; i < 7 && Char.IsDigit(_lookAheadCharacter); i++)
+                    for (int i = 0; i < 7 && char.IsDigit(_lookAheadCharacter); i++)
                     {
-                        entityCode = 10 * entityCode + (_lookAheadCharacterCode - (int)'0');
-                        this.ReadLookAheadCharacter();
+                        entityCode = 10 * entityCode + (_lookAheadCharacterCode - '0');
+                        ReadLookAheadCharacter();
                     }
                     if (_lookAheadCharacter == ';')
                     {
                         // correct format - advance
-                        this.ReadLookAheadCharacter();
+                        ReadLookAheadCharacter();
                         _nextCharacterCode = entityCode;
 
                         // if this is out of range it will set the character to '?'
@@ -381,30 +368,30 @@ namespace HTMLConverter
                         // we would have eaten up some digits
                         _nextCharacter = _lookAheadCharacter;
                         _nextCharacterCode = _lookAheadCharacterCode;
-                        this.ReadLookAheadCharacter();
+                        ReadLookAheadCharacter();
                         _isNextCharacterEntity = false;
                     }
                 }
-                else if (Char.IsLetter(_lookAheadCharacter))
+                else if (char.IsLetter(_lookAheadCharacter))
                 {
                     // entity is written as a string
                     string entity = "";
 
                     // maximum length of string entities is 10 characters
-                    for (int i = 0; i < 10 && (Char.IsLetter(_lookAheadCharacter) || Char.IsDigit(_lookAheadCharacter)); i++)
+                    for (int i = 0; i < 10 && (char.IsLetter(_lookAheadCharacter) || char.IsDigit(_lookAheadCharacter)); i++)
                     {
                         entity += _lookAheadCharacter;
-                        this.ReadLookAheadCharacter();
+                        ReadLookAheadCharacter();
                     }
                     if (_lookAheadCharacter == ';')
                     {
                         // advance
-                        this.ReadLookAheadCharacter();
+                        ReadLookAheadCharacter();
 
                         if (HtmlSchema.IsEntity(entity))
                         {
                             _nextCharacter = HtmlSchema.EntityCharacterValue(entity);
-                            _nextCharacterCode = (int)_nextCharacter;
+                            _nextCharacterCode = _nextCharacter;
                             _isNextCharacterEntity = true;
                         }
                         else
@@ -413,7 +400,7 @@ namespace HTMLConverter
                             // move on to the next character
                             _nextCharacter = _lookAheadCharacter;
                             _nextCharacterCode = _lookAheadCharacterCode;
-                            this.ReadLookAheadCharacter();
+                            ReadLookAheadCharacter();
 
                             // not an entity
                             _isNextCharacterEntity = false;
@@ -424,7 +411,7 @@ namespace HTMLConverter
                         // skip whatever we read after the ampersand
                         // set next character and move on
                         _nextCharacter = _lookAheadCharacter;
-                        this.ReadLookAheadCharacter();
+                        ReadLookAheadCharacter();
                         _isNextCharacterEntity = false;
                     }
                 }
@@ -453,41 +440,41 @@ namespace HTMLConverter
             {
                 if (_nextCharacter == '<' && (_lookAheadCharacter == '?' || _lookAheadCharacter == '!'))
                 {
-                    this.GetNextCharacter();
+                    GetNextCharacter();
 
                     if (_lookAheadCharacter == '[')
                     {
                         // Skip CDATA block and DTDs(?)
-                        while (!this.IsAtEndOfStream && !(_previousCharacter == ']' && _nextCharacter == ']' && _lookAheadCharacter == '>'))
+                        while (!IsAtEndOfStream && !(_previousCharacter == ']' && _nextCharacter == ']' && _lookAheadCharacter == '>'))
                         {
-                            this.GetNextCharacter();
+                            GetNextCharacter();
                         }
                         if (_nextCharacter == '>')
                         {
-                            this.GetNextCharacter();
+                            GetNextCharacter();
                         }
                     }
                     else
                     {
                         // Skip processing instruction, comments
-                        while (!this.IsAtEndOfStream && _nextCharacter != '>')
+                        while (!IsAtEndOfStream && _nextCharacter != '>')
                         {
-                            this.GetNextCharacter();
+                            GetNextCharacter();
                         }
                         if (_nextCharacter == '>')
                         {
-                            this.GetNextCharacter();
+                            GetNextCharacter();
                         }
                     }
                 }
 
 
-                if (!Char.IsWhiteSpace(this.NextCharacter))
+                if (!char.IsWhiteSpace(NextCharacter))
                 {
                     break;
                 }
 
-                this.GetNextCharacter();
+                GetNextCharacter();
             }
         }
 
@@ -504,7 +491,7 @@ namespace HTMLConverter
         /// </returns>
         private bool IsGoodForNameStart(char character)
         {
-            return character == '_' || Char.IsLetter(character);
+            return character == '_' || char.IsLetter(character);
         }
 
         /// <summary>
@@ -522,13 +509,13 @@ namespace HTMLConverter
         {
             // we are not concerned with escaped characters in names
             // we assume that character entities are allowed as part of a name
-            return 
-                this.IsGoodForNameStart(character) || 
-                character == '.' || 
-                character == '-' || 
+            return
+                IsGoodForNameStart(character) ||
+                character == '.' ||
+                character == '-' ||
                 character == ':' ||
-                Char.IsDigit(character) || 
-                IsCombiningCharacter(character) || 
+                char.IsDigit(character) ||
+                IsCombiningCharacter(character) ||
                 IsExtender(character);
         }
 
@@ -579,28 +566,28 @@ namespace HTMLConverter
             _nextToken.Length = 0;
 
             // advance twice, once to get the lookahead character and then to reach the start of the cdata
-            this.GetNextCharacter();
-            this.GetNextCharacter();
-            
+            GetNextCharacter();
+            GetNextCharacter();
+
             // NOTE: 10/12/2004: modified this function to check when called if's reading CDATA or something else
             // some directives may start with a <![ and then have some data and they will just end with a ]>
             // this function is modified to stop at the sequence ]> and not ]]>
             // this means that CDATA and anything else expressed in their own set of [] within the <! [...]>
             // directive cannot contain a ]> sequence. However it is doubtful that cdata could contain such
             // sequence anyway, it probably stops at the first ]
-            while (!(_nextCharacter == ']' && _lookAheadCharacter == '>') && !this.IsAtEndOfStream)
+            while (!(_nextCharacter == ']' && _lookAheadCharacter == '>') && !IsAtEndOfStream)
             {
                 // advance
-                this.GetNextCharacter();
+                GetNextCharacter();
             }
 
-            if (!this.IsAtEndOfStream)
+            if (!IsAtEndOfStream)
             {
                 // advance, first to the last >
-                this.GetNextCharacter();
+                GetNextCharacter();
 
                 // then advance past it to the next character after processing directive
-                this.GetNextCharacter();
+                GetNextCharacter();
             }
         }
 
@@ -620,26 +607,26 @@ namespace HTMLConverter
             _nextToken.Length = 0;
 
             // advance to the next character, so that to be at the start of comment value
-            this.GetNextCharacter(); // get first '-'
-            this.GetNextCharacter(); // get second '-'
-            this.GetNextCharacter(); // get first character of comment content
- 
+            GetNextCharacter(); // get first '-'
+            GetNextCharacter(); // get second '-'
+            GetNextCharacter(); // get first character of comment content
+
             while (true)
             {
                 // Read text until end of comment
                 // Note that in many actual html pages comments end with "!>" (while xml standard is "-->")
-                while (!this.IsAtEndOfStream && !(_nextCharacter == '-' && _lookAheadCharacter == '-' || _nextCharacter == '!' && _lookAheadCharacter == '>'))
+                while (!IsAtEndOfStream && !(_nextCharacter == '-' && _lookAheadCharacter == '-' || _nextCharacter == '!' && _lookAheadCharacter == '>'))
                 {
-                    _nextToken.Append(this.NextCharacter);
-                    this.GetNextCharacter();
+                    _nextToken.Append(NextCharacter);
+                    GetNextCharacter();
                 }
 
                 // Finish comment reading
-                this.GetNextCharacter();
+                GetNextCharacter();
                 if (_previousCharacter == '-' && _nextCharacter == '-' && _lookAheadCharacter == '>')
                 {
                     // Standard comment end. Eat it and exit the loop
-                    this.GetNextCharacter(); // get '>'
+                    GetNextCharacter(); // get '>'
                     break;
                 }
                 else if (_previousCharacter == '!' && _nextCharacter == '>')
@@ -658,7 +645,7 @@ namespace HTMLConverter
             // Read end of comment combination
             if (_nextCharacter == '>')
             {
-                this.GetNextCharacter();
+                GetNextCharacter();
             }
         }
 
@@ -677,18 +664,18 @@ namespace HTMLConverter
             _nextToken.Length = 0;
 
             // advance to the next character
-            this.GetNextCharacter();
+            GetNextCharacter();
 
             // skip to the first tag end we find
-            while (!(_nextCharacter == '>' && !IsNextCharacterEntity) && !this.IsAtEndOfStream)
+            while (!(_nextCharacter == '>' && !IsNextCharacterEntity) && !IsAtEndOfStream)
             {
-                this.GetNextCharacter();
+                GetNextCharacter();
             }
 
-            if (!this.IsAtEndOfStream)
+            if (!IsAtEndOfStream)
             {
                 // advance past the tag end
-                this.GetNextCharacter();
+                GetNextCharacter();
             }
         }
 
@@ -703,24 +690,24 @@ namespace HTMLConverter
             Debug.Assert(_nextCharacter == '<' && _lookAheadCharacter == '?');
 
             // advance twice, once to get the lookahead character and then to reach the start of the drective
-            this.GetNextCharacter();
-            this.GetNextCharacter();
+            GetNextCharacter();
+            GetNextCharacter();
 
-            while (!((_nextCharacter == '?' || _nextCharacter == '/') && _lookAheadCharacter == '>') && !this.IsAtEndOfStream)
+            while (!((_nextCharacter == '?' || _nextCharacter == '/') && _lookAheadCharacter == '>') && !IsAtEndOfStream)
             {
                 // advance
                 // we don't need to check for entities here because '?' is not an entity
                 // and even though > is an entity there is no entity processing when reading lookahead character
-                this.GetNextCharacter();
+                GetNextCharacter();
             }
 
-            if (!this.IsAtEndOfStream)
+            if (!IsAtEndOfStream)
             {
                 // advance, first to the last >
-                this.GetNextCharacter();
+                GetNextCharacter();
 
                 // then advance past it to the next character after processing directive
-                this.GetNextCharacter();
+                GetNextCharacter();
             }
         }
 
@@ -734,55 +721,17 @@ namespace HTMLConverter
 
         #region Private Properties
 
-        private char NextCharacter
-        {
-            get
-            {
-                return _nextCharacter;
-            }
-        }
+        private char NextCharacter => _nextCharacter;
 
-        private bool IsAtEndOfStream
-        {
-            get
-            {
-                return _nextCharacterCode == -1;
-            }
-        }
+        private bool IsAtEndOfStream => _nextCharacterCode == -1;
 
-        private bool IsAtTagStart
-        {
-            get
-            {
-                return _nextCharacter == '<' && (_lookAheadCharacter == '/' || IsGoodForNameStart(_lookAheadCharacter)) && !_isNextCharacterEntity;
-            }
-        }
+        private bool IsAtTagStart => _nextCharacter == '<' && (_lookAheadCharacter == '/' || IsGoodForNameStart(_lookAheadCharacter)) && !_isNextCharacterEntity;
 
-        private bool IsAtTagEnd
-        {
-            // check if at end of empty tag or regular tag
-            get
-            {
-                return (_nextCharacter == '>' || (_nextCharacter == '/' && _lookAheadCharacter == '>')) && !_isNextCharacterEntity;
-            }
-        }
+        private bool IsAtTagEnd => (_nextCharacter == '>' || (_nextCharacter == '/' && _lookAheadCharacter == '>')) && !_isNextCharacterEntity;
 
-        private bool IsAtDirectiveStart
-        {
-            get
-            {
-                return (_nextCharacter == '<' && _lookAheadCharacter == '!' && !this.IsNextCharacterEntity);
-            }
-        }
+        private bool IsAtDirectiveStart => (_nextCharacter == '<' && _lookAheadCharacter == '!' && !IsNextCharacterEntity);
 
-        private bool IsNextCharacterEntity
-        {
-            // check if next character is an entity
-            get
-            {
-                return _isNextCharacterEntity;
-            }
-        }
+        private bool IsNextCharacterEntity => _isNextCharacterEntity;
 
         #endregion Private Properties
 
@@ -795,7 +744,7 @@ namespace HTMLConverter
         #region Private Fields
 
         // string reader which will move over input text
-        private StringReader _inputStringReader;
+        private readonly StringReader _inputStringReader;
         // next character code read from input that is not yet part of any token
         // and the character it represents
         private int _nextCharacterCode;
@@ -807,8 +756,8 @@ namespace HTMLConverter
         private bool _isNextCharacterEntity;
 
         // store token and type in local variables before copying them to output parameters
-        StringBuilder _nextToken;
-        HtmlTokenType _nextTokenType;
+        private readonly StringBuilder _nextToken;
+        private HtmlTokenType _nextTokenType;
 
         #endregion Private Fields
     }

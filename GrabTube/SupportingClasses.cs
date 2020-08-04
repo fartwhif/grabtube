@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GrabTube.ViewModels;
+using HtmlAgilityPack;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data.SQLite;
@@ -8,7 +10,6 @@ using System.Linq;
 using System.Net;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -18,8 +19,6 @@ using System.Web;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using GrabTube.ViewModels;
-using HtmlAgilityPack;
 using WatiN.Core;
 using YoutubeExplode.Videos;
 using YoutubeExplode.Videos.Streams;
@@ -645,7 +644,24 @@ namespace GrabTube
             //}
             return false;
         }
-        public static bool DownloadThumbnail(string fpMediaCoverArt, string urlFallback, string vid)
+        public static bool DownloadFileFromURL(string filePath, string url)
+        {
+            bool ret = false;
+            if (!string.IsNullOrWhiteSpace(url) && !string.IsNullOrWhiteSpace(filePath))
+            {
+                try
+                {
+                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(url, filePath); }
+                    if (File.Exists(filePath))
+                    {
+                        ret = true;
+                    }
+                }
+                catch { return false; }
+            }
+            return ret;
+        }
+        public static bool DownloadThumbnail(string filePath, string urlFallback, string vid)
         {
             bool ret = false;
 
@@ -654,8 +670,8 @@ namespace GrabTube
                 string mcafe = System.IO.Path.GetExtension(urlFallback);
                 try
                 {
-                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlFallback, fpMediaCoverArt); }
-                    if (File.Exists(fpMediaCoverArt))
+                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlFallback, filePath); }
+                    if (File.Exists(filePath))
                     {
                         ret = true;
                     }
@@ -667,8 +683,8 @@ namespace GrabTube
                 string urlThumb = GetThumbUrlFromId(vid, THUMB_QUALITY.hqdefault);
                 try
                 {
-                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlThumb, fpMediaCoverArt); }
-                    if (File.Exists(fpMediaCoverArt))
+                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlThumb, filePath); }
+                    if (File.Exists(filePath))
                     {
                         ret = true;
                     }
@@ -700,9 +716,9 @@ namespace GrabTube
 
             public class Pass
             {
-                public IVideoStreamInfo video {get;set;}
-            public IAudioStreamInfo audio{get;set;}
-               // public IStream media { get; set; }
+                public IVideoStreamInfo video { get; set; }
+                public IAudioStreamInfo audio { get; set; }
+                // public IStream media { get; set; }
                 public bool KeepVideo { get; set; }
                 public bool KeepAudio { get; set; }
                 public bool ConvertVideo { get; set; }
@@ -711,8 +727,8 @@ namespace GrabTube
 
             public List<Pass> GetStrategy()
             {
-                var vidType = GetVideoType(BestVid);
-                var audType = GetAudioType(BestAud);
+                VideoType vidType = GetVideoType(BestVid);
+                AudioType audType = GetAudioType(BestAud);
                 List<Pass> passes = new List<Pass>
                 {
                     new Pass()
@@ -736,7 +752,7 @@ namespace GrabTube
                 //    || vidType == VideoType.Vp8
                 //    || vidType == VideoType.Vp9
                 //    || vidType == VideoType.WebM 
-                    
+
                 //    && vidType != VideoType.H264 && audType == AudioType.Aac)
 
                 //    convertAud = true;
@@ -748,13 +764,13 @@ namespace GrabTube
                 //    convertAud = true;
 
                 passes.Add(new Pass()
-                    {
-                        audio = BestAud,
-                        ConvertAudio = true, // audType != AudioType.Aac && audType != AudioType.Opus,
-                        KeepAudio = true,
-                        KeepVideo = false,
-                    });;
-               // }
+                {
+                    audio = BestAud,
+                    ConvertAudio = true, // audType != AudioType.Aac && audType != AudioType.Opus,
+                    KeepAudio = true,
+                    KeepVideo = false,
+                }); ;
+                // }
 
                 return passes;
             }
@@ -839,19 +855,22 @@ namespace GrabTube
         /// <value>The audio extension, or <c>null</c> if the audio extension is unknown.</value>
         public static string AudioExtension(AudioType info)
         {
-                switch (info)
-                {
-                    case AudioType.aac:
-                        return ".aac";
-                    case AudioType.mp3:
-                        return ".mp3";
-                    case AudioType.vorbis:
-                        return ".ogg";
-                    case AudioType.opus:
-                        return ".opus";
-                }
-
-                return null;
+            switch (info)
+            {
+                case AudioType.aac:
+                    return ".aac";
+                case AudioType.mp3:
+                    return ".mp3";
+                case AudioType.vorbis:
+                    return ".ogg";
+                case AudioType.opus:
+                    return ".opus";
+                case AudioType.mp4a:
+                    return ".aac";
+            }
+            Debugger.Break();
+            return null;
+            //throw new Exception($"unknown audio type: {info}");
         }
 
         /// <summary>
@@ -860,37 +879,37 @@ namespace GrabTube
         /// <value>The video extension, or <c>null</c> if the video extension is unknown.</value>
         public static string VideoExtension(VideoType type)
         {
-                switch (type)
-                {
-                    case VideoType.av1:
-                        return ".mkv";
+            switch (type)
+            {
+                case VideoType.av1:
+                    return ".mkv";
 
-                    case VideoType.h264:
-                        return ".mp4";
+                case VideoType.h264:
+                    return ".mp4";
 
-                    case VideoType.vp8:
-                        return ".mkv";
+                case VideoType.vp8:
+                    return ".mkv";
 
-                    case VideoType.vp9:
-                        return ".mkv";
+                case VideoType.vp9:
+                    return ".mkv";
 
-                    case VideoType.unknown:
-                        return ".mkv";
+                case VideoType.unknown:
+                    return ".mkv";
 
-                    case VideoType.mp4:
-                        return ".mp4";
+                case VideoType.mp4:
+                    return ".mp4";
 
-                    case VideoType.mobile:
-                        return ".3gp";
+                case VideoType.mobile:
+                    return ".3gp";
 
-                    case VideoType.flash:
-                        return ".flv";
+                case VideoType.flash:
+                    return ".flv";
 
-                    case VideoType.webm:
-                        return ".webm";
-                }
+                case VideoType.webm:
+                    return ".webm";
+            }
 
-                return null;
+            return null;
         }
 
         //private static RebuildMedia GetBestWithFallback(IEnumerable<Video> infors)
@@ -981,18 +1000,35 @@ namespace GrabTube
         {
             //DownloadResults results = new DownloadResults();
 
-            ExplodingDownloader downloader = new ExplodingDownloader(YTEGlobal.ExplodeClient);
-            downloader.Query = url;
+            ExplodingDownloader downloader = new ExplodingDownloader(YTEGlobal.ExplodeClient)
+            {
+                Query = url
+            };
 
             await downloader.PullData();
 
-            var metadata = downloader.Video;
+            Video metadata = downloader.Video;
 
             results.info = metadata;
-       
 
-            var bestVideo = downloader.VideoOnlyStreamInfos.WithHighestVideoQuality();
-            
+
+            IVideoStreamInfo bestVideo = downloader.VideoOnlyStreamInfos.WithHighestVideoQuality();
+
+            IEnumerable<VideoOnlyStreamInfo> besties = downloader.VideoOnlyStreamInfos.Where(k => k.VideoQuality == bestVideo.VideoQuality);
+
+
+            VideoOnlyStreamInfo zVp9 = besties.FirstOrDefault(k => k.VideoCodec == "vp9" && bestVideo.VideoCodec.StartsWith("avc1"));
+            if (zVp9 != null)
+            {
+                bestVideo = zVp9;
+            }
+
+            VideoOnlyStreamInfo zAv1 = besties.FirstOrDefault(k => k.VideoCodec == "av1" && (bestVideo.VideoCodec.StartsWith("vp9") || bestVideo.VideoCodec.StartsWith("avc1")));
+            if (zAv1 != null)
+            {
+                bestVideo = zAv1;
+            }
+
             if (bestVideo == null)
             {
                 //TODO: maybe try some others?
@@ -1000,36 +1036,35 @@ namespace GrabTube
                 return results;
             }
 
-            var bestAudio = downloader.AudioOnlyStreamInfos.WithHighestBitrate();
+            IStreamInfo bestAudio = downloader.AudioOnlyStreamInfos.WithHighestBitrate();
 
+            if (bestAudio != null)
+            {
+
+                if (AudioExtension(GetAudioType((IAudioStreamInfo)bestAudio)) != ".aac" && VideoExtension(GetVideoType(bestVideo)) == ".mp4")
+                {
+                    AudioOnlyStreamInfo g = downloader.AudioOnlyStreamInfos.Where(k => k.AudioCodec == "aac").OrderBy(k => k.Bitrate).FirstOrDefault();
+                    if (g != null)
+                    {
+                        bestAudio = g;
+                    }
+                }
+            }
             if (bestAudio == null)
             {
                 //TODO: maybe try some others?
                 results.Success = false;
                 return results;
             }
-
-         
-
-
-            //// Set up progress handler
-            //double Progress = 0;
-            //bool cancel
-            //var progressHandler = new Progress<double>(p => progress(  Progress = p);
-
-            //// Download to file
-            //await _youtube.Videos.Streams.DownloadAsync(streamInfo, filePath, progressHandler);
-
-            bool fallingBack = true;
             //IEnumerable<Video> videoInfos = DownloadUrlResolver.GetDownloadUrls(url);
             //List<Video> blacklist = new List<Video>();
-           // while (fallingBack)
-           // {
-                //IEnumerable<Video> infosAvail = videoInfos.Except(blacklist);
-                //if (infosAvail.Count() < 1)
-                //{
-                //    break;
-                //}
+            // while (fallingBack)
+            // {
+            //IEnumerable<Video> infosAvail = videoInfos.Except(blacklist);
+            //if (infosAvail.Count() < 1)
+            //{
+            //    break;
+            //}
 
             //RebuildMedia rm = GetBestWithFallback(infosAvail);
             RebuildMedia rm = new RebuildMedia
@@ -1037,40 +1072,54 @@ namespace GrabTube
                 BestAud = (IAudioStreamInfo)bestAudio,
                 BestVid = bestVideo
             };
-            
+
             if (rm == null)
-                {
-                    throw new Exception($"problem downloading {url}");
-                }
+            {
+                throw new Exception($"problem downloading {url}");
+            }
 
-                List<RebuildMedia.Pass> strat = rm.GetStrategy();
+            List<RebuildMedia.Pass> strat = rm.GetStrategy();
 
-                if (strat.Count > 1 && strat[0].KeepAudio)
-                {
-                    throw new Exception("problem");
-                }
+            //keep the video and convert the audio
 
-                if (strat.Count > 1 && !strat[0].KeepAudio && !strat[1].KeepAudio)
-                {
-                    throw new Exception("could not find audio download");
-                }
+            strat[0].KeepAudio = false;
+            strat[1].KeepAudio = true;
 
-                if (strat.Count > 1 && !strat[0].KeepVideo && !strat[1].KeepVideo)
-                {
-                    throw new Exception("could not find video download");
-                }
+            strat[0].ConvertVideo = false;
+            strat[1].ConvertVideo = false;
 
-                if (strat.Count == 1 && !strat[0].KeepVideo)
-                {
-                    throw new Exception("could not find video download");
-                }
+            strat[0].ConvertAudio = false;
+            strat[1].ConvertAudio = true;
 
-                if (strat.Count == 1 && !strat[0].KeepAudio)
-                {
-                    throw new Exception("could not find audio download");
-                }
+            strat[0].KeepVideo = true;
+            strat[1].KeepVideo = false;
 
-                //info = strat[0].media;
+            if (strat.Count > 1 && strat[0].KeepAudio)
+            {
+                throw new Exception("problem");
+            }
+
+            if (strat.Count > 1 && !strat[0].KeepAudio && !strat[1].KeepAudio)
+            {
+                throw new Exception("could not find audio download");
+            }
+
+            if (strat.Count > 1 && !strat[0].KeepVideo && !strat[1].KeepVideo)
+            {
+                throw new Exception("could not find video download");
+            }
+
+            if (strat.Count == 1 && !strat[0].KeepVideo)
+            {
+                throw new Exception("could not find video download");
+            }
+
+            if (strat.Count == 1 && !strat[0].KeepAudio)
+            {
+                throw new Exception("could not find audio download");
+            }
+
+            //info = strat[0].media;
 
             //bestVideo = GetBestVideo(videoInfos);
             //var bestAudio = GetBestAudio(videoInfos);
@@ -1078,124 +1127,150 @@ namespace GrabTube
             //if (bestVideo.AudioBitrate == 0 && bestAudio.AudioBitrate == 0)
             //    return false;//can't find the audio?
 
-            var srcVidTyp = GetVideoType((IVideoStreamInfo)strat[0].video);
-            var srcAudTyp = GetAudioType((IAudioStreamInfo)strat[1].audio);
+            VideoType srcVidTyp = GetVideoType(strat[0].video);
+            AudioType srcAudTyp = GetAudioType(strat[1].audio);
             string mediaTitle = MakeValidFileName(metadata, url);
-            var fpVidSrc = System.IO.Path.Combine(savePath, mediaTitle + "vidsrc" + VideoExtension(srcVidTyp));
+            string fpVidSrc = System.IO.Path.Combine(savePath, mediaTitle + "vidsrc" + VideoExtension(srcVidTyp));
 
             results.fpVidSrc = fpVidSrc;
 
 
 
-                string basePth = System.IO.Path.Combine(savePath, mediaTitle);
-                string vidPath = fpVidSrc;
-                string vidExtr = basePth + "extractedVid" + VideoExtension(srcVidTyp);
-                string vidCvt = basePth + "convertedVid.mp4";
-                string audExtr = basePth + "extractedAud" + AudioExtension(srcAudTyp);
-                string audCvt = basePth + "extractedConvertedAud.aac";
+            string basePth = Path.Combine(savePath, mediaTitle);
+            string vidPath = fpVidSrc;
+            string vidExtr = basePth + "extractedVid" + VideoExtension(srcVidTyp);
+            string vidCvt = basePth + "convertedVid.mp4";
+            string audExtr = basePth + "extractedAud" + AudioExtension(srcAudTyp);
+            bool rAudCvt = VideoExtension(srcVidTyp) == ".mp4" && AudioExtension(srcAudTyp) != ".aac";
+            string rAudExt = rAudCvt ? ".aac" : AudioExtension(srcAudTyp);
+            string audCvt = $"{basePth}extractedConvertedAud{rAudExt}";
+            strat[1].ConvertAudio = rAudCvt;
 
-                string cap = basePth + ".vtt";
 
-        
+            string cap = basePth + ".vtt";
+
+
             string capSrt = basePth + ".srt";
 
-                //var _fpVid = basePth + "audsrc" + bestAudio.VideoExtension;
-            
+            //var _fpVid = basePth + "auds rc" + bestAudio.VideoExtension;
 
-                string fnlExt = (strat.Count > 1 && strat[0].ConvertVideo) ? ".mp4" : VideoExtension(srcVidTyp);
 
-                string comb = $"{basePth}combined{fnlExt}";
-                string fnl = $"{basePth}{fnlExt}";
-             var   fpMediaCoverArt = $"{basePth}.jpg";
-                string vid = "";
+            string fnlExt = VideoExtension(srcVidTyp);
 
-                if (File.Exists(vidExtr))
-                {
-                    File.Delete(vidExtr);
-                }
+            string comb = $"{basePth}combined{fnlExt}";
+            string fnl = $"{basePth}{fnlExt}";
+            //string fpMediaCoverArt = $"{basePth}.jpg";
+            string vid = "";
+            string fnlCC = null;
 
-                if (File.Exists(vidCvt))
-                {
-                    File.Delete(vidCvt);
-                }
+            if (File.Exists(vidExtr))
+            {
+                File.Delete(vidExtr);
+            }
 
-                if (File.Exists(audExtr))
-                {
-                    File.Delete(audExtr);
-                }
+            if (File.Exists(vidCvt))
+            {
+                File.Delete(vidCvt);
+            }
 
-                if (File.Exists(audCvt))
-                {
-                    File.Delete(audCvt);
-                }
+            if (File.Exists(audExtr))
+            {
+                File.Delete(audExtr);
+            }
 
-                if (File.Exists(comb))
-                {
-                    File.Delete(comb);
-                }
+            if (File.Exists(audCvt))
+            {
+                File.Delete(audCvt);
+            }
 
-                if (!GetVideoIdFromUrl(url, ref vid))
-                {
-                    vid = url;
-                }
+            if (File.Exists(comb))
+            {
+                File.Delete(comb);
+            }
 
-            var thumbs = new string[] {
+            if (!GetVideoIdFromUrl(url, ref vid))
+            {
+                vid = url;
+            }
+
+            string[] thumbs = new string[] {
                  metadata.Thumbnails.MaxResUrl,
                  metadata.Thumbnails.HighResUrl,
                  metadata.Thumbnails.MediumResUrl,
                  metadata.Thumbnails.StandardResUrl,
                  metadata.Thumbnails.LowResUrl,
                 };
-            var bestThumb = thumbs.FirstOrDefault(k => !string.IsNullOrWhiteSpace(k));
-
-            if (bestThumb != null) {
-                if (!DownloadThumbnail(fpMediaCoverArt,  bestThumb, vid))
+            for (int i = 0; i < thumbs.Length; i++)
+            {
+                if (DownloadFileFromURL($"{basePth}.jpg", thumbs[i]))
                 {
-                    fpMediaCoverArt = "";
+                    results.fpMediaCoverArt = $"{basePth}.jpg";
+                    break;
                 }
             }
-            results.fpMediaCoverArt = fpMediaCoverArt;
-                //if (strat[0].media.ExplodeCC?.Any() ?? false)
-                //{
-                //    if (!File.Exists(cap) && !File.Exists(capSrt))
-                //    {
-                //        DownloadThumbnail(cap, strat[0].media.ExplodeCC.FirstOrDefault()?.Url, null);
-                //        if (File.Exists(cap))
-                //        {
-                //            try
-                //            {
-                //                SRTConvert.ConvertTTMLToSRT(cap, capSrt);
-                //                File.Delete(cap);
-                //            }
-                //            catch { }
-                //        }
-                //    }
-                //    else
-                //    {
-                //        if (!File.Exists(capSrt))
-                //        {
-                //            try
-                //            {
-                //                SRTConvert.ConvertTTMLToSRT(cap, capSrt);
-                //                File.Delete(cap);
-                //            }
-                //            catch { }
-                //        }
-                //    }
-                //}
-                if (File.Exists(fpVidSrc))
+            if (!File.Exists(capSrt))
+            {
+                if (downloader.ClosedCaptionTrackInfos != null && downloader.ClosedCaptionTrackInfos.Count > 0)
                 {
-                    FileInfo fi = new FileInfo(fpVidSrc);
-                    if (fi.Length != bestVideo.Size.TotalBytes)
+                    IEnumerable<YoutubeExplode.Videos.ClosedCaptions.ClosedCaptionTrackInfo> primary = downloader.ClosedCaptionTrackInfos.Where(k => k.Language.Code.ToLower() == "en" && !k.IsAutoGenerated);
+                    YoutubeExplode.Videos.ClosedCaptions.ClosedCaptionTrackInfo fallback = downloader.ClosedCaptionTrackInfos.Where(k => k.Language.Code.ToString() == "en" && k.IsAutoGenerated).FirstOrDefault();
+                    List<string> tries = new List<string>();
+                    tries.AddRange(primary.Select(k => k.Url));
+                    tries.Add(fallback?.Url ?? null);
+                    tries.RemoveAll(k => k == null);
+
+                    for (int i = 0; i < tries.Count; i++)
                     {
-                        fi.Delete();
+                        if (!File.Exists(capSrt))
+                        {
+                            try
+                            {
+                                if (!File.Exists(cap))
+                                {
+                                    DownloadFileFromURL(cap, tries[i]);
+                                }
+                                if (File.Exists(cap))
+                                {
+                                    SRTConvert.ConvertTTMLToSRT(cap, capSrt);
+                                    //File.Delete(cap);
+                                    if (File.Exists(capSrt))
+                                    {
+                                        fnlCC = capSrt;
+                                        break;
+                                    }
+                                }
+                            }
+                            catch { }
+                        }
+                        else if (!File.Exists(capSrt))
+                        {
+                            try
+                            {
+                                SRTConvert.ConvertTTMLToSRT(cap, capSrt);
+                                //File.Delete(cap);
+                            }
+                            catch { }
+                        }
                     }
                 }
+            }
+            else
+            {
+                fnlCC = capSrt;
+            }
+            if (File.Exists(fpVidSrc))
+            {
+                FileInfo fi = new FileInfo(fpVidSrc);
+                if (fi.Length != bestVideo.Size.TotalBytes)
+                {
+                    fi.Delete();
+                }
+            }
             if (/*!test || test && */!File.Exists(fpVidSrc))
             {
 
                 // Set up progress handler
-                var progressHandler = new Progress<double>(p => progress($"downloading {bestVideo} for {metadata}", p));
+                Progress<double> progressHandler = new Progress<double>(p => progress($"downloading {bestVideo} for {metadata}", p * 100));
 
                 // Download to file
                 await downloader._youtube.Videos.Streams.DownloadAsync(bestVideo, fpVidSrc, progressHandler);
@@ -1237,90 +1312,115 @@ namespace GrabTube
                 }
             }
 
-                string fpAudSrc = string.Empty;
-                if (strat.Count > 1)
+            string fpAudSrc = string.Empty;
+            if (strat.Count > 1)
+            {
+                fpAudSrc = basePth + "audsrc" + AudioExtension(srcAudTyp);
+                if (!File.Exists(fpAudSrc))
                 {
-                    fpAudSrc = basePth + "audsrc" + AudioExtension(srcAudTyp);
+                    // Set up progress handler
+                    Progress<double> progressHandler2 = new Progress<double>(p => progress($"downloading {bestAudio} for {metadata}", p * 100));
+
+                    // Download to file
+                    await downloader._youtube.Videos.Streams.DownloadAsync(bestAudio, fpAudSrc, progressHandler2);
+
+
+                    //VideoDownloader audioDownloader = new VideoDownloader(strat[1].media, fpAudSrc) { CookieJar = cookieJar };
+                    //audioDownloader.DownloadProgressChanged += (sender, g) =>
+                    //{
+                    //    if (!progress("Downloading audio: " + strat[1].media.ToString(), g.ProgressPercentage))
+                    //    {
+                    //        audioDownloader.cancelExecution = true;
+                    //    }
+                    //};
+                    //if (!audioDownloader.Execute())
+                    //{
+                    //    blacklist.Add(strat[1].media);
+                    //    if (File.Exists(fpAudSrc))
+                    //    {
+                    //        File.Delete(fpAudSrc);
+                    //    }
+                    //    if (audioDownloader.cancelExecution)
+                    //    {
+                    //        return false;
+                    //    }
+
+                    //    continue;
+                    //}
+                    //if (audioDownloader.cancelExecution)
+                    //{
+                    //    return false;
+                    //}
+
                     if (!File.Exists(fpAudSrc))
                     {
-                        // Set up progress handler
-                        var progressHandler2 = new Progress<double>(p => progress($"downloading {bestAudio} for {metadata}", p));
-
-                        // Download to file
-                        await downloader._youtube.Videos.Streams.DownloadAsync(bestAudio, fpAudSrc, progressHandler2);
-
-
-                        //VideoDownloader audioDownloader = new VideoDownloader(strat[1].media, fpAudSrc) { CookieJar = cookieJar };
-                        //audioDownloader.DownloadProgressChanged += (sender, g) =>
-                        //{
-                        //    if (!progress("Downloading audio: " + strat[1].media.ToString(), g.ProgressPercentage))
-                        //    {
-                        //        audioDownloader.cancelExecution = true;
-                        //    }
-                        //};
-                        //if (!audioDownloader.Execute())
-                        //{
-                        //    blacklist.Add(strat[1].media);
-                        //    if (File.Exists(fpAudSrc))
-                        //    {
-                        //        File.Delete(fpAudSrc);
-                        //    }
-                        //    if (audioDownloader.cancelExecution)
-                        //    {
-                        //        return false;
-                        //    }
-
-                        //    continue;
-                        //}
-                        //if (audioDownloader.cancelExecution)
-                        //{
-                        //    return false;
-                        //}
-
-                        if (!File.Exists(fpAudSrc))
-                        {
-                            results.Success = false;
-                            return results;
-                        }
+                        results.Success = false;
+                        return results;
                     }
                 }
+            }
 
-                FFMPEG(string.Format("-y -i \"{0}\" -vcodec copy -an \"{1}\"", fpVidSrc, vidExtr), (t, g) => { return progress("Extracting video: " + t, g); });
-                if (!File.Exists(vidExtr))
+            FFMPEG(string.Format("-y -i \"{0}\" -vcodec copy -an \"{1}\"", fpVidSrc, vidExtr), (t, g) => { return progress("Extracting video: " + t, g); });
+            if (!File.Exists(vidExtr))
+            {
+                results.Success = false;
+                return results;
+            }
+
+            rm.FinalVideo = vidExtr;
+
+            //if (strat[0].ConvertVideo)
+            //{
+            //    FFMPEG(string.Format("-y -i \"{0}\" -vcodec libx264 -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); });
+            //    //FFMPEG(string.Format("-i \"{0}\" -c:v libaom-av1 -crf 30 -b:v 0 -strict experimental -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); }); //TOO DAMN SLOW!!!
+            //    if (!File.Exists(vidCvt))
+            //    {
+            //        results.Success = false;
+            //        return results;
+            //    }
+
+            //    rm.FinalVideo = vidCvt;
+            //}
+
+            //if (strat[0].KeepAudio)
+            //{
+            //    //audExtr = basePth + "extractedAud" + strat[0].media.AudioExtension;
+            //    //FFMPEG(string.Format("-y -i \"{0}\" -vn -acodec copy \"{1}\"", fpVidSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
+            //    //if (!File.Exists(audExtr))
+            //    //{
+            //    //    results.Success = false;
+            //    //    return results;
+            //    //}
+
+            //    //rm.FinalAudio = audExtr;
+            //}
+
+            //if (strat[0].KeepAudio && strat[0].ConvertAudio)
+            //{
+            //    FFMPEG(string.Format("-y -i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+            //    //FFMPEG(string.Format("-i \"{0}\" -vn -c:a libopus -b:a 160K \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+            //    if (!File.Exists(audCvt))
+            //    {
+            //        results.Success = false;
+            //        return results;
+            //    }
+
+            //    rm.FinalAudio = audCvt;
+            //}
+
+            if (strat.Count > 1)
+            {
+                audExtr = basePth + "extractedAud" + AudioExtension(srcAudTyp);
+                FFMPEG(string.Format("-y -i \"{0}\" -vn -acodec copy \"{1}\"", fpAudSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
+                if (!File.Exists(audExtr))
                 {
                     results.Success = false;
                     return results;
                 }
 
-                rm.FinalVideo = vidExtr;
+                rm.FinalAudio = audExtr;
 
-                if (strat[0].ConvertVideo)
-                {
-                    FFMPEG(string.Format("-y -i \"{0}\" -vcodec libx264 -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); });
-                    //FFMPEG(string.Format("-i \"{0}\" -c:v libaom-av1 -crf 30 -b:v 0 -strict experimental -an \"{1}\"", vidExtr, vidCvt), (t, g) => { return progress("Converting video: " + t, g); }); //TOO DAMN SLOW!!!
-                    if (!File.Exists(vidCvt))
-                    {
-                        results.Success = false;
-                        return results;
-                    }
-
-                    rm.FinalVideo = vidCvt;
-                }
-
-                if (strat[0].KeepAudio)
-                {
-                    //audExtr = basePth + "extractedAud" + strat[0].media.AudioExtension;
-                    //FFMPEG(string.Format("-y -i \"{0}\" -vn -acodec copy \"{1}\"", fpVidSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
-                    //if (!File.Exists(audExtr))
-                    //{
-                    //    results.Success = false;
-                    //    return results;
-                    //}
-
-                    //rm.FinalAudio = audExtr;
-                }
-
-                if (strat[0].KeepAudio && strat[0].ConvertAudio)
+                if (strat[1].ConvertAudio)
                 {
                     FFMPEG(string.Format("-y -i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
                     //FFMPEG(string.Format("-i \"{0}\" -vn -c:a libopus -b:a 160K \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
@@ -1332,116 +1432,101 @@ namespace GrabTube
 
                     rm.FinalAudio = audCvt;
                 }
+            }
 
-                if (strat.Count > 1)
+            string movflags = (Path.GetExtension(rm.FinalVideo) == ".mp4") ? $" -movflags faststart" : "";
+            string capIncl = !string.IsNullOrWhiteSpace(fnlCC) ? ((File.Exists(fnlCC)) ? $" -f srt -i \"{capSrt}\" -disposition:s:0 default" : "") : string.Empty;
+
+
+
+            string audioCodec = "-c:a copy";
+
+
+            if (Path.GetExtension(rm.FinalVideo) == ".mp4")
+            {
+                movflags = "";
+                if (Path.GetExtension(rm.FinalAudio) != ".aac")
                 {
-                    audExtr = basePth + "extractedAud" + AudioExtension(srcAudTyp);
-                    FFMPEG(string.Format("-y -i \"{0}\" -vn -acodec copy \"{1}\"", fpAudSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
-                    if (!File.Exists(audExtr))
-                    {
-                        results.Success = false;
-                        return results;
-                    }
-
-                    rm.FinalAudio = audExtr;
-                    if (strat[1].ConvertAudio)
-                    {
-                        FFMPEG(string.Format("-y -i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
-                        //FFMPEG(string.Format("-i \"{0}\" -vn -c:a libopus -b:a 160K \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
-                        if (!File.Exists(audCvt))
-                        {
-                            results.Success = false;
-                            return results;
-                        }
-
-                        rm.FinalAudio = audCvt;
-                    }
+                    audioCodec = "-c:a aac";
                 }
 
-                var movflags = (Path.GetExtension(rm.FinalVideo) == ".mp4") ? $" -movflags faststart" : "";
-                var capIncl = (File.Exists(capSrt)) ? $" -f srt -i \"{capSrt}\" -disposition:s:0 default" : "";
+            }
 
+            // finally, combine the streams
 
+            FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy {audioCodec} \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
+            //FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
 
-                var audioCodec = "-c:a copy";
-
-
-                if (Path.GetExtension(rm.FinalVideo) == ".mp4")
-                {
-                    movflags = "";
-                    if (Path.GetExtension(rm.FinalAudio) != ".aac")
-                    {
-                        audioCodec = "-c:a aac";
-                    }
-
-                }
-
-                // finally, combine the streams
-
-                FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy {audioCodec} \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
-                //FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
-
-                if (!File.Exists(comb))
-                {
-                    results.Success = false;
-                    return results;
-                }
-
-                if (File.Exists(vidExtr))
-                {
-                    File.Delete(vidExtr);
-                }
-
-                if (File.Exists(vidCvt))
-                {
-                    File.Delete(vidCvt);
-                }
-
-                if (File.Exists(audExtr))
-                {
-                    File.Delete(audExtr);
-                }
-
-                if (File.Exists(audCvt))
-                {
-                    File.Delete(audCvt);
-                }
-
-                if (File.Exists(fpAudSrc))
-                {
-                    File.Delete(fpAudSrc);
-                }
-
-                if (File.Exists(fnl))
-                {
-                    File.Delete(fnl);
-                }
-
-                if (File.Exists(fpVidSrc))
-                {
-                    File.Delete(fpVidSrc);
-                }
-
-                if (File.Exists(cap))
-                {
-                    File.Delete(cap);
-                }
-
-                //if (Path.GetExtension(rm.FinalVideo) != ".mp4" && File.Exists(capSrt))
-                //{
-                //    File.Delete(capSrt);
-                //}
-
-                File.Move(comb, fnl);
-
-                fpVidSrc = fnl;
-
-                progress("Finished!", 100);
-            results.fpVidSrc = fpVidSrc;
-                results.Success = true;
+            if (!File.Exists(comb))
+            {
+                results.Success = false;
                 return results;
-                // }
-                //return results;
+            }
+
+            if (File.Exists(vidExtr))
+            {
+                File.Delete(vidExtr);
+            }
+
+            if (File.Exists(vidCvt))
+            {
+                File.Delete(vidCvt);
+            }
+
+            if (File.Exists(audExtr))
+            {
+                File.Delete(audExtr);
+            }
+
+            if (File.Exists(audCvt))
+            {
+                File.Delete(audCvt);
+            }
+
+            if (File.Exists(fpAudSrc))
+            {
+                File.Delete(fpAudSrc);
+            }
+
+            if (File.Exists(fnl))
+            {
+                File.Delete(fnl);
+            }
+
+            if (File.Exists(fpVidSrc))
+            {
+                File.Delete(fpVidSrc);
+            }
+
+            //if (File.Exists(cap))
+            //{
+            //    File.Delete(cap);
+            //}
+            //if (File.Exists(capSrt))
+            //{
+            //    File.Delete(capSrt);
+            //}
+
+            //if (Path.GetExtension(rm.FinalVideo) != ".mp4" && File.Exists(capSrt))
+            //{
+            //    File.Delete(capSrt);
+            //}
+
+            File.Move(comb, fnl);
+
+            fpVidSrc = fnl;
+
+            progress("Finished!", 100);
+            results.fpVidSrc = fpVidSrc;
+            results.Success = true;
+            //if (!string.IsNullOrWhiteSpace(fnlCC))
+            //{
+            //    results.fpMediaCoverArt = fnlCC;
+            //}
+            //results.fpMediaCoverArt = !string.IsNullOrWhiteSpace(fnlCC) ? fnlCC : string.Empty;
+            return results;
+            // }
+            //return results;
         }
         public static string RunProcess(string workingDir, string fileName, string args, Func<string, double, bool> progress)
         {
@@ -1714,10 +1799,6 @@ namespace GrabTube
         //}
         internal static async Task<bool> GetVideo(string dataFolder, YoutubePlaylist k, string videoId, Vid v, Func<string, double, bool> progress, CookieContainer cookieJar)
         {
-            Video info = null;
-            string fpThumb = "";
-            string fpVid = "";
-
             DownloadResults results = new DownloadResults();
             results = await GetVideo(dataFolder, k.Name, videoId, progress, cookieJar, results);
             if (results.Success)
@@ -1727,12 +1808,12 @@ namespace GrabTube
                 v.FilePath = results.fpVidSrc;
                 v.Downloaded = true;
                 v.TimeDownloadedDT = DateTime.Now;// = (Int32)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
-                v.Description = results.info.Description;
+                v.Description = results.info.Description.Replace("\r\n", "<br/>\r\n");
                 //v.Keywords = results.info.Keywords.Aggregate((a,b)=>a+", "+b);
                 //v.Length = (int)results.info.Duration.TotalSeconds;
                 //v.Views = (int)results.info.Engagement.ViewCount;
                 //v.Rating = (float)results.info.Engagement.AverageRating;
-                
+
                 v.Url = GetVideoUrlFromId(videoId);
                 v.UploadedDT = new DateTime(results.info.UploadDate.Ticks, DateTimeKind.Local);
 
@@ -2035,7 +2116,7 @@ namespace GrabTube
             }
 
             List<string> foundthem = fils.Where(k => k.Contains(" [" + vidid + "]")).ToList();
-            var m = foundthem.FirstOrDefault(k => (k.EndsWith(".mp4")|| k.EndsWith(".mkv")) && !k.Contains("]vidsrc"));
+            string m = foundthem.FirstOrDefault(k => (k.EndsWith(".mp4") || k.EndsWith(".mkv")) && !k.Contains("]vidsrc"));
             return (foundthem.Count() > 2) ? null : m;
         }
         internal static Vid sanertize(Vid v)
@@ -2257,11 +2338,15 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 Thread.Sleep(4000);
                 string c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");
 
-                if (c == a) return;
+                if (c == a)
+                {
+                    return;
+                }
+
                 a = c;
             }
         }
-        internal static void TubeScroll(ref bool cancelled, Func<string, double, bool> progress, ref List<string> documentPages, int pageLimit = -1 )
+        internal static void TubeScroll(ref bool cancelled, Func<string, double, bool> progress, ref List<string> documentPages, int pageLimit = -1)
         {
             HtmlDocument doc = null;
 
@@ -2316,12 +2401,12 @@ document.noImg = function(){
 
                 documentPages?.Add(GTGlobal.BrowserCurrentHTML);
 
-                
-                
+
+
                 GTGlobal.BrowserRunScript("document.delItems();");
                 GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
 
-                
+
 
                 //doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
                 //HtmlNode elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button']");
@@ -2394,7 +2479,7 @@ document.noImg = function(){
                 Thread.Sleep(1000);
                 Func<string, double, bool> progress2 = (t, d) => { return progress("Getting Videos, Page " + d, 0); };
                 List<string> pages = new List<string>();
-                TubeScroll(ref cancelled, progress2,ref pages, pageLimit);
+                TubeScroll(ref cancelled, progress2, ref pages, pageLimit);
                 if (cancelled)
                 {
                     return new List<VideoId>();
@@ -2403,11 +2488,11 @@ document.noImg = function(){
                 Thread.Sleep(500);
                 GTGlobal.BrowserGoTo(Constants.blankPage);
                 List<VideoId> linkies = new List<VideoId>();
-                foreach (var page in pages)
+                foreach (string page in pages)
                 {
                     HtmlDocument doc = new HtmlDocument();
                     doc.LoadHtml(page);
-                    
+
                     foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
                     {
                         string link2 = HttpUtility.HtmlDecode(link.GetAttributeValue("href", string.Empty));
@@ -2418,7 +2503,7 @@ document.noImg = function(){
                             {
                                 VideoId vidid = new VideoId() { url = vid };
                                 //grab exactly when it was posted, more recent = higher rez
-                                var txt = link.InnerHtml;
+                                string txt = link.InnerHtml;
                                 if (!string.IsNullOrWhiteSpace(txt))
                                 {
                                     Match mat = Regex.Match(txt, "(\\d+)\\s(\\w+)\\sago");
@@ -2692,7 +2777,7 @@ document.noImg = function(){
         public void SetInfo(Video info)
         {
             Author = (string.IsNullOrWhiteSpace(info.Author)) ? "" : info.Author;
-            Keywords = (string.IsNullOrWhiteSpace(info.Keywords.Aggregate((a,b)=>a+""+b)) ? "" : info.Keywords.Aggregate((a, b) => a + "" + b));
+            Keywords = (string.IsNullOrWhiteSpace(info.Keywords.Aggregate((a, b) => a + "" + b)) ? "" : info.Keywords.Aggregate((a, b) => a + "" + b));
             Rating = (string.IsNullOrWhiteSpace(info.Engagement.AverageRating.ToString())) ? 0 : float.Parse(info.Engagement.AverageRating.ToString());
             Views = (string.IsNullOrWhiteSpace(info.Engagement.ViewCount.ToString())) ? 0 : int.Parse(info.Engagement.ViewCount.ToString());
             Length = (string.IsNullOrWhiteSpace(info.Duration.TotalSeconds.ToString())) ? 0 : int.Parse(info.Duration.TotalSeconds.ToString());

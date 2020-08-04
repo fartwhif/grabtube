@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Data;
 
 namespace GrabTube.ViewModels.Converters
@@ -12,7 +8,11 @@ namespace GrabTube.ViewModels.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value == null || value.GetType() != typeof(int)) return null;
+            if (value == null || value.GetType() != typeof(int))
+            {
+                return null;
+            }
+
             return ((int)value).ToString();
         }
 

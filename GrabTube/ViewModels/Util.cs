@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Windows.Input;
 
 namespace GrabTube.ViewModels
@@ -25,11 +23,20 @@ namespace GrabTube.ViewModels
         {
         }
 
-        public bool CanExecute(object? parameter) => _canExecute(parameter != null ? (T)parameter : default);
+        public bool CanExecute(object? parameter)
+        {
+            return _canExecute(parameter != null ? (T)parameter : default);
+        }
 
-        public void Execute(object? parameter) => _execute(parameter != null ? (T)parameter : default);
+        public void Execute(object? parameter)
+        {
+            _execute(parameter != null ? (T)parameter : default);
+        }
 
-        public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+        public void RaiseCanExecuteChanged()
+        {
+            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
     public class RelayCommand2 : ICommand
     {
@@ -49,18 +56,29 @@ namespace GrabTube.ViewModels
         {
         }
 
-        public bool CanExecute(object? parameter) => _canExecute();
+        public bool CanExecute(object? parameter)
+        {
+            return _canExecute();
+        }
 
-        public void Execute(object? parameter) => _execute();
+        public void Execute(object? parameter)
+        {
+            _execute();
+        }
 
-        public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+        public void RaiseCanExecuteChanged()
+        {
+            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
     public abstract class ViewModelBase : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        protected virtual void RaisePropertyChanged([CallerMemberName] string? propertyName = null) =>
+        protected virtual void RaisePropertyChanged([CallerMemberName] string? propertyName = null)
+        {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
 
         protected void Set<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
         {

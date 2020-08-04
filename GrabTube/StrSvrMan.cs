@@ -1,13 +1,11 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.IO;
+using System.Linq;
 using System.Net.Sockets;
 using System.Text;
-using System.Web;
-using System.Linq;
-using Newtonsoft.Json;
 
 namespace GrabTube
 {
@@ -16,16 +14,20 @@ namespace GrabTube
         public static bool Shutdown = false;
         private static string headerTuplesToString(Tuple<string, string>[] additionalHeadersToSet)
         {
-            if (additionalHeadersToSet == null || additionalHeadersToSet.Length < 1) return string.Empty;
+            if (additionalHeadersToSet == null || additionalHeadersToSet.Length < 1)
+            {
+                return string.Empty;
+            }
+
             string x = "";
-            foreach (var header in additionalHeadersToSet)
+            foreach (Tuple<string, string> header in additionalHeadersToSet)
             {
                 x += header.Item1 + ": " + header.Item2 + "\r\n";
             }
             return x;
         }
         public YoutubePlaylist pl = null;
-        private List<string> WatchedExternalIds = new List<string>();
+        private readonly List<string> WatchedExternalIds = new List<string>();
         public void HandleRequest(Server.SocketServer.HttpRequest req, Tuple<string, string>[] additionalHeadersToSet = null)
         {
             switch (req.Path)
@@ -34,16 +36,22 @@ namespace GrabTube
                     serveFile(Constants.FileServer.Files.StreamingPage, req.NetworkStream, additionalHeadersToSet);
                     break;
                 case "/update":
-                    var avail = new Availability();
-                    var clientUpd = ParseUpdate(req.QueryString);
-                    var curVid = pl.Videos.Where(k => !k.Streamed && k.ExternalId == clientUpd.ExternalId).FirstOrDefault();
+                    Availability avail = new Availability();
+                    ClientUpdate clientUpd = ParseUpdate(req.QueryString);
+                    Vid curVid = pl.Videos.Where(k => !k.Streamed && k.ExternalId == clientUpd.ExternalId).FirstOrDefault();
                     if (curVid != null)
+                    {
                         curVid.Streamed = true;
+                    }
+
                     curVid = pl.Videos.Where(k => k.ExternalId == clientUpd.ExternalId).FirstOrDefault();
                     if (curVid != null)
                     {
                         if (!WatchedExternalIds.Contains(clientUpd.ExternalId))
+                        {
                             WatchedExternalIds.Add(clientUpd.ExternalId);
+                        }
+
                         avail.CurrentlyPlayingAuthor = curVid.Author;
                         avail.CurrentlyPlayingName = curVid.Title;
                         avail.CurrentlyPlayingDesc = curVid.Description;
@@ -65,11 +73,11 @@ namespace GrabTube
                     serveFile(Constants.FileServer.Files.AppJs, req.NetworkStream, additionalHeadersToSet);
                     break;
                 case "/stream.mp4":
-                    var sr = ParseStreamRequest(req.QueryString);
-                    var reqVid = pl.Videos.Where(k => k.ExternalId == sr.ExternalId).FirstOrDefault();
+                    StreamRequest sr = ParseStreamRequest(req.QueryString);
+                    Vid reqVid = pl.Videos.Where(k => k.ExternalId == sr.ExternalId).FirstOrDefault();
                     if (reqVid == null || !File.Exists(reqVid.FilePath))
                     {
-                        var byaResp4 = Encoding.UTF8.GetBytes(@"HTTP/1.1 500 Server Error
+                        byte[] byaResp4 = Encoding.UTF8.GetBytes(@"HTTP/1.1 500 Server Error
 " + headerTuplesToString(additionalHeadersToSet) + @"
 ");
                         req.NetworkStream.Write(byaResp4, 0, byaResp4.Length);
@@ -78,9 +86,9 @@ namespace GrabTube
 
                     reqVid.EnsureQuality(sr.Bitrate);
 
-                    using (var fs = File.Open(reqVid.FilePathByBitrate(sr.Bitrate), FileMode.Open, FileAccess.Read, FileShare.Read))
+                    using (FileStream fs = File.Open(reqVid.FilePathByBitrate(sr.Bitrate), FileMode.Open, FileAccess.Read, FileShare.Read))
                     {
-                        var byaResp2 = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
+                        byte[] byaResp2 = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
 Content-Type: video/mp4
 Content-Length: " + fs.Length.ToString() + @"
 " + headerTuplesToString(additionalHeadersToSet) + @"
@@ -98,7 +106,7 @@ Content-Length: " + fs.Length.ToString() + @"
                     }
                     break;
                 default:
-                    var byaResp3 = Encoding.UTF8.GetBytes(@"HTTP/1.1 404 Not Found
+                    byte[] byaResp3 = Encoding.UTF8.GetBytes(@"HTTP/1.1 404 Not Found
 " + headerTuplesToString(additionalHeadersToSet) + @"
 ");
                     req.NetworkStream.Write(byaResp3, 0, byaResp3.Length);
@@ -114,26 +122,37 @@ Content-Length: " + fs.Length.ToString() + @"
         }
         private StreamRequest ParseStreamRequest(string queryStr)
         {
-            var x = ParseQueryString(queryStr);
-            var cu = new StreamRequest();
+            Dictionary<string, string> x = ParseQueryString(queryStr);
+            StreamRequest cu = new StreamRequest();
             if (x.ContainsKey("vid"))
+            {
                 cu.ExternalId = x["vid"];
+            }
+
             if (x.ContainsKey("bitrate"))
             {
                 Bitrate r = Bitrate.Low;
                 if (Enum.TryParse<Bitrate>(x["bitrate"], out r))
+                {
                     cu.Bitrate = r;
+                }
             }
             return cu;
         }
         private ClientUpdate ParseUpdate(string queryStr)
         {
-            var x = ParseQueryString(queryStr);
-            var cu = new ClientUpdate();
+            Dictionary<string, string> x = ParseQueryString(queryStr);
+            ClientUpdate cu = new ClientUpdate();
             if (x.ContainsKey("playing"))
+            {
                 cu.Playing = x["playing"] == "true";
+            }
+
             if (x.ContainsKey("vid"))
+            {
                 cu.ExternalId = x["vid"];
+            }
+
             return cu;
         }
         private class StreamRequest
@@ -155,8 +174,8 @@ Content-Length: " + fs.Length.ToString() + @"
             public string CurrentlyPlayingName { get; set; }
             public string CurrentlyPlayingDesc { get; set; }
         }
-        private static Random rand = new Random();
-        private static ConcurrentDictionary<string, StrSvrMan> Sessions = new ConcurrentDictionary<string, StrSvrMan>();
+        private static readonly Random rand = new Random();
+        private static readonly ConcurrentDictionary<string, StrSvrMan> Sessions = new ConcurrentDictionary<string, StrSvrMan>();
         public readonly string Name = string.Empty;
         public StrSvrMan(string Name)
         {
@@ -165,7 +184,10 @@ Content-Length: " + fs.Length.ToString() + @"
         public static StrSvrMan GetSession(string sessionName)
         {
             if (Sessions.ContainsKey(sessionName))
+            {
                 return Sessions[sessionName];
+            }
+
             return null;
         }
         private static readonly string sessionNameChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -175,17 +197,23 @@ Content-Length: " + fs.Length.ToString() + @"
             lock (rand)
             {
                 for (int i = 0; i < 25; i++)
+                {
                     x += sessionNameChars[rand.Next(0, sessionNameChars.Length)];
+                }
             }
-            if (Sessions.ContainsKey(x)) throw new Exception("randomness error");
-            var newSess = new StrSvrMan(x);
+            if (Sessions.ContainsKey(x))
+            {
+                throw new Exception("randomness error");
+            }
+
+            StrSvrMan newSess = new StrSvrMan(x);
             Sessions.AddOrUpdate(x, newSess, (a, b) => b);
             return newSess;
         }
         private static void serveContent(string content, NetworkStream ns, Tuple<string, string>[] additionalHeadersToSet, string contentType = "application/json")
         {
-            var byaContent = Encoding.UTF8.GetBytes(content);
-            var byaResp = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
+            byte[] byaContent = Encoding.UTF8.GetBytes(content);
+            byte[] byaResp = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
 Content-Type: " + contentType + @"
 Content-Length: " + byaContent.Length + @"
 " + headerTuplesToString(additionalHeadersToSet) + @"
@@ -194,7 +222,7 @@ Content-Length: " + byaContent.Length + @"
         }
         private static void serveFile(Constants.FileServer.Files whichFile, NetworkStream ns, Tuple<string, string>[] additionalHeadersToSet)
         {
-            var byaResp = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
+            byte[] byaResp = Encoding.UTF8.GetBytes(@"HTTP/1.1 200 OK
 Content-Type: text/html
 Content-Length: " + Constants.FileServer.GetFileBytes(whichFile).Length + @"
 " + headerTuplesToString(additionalHeadersToSet) + @"

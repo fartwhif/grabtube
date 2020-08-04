@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Input;
-
-namespace GrabTube.ViewModels
+﻿namespace GrabTube.ViewModels
 {
 
     // Used on sub-controls of an expander to bubble the mouse wheel scroll event up 

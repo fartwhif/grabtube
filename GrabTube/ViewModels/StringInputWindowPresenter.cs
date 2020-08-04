@@ -13,14 +13,18 @@ namespace GrabTube.ViewModels
             public bool Result { get; set; }
         }
         public StringInputWindowData Data { get; set; }
-        StringInputWindow win = null;
+
+        private readonly StringInputWindow win = null;
         public StringInputWindowPresenter(StringInputWindow win, StringInputWindowData Data)
             : base(win)
         {
             this.win = win;
             this.Data = Data;
         }
-        bool CanOk { get { return true; } } RelayCommand _OkCommand; public ICommand OkCommand { get { if (_OkCommand == null) { _OkCommand = new RelayCommand(param => this.Ok(), param => this.CanOk); } return _OkCommand; } }
+
+        private bool CanOk => true;
+
+        private RelayCommand _OkCommand; public ICommand OkCommand { get { if (_OkCommand == null) { _OkCommand = new RelayCommand(param => Ok(), param => CanOk); } return _OkCommand; } }
         private void Ok()
         {
             win.DialogResult = true;
@@ -29,7 +33,11 @@ namespace GrabTube.ViewModels
         public bool? ShowDialog(Window owner)
         {
             object res = false;
-            if (InvokeIfNecessaryWithRes(new boolishWindowDele(ShowDialog), ref res, owner)) return (bool?)res;
+            if (InvokeIfNecessaryWithRes(new boolishWindowDele(ShowDialog), ref res, owner))
+            {
+                return (bool?)res;
+            }
+
             win.Owner = owner;
             return win.ShowDialog();
         }

@@ -10,17 +10,12 @@
 
 namespace HTMLConverter
 {
-    using System;
-    using System.Xml;
-    using System.Diagnostics;
     using System.Collections;
     using System.Collections.Generic;
+    using System.Diagnostics;
     using System.Text;
-    using System.IO;
+    using System.Xml;
 
-    using System.Windows; // DependencyProperty
-    using System.Windows.Documents; // TextElement
-  
     internal static class HtmlCssParser
     {
         // .................................................................
@@ -202,7 +197,7 @@ namespace HTMLConverter
         // Skips whitespaces in style values
         private static void ParseWhiteSpace(string styleValue, ref int nextIndex)
         {
-            while (nextIndex < styleValue.Length && Char.IsWhiteSpace(styleValue[nextIndex]))
+            while (nextIndex < styleValue.Length && char.IsWhiteSpace(styleValue[nextIndex]))
             {
                 nextIndex++;
             }
@@ -224,7 +219,7 @@ namespace HTMLConverter
                 }
             }
 
-            if (nextIndex + word.Length < styleValue.Length && Char.IsLetterOrDigit(styleValue[nextIndex + word.Length]))
+            if (nextIndex + word.Length < styleValue.Length && char.IsLetterOrDigit(styleValue[nextIndex + word.Length]))
             {
                 return false;
             }
@@ -270,9 +265,9 @@ namespace HTMLConverter
                 nextIndex++;
             }
 
-            if (nextIndex < styleValue.Length && Char.IsDigit(styleValue[nextIndex]))
+            if (nextIndex < styleValue.Length && char.IsDigit(styleValue[nextIndex]))
             {
-                while (nextIndex < styleValue.Length && (Char.IsDigit(styleValue[nextIndex]) || styleValue[nextIndex] == '.'))
+                while (nextIndex < styleValue.Length && (char.IsDigit(styleValue[nextIndex]) || styleValue[nextIndex] == '.'))
                 {
                     nextIndex++;
                 }
@@ -318,7 +313,7 @@ namespace HTMLConverter
                 "ghostwhite", "gold", "goldenrod", "gray", "green", "greenyellow", "honeydew", "hotpink", "indianred",
                 "indigo", "ivory", "khaki", "lavender", "lavenderblush", "lawngreen", "lemonchiffon", "lightblue", "lightcoral",
                 "lightcyan", "lightgoldenrodyellow", "lightgreen", "lightgrey", "lightpink", "lightsalmon", "lightseagreen",
-                "lightskyblue", "lightslategray", "lightsteelblue", "lightyellow", "lime", "limegreen", "linen", "magenta", 
+                "lightskyblue", "lightslategray", "lightsteelblue", "lightyellow", "lime", "limegreen", "linen", "magenta",
                 "maroon", "mediumaquamarine", "mediumblue", "mediumorchid", "mediumpurple", "mediumseagreen", "mediumslateblue",
                 "mediumspringgreen", "mediumturquoise", "mediumvioletred", "midnightblue", "mintcream", "mistyrose", "moccasin",
                 "navajowhite", "navy", "oldlace", "olive", "olivedrab", "orange", "orangered", "orchid", "palegoldenrod",
@@ -358,7 +353,7 @@ namespace HTMLConverter
                     nextIndex++;
                     while (nextIndex < styleValue.Length)
                     {
-                        character = Char.ToUpper(styleValue[nextIndex]);
+                        character = char.ToUpper(styleValue[nextIndex]);
                         if (!('0' <= character && character <= '9' || 'A' <= character && character <= 'F'))
                         {
                             break;
@@ -383,7 +378,7 @@ namespace HTMLConverter
                     }
                     color = "gray"; // return bogus color
                 }
-                else if (Char.IsLetter(character))
+                else if (char.IsLetter(character))
                 {
                     color = ParseWordEnumeration(_colors, styleValue, ref nextIndex);
                     if (color == null)
@@ -803,7 +798,7 @@ namespace HTMLConverter
         //
         // .................................................................
 
-        private static string[] _blocks = new string[] { "block", "inline", "list-item", "none" };
+        private static readonly string[] _blocks = new string[] { "block", "inline", "list-item", "none" };
 
         // .................................................................
         //
@@ -825,7 +820,7 @@ namespace HTMLConverter
         {
             if (htmlElement != null)
             {
-                this.DiscoverStyleDefinitions(htmlElement);
+                DiscoverStyleDefinitions(htmlElement);
             }
         }
 
@@ -847,7 +842,7 @@ namespace HTMLConverter
                 {
                     if (htmlChildNode is XmlElement)
                     {
-                        this.DiscoverStyleDefinitions((XmlElement)htmlChildNode);
+                        DiscoverStyleDefinitions((XmlElement)htmlChildNode);
                     }
                 }
                 return;
@@ -903,7 +898,7 @@ namespace HTMLConverter
                     // Define a style
                     if (nextCharacterIndex - definitionStart > 2)
                     {
-                        this.AddStyleDefinition(
+                        AddStyleDefinition(
                             stylesheetBuffer.ToString(selectorStart, definitionStart - selectorStart),
                             stylesheetBuffer.ToString(definitionStart + 1, nextCharacterIndex - definitionStart - 2));
                     }
@@ -972,7 +967,7 @@ namespace HTMLConverter
             //  Add id processing for style selectors
             if (_styleDefinitions != null)
             {
-                for (int i = _styleDefinitions.Count - 1; i >= 0;  i--)
+                for (int i = _styleDefinitions.Count - 1; i >= 0; i--)
                 {
                     string selector = _styleDefinitions[i].Selector;
 
@@ -1048,8 +1043,8 @@ namespace HTMLConverter
         {
             public StyleDefinition(string selector, string definition)
             {
-                this.Selector = selector;
-                this.Definition = definition;
+                Selector = selector;
+                Definition = definition;
             }
 
             public string Selector;

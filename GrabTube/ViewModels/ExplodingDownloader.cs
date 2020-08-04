@@ -1,13 +1,9 @@
 ﻿using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Input;
 using YoutubeExplode;
 using YoutubeExplode.Channels;
 using YoutubeExplode.Videos;
@@ -16,7 +12,7 @@ using YoutubeExplode.Videos.Streams;
 
 namespace GrabTube.ViewModels
 {
-    public class ExplodingDownloader: ViewModelBase
+    public class ExplodingDownloader : ViewModelBase
     {
         public readonly YoutubeClient _youtube;
 
@@ -45,11 +41,7 @@ namespace GrabTube.ViewModels
         public string? Query
         {
             get => _query;
-            set
-            {
-                Set(ref _query, value);
-                //PullDataCommand.RaiseCanExecuteChanged();
-            }
+            set => Set(ref _query, value);//PullDataCommand.RaiseCanExecuteChanged();
         }
 
         public Video? Video
@@ -152,15 +144,17 @@ namespace GrabTube.ViewModels
 
         private static string SanitizeFileName(string fileName)
         {
-            foreach (var invalidChar in Path.GetInvalidFileNameChars())
+            foreach (char invalidChar in Path.GetInvalidFileNameChars())
+            {
                 fileName = fileName.Replace(invalidChar, '_');
+            }
 
             return fileName;
         }
 
         private static string? PromptSaveFilePath(string defaultFileName, string filter)
         {
-            var dialog = new SaveFileDialog
+            SaveFileDialog dialog = new SaveFileDialog
             {
                 FileName = defaultFileName,
                 Filter = filter,
@@ -187,11 +181,11 @@ namespace GrabTube.ViewModels
                 ClosedCaptionTrackInfos = null;
 
                 // Normalize video id
-                var videoId = new VideoId(Query!);
+                VideoId videoId = new VideoId(Query!);
 
                 // Get data
-                var streamManifest = await _youtube.Videos.Streams.GetManifestAsync(videoId);
-                var trackManifest = await _youtube.Videos.ClosedCaptions.GetManifestAsync(videoId);
+                StreamManifest streamManifest = await _youtube.Videos.Streams.GetManifestAsync(videoId);
+                ClosedCaptionManifest trackManifest = await _youtube.Videos.ClosedCaptions.GetManifestAsync(videoId);
 
                 Video = await _youtube.Videos.GetAsync(videoId);
                 Channel = await _youtube.Channels.GetByVideoAsync(videoId);
@@ -217,17 +211,19 @@ namespace GrabTube.ViewModels
                 Progress = 0;
 
                 // Generate default file name
-                var defaultFileName = SanitizeFileName($"{Video!.Title}.{streamInfo.Container.Name}");
+                string defaultFileName = SanitizeFileName($"{Video!.Title}.{streamInfo.Container.Name}");
 
                 // Prompt file path
-                var filePath = PromptSaveFilePath(defaultFileName,
+                string filePath = PromptSaveFilePath(defaultFileName,
                     $"{streamInfo.Container.Name} files|*.{streamInfo.Container.Name}|All Files|*.*");
 
                 if (string.IsNullOrWhiteSpace(filePath))
+                {
                     return;
+                }
 
                 // Set up progress handler
-                var progressHandler = new Progress<double>(p => Progress = p);
+                Progress<double> progressHandler = new Progress<double>(p => Progress = p);
 
                 // Download to file
                 await _youtube.Videos.Streams.DownloadAsync(streamInfo, filePath, progressHandler);
@@ -240,7 +236,7 @@ namespace GrabTube.ViewModels
             }
         }
 
-        private async void DownloadClosedCaptionTrack(ClosedCaptionTrackInfo trackInfo)
+        public async void DownloadClosedCaptionTrack(ClosedCaptionTrackInfo trackInfo)
         {
             try
             {
@@ -249,15 +245,17 @@ namespace GrabTube.ViewModels
                 Progress = 0;
 
                 // Generate default file name
-                var defaultFileName = SanitizeFileName($"{Video!.Title}.{trackInfo.Language.Name}.srt");
+                string defaultFileName = SanitizeFileName($"{Video!.Title}.{trackInfo.Language.Name}.srt");
 
                 // Prompt file path
-                var filePath = PromptSaveFilePath(defaultFileName, "SRT Files|*.srt|All Files|*.*");
+                string filePath = PromptSaveFilePath(defaultFileName, "SRT Files|*.srt|All Files|*.*");
                 if (string.IsNullOrWhiteSpace(filePath))
+                {
                     return;
+                }
 
                 // Set up progress handler
-                var progressHandler = new Progress<double>(p => Progress = p);
+                Progress<double> progressHandler = new Progress<double>(p => Progress = p);
 
                 // Download to file
                 await _youtube.Videos.ClosedCaptions.DownloadAsync(trackInfo, filePath, progressHandler);

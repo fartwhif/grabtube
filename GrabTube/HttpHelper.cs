@@ -39,7 +39,7 @@ namespace GrabTube
 
             return task.ContinueWith(t => ReadStreamFromResponse(t.Result)).Result;
 #else
-            using (var client = YTEGlobal.NewWebClient())
+            using (CookieAwareWebClient client = YTEGlobal.NewWebClient())
             {
                 return client.DownloadString(url);
             }
@@ -63,11 +63,11 @@ namespace GrabTube
                 s = s.Substring(s.IndexOf('?') + 1);
             }
 
-            var dictionary = new Dictionary<string, string>();
+            Dictionary<string, string> dictionary = new Dictionary<string, string>();
 
             foreach (string vp in Regex.Split(s, "&"))
             {
-                var tokenPos = vp.IndexOf('=');
+                int tokenPos = vp.IndexOf('=');
                 if (tokenPos > -1)
                 {
                     dictionary.Add(vp.Substring(0, tokenPos), vp.Substring(tokenPos + 1));
@@ -84,11 +84,11 @@ namespace GrabTube
 
         public static string ReplaceQueryStringParameter(string currentPageUrl, string paramToReplace, string newValue)
         {
-            var query = ParseQueryString(currentPageUrl);
+            IDictionary<string, string> query = ParseQueryString(currentPageUrl);
 
             query[paramToReplace] = newValue;
 
-            var resultQuery = new StringBuilder();
+            StringBuilder resultQuery = new StringBuilder();
             bool isFirst = true;
 
             foreach (KeyValuePair<string, string> pair in query)
@@ -105,7 +105,7 @@ namespace GrabTube
                 isFirst = false;
             }
 
-            var uriBuilder = new UriBuilder(currentPageUrl)
+            UriBuilder uriBuilder = new UriBuilder(currentPageUrl)
             {
                 Query = resultQuery.ToString()
             };
@@ -126,7 +126,7 @@ namespace GrabTube
         {
             using (Stream responseStream = response.GetResponseStream())
             {
-                using (var sr = new StreamReader(responseStream))
+                using (StreamReader sr = new StreamReader(responseStream))
                 {
                     return sr.ReadToEnd();
                 }

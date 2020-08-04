@@ -24,7 +24,7 @@ namespace GrabTube
             this.OutputSRTFilePath = OutputSRTFilePath;
         }
 
-        private TimeSpan cueEnd = TimeSpan.Zero;
+        private readonly TimeSpan cueEnd = TimeSpan.Zero;
 
         private class Entry
         {
@@ -33,17 +33,9 @@ namespace GrabTube
             public string Text { get; set; }
         }
 
-        private List<Entry> AllEntries = new List<Entry>();
+        private readonly List<Entry> AllEntries = new List<Entry>();
 
-        private void AddEntry(string text, int time, int duration)
-        {
-            AllEntries.Add(new Entry()
-            {
-                Begin = TimeSpan.FromMilliseconds(time),
-                End = TimeSpan.FromMilliseconds(time + duration),
-                Text = text
-            });
-        }
+
         private string CompileSRT()
         {
             StringBuilder outData = new StringBuilder();
@@ -60,7 +52,7 @@ namespace GrabTube
                 if (Cue == thisEntry.Begin || EntriesToCombine.Count > 1)
                 {
                     Cue = thisEntry.End;
-                    var end = TimeSpan.FromTicks(Math.Min(thisEntry.Begin.Ticks, EntriesToCombine.Max(k => k.End).Ticks));
+                    TimeSpan end = TimeSpan.FromTicks(Math.Min(thisEntry.Begin.Ticks, EntriesToCombine.Max(k => k.End).Ticks));
                     Entry combined = new Entry()
                     {
                         Begin = EntriesToCombine.Min(k => k.Begin),
@@ -104,22 +96,55 @@ namespace GrabTube
                 XmlNameTable nameTable = reader.NameTable;
                 XmlNamespaceManager namespaceManager = new XmlNamespaceManager(nameTable);
                 IEnumerable<XElement> paragraphs = root.XPathSelectElements("//body/p", namespaceManager);
-                foreach (XElement paragraph in paragraphs)
+                if (paragraphs.Any())
                 {
-                    XAttribute time = paragraph.Attribute("t");
-                    XAttribute duration = paragraph.Attribute("d");
-                    IEnumerable<XElement> words = paragraph.XPathSelectElements("./s", namespaceManager);
-                    string paraText = string.Empty;
-                    foreach (XElement word in words)
+                    foreach (XElement paragraph in paragraphs)
                     {
-                        XAttribute timeOffset = word.Attribute("t");
-                        XAttribute ac = word.Attribute("ac");
-                        string text = word.Value;
-                        paraText += text;
+                        XAttribute time = paragraph.Attribute("t");
+                        XAttribute duration = paragraph.Attribute("d");
+                        IEnumerable<XElement> words = paragraph.XPathSelectElements("./s", namespaceManager);
+                        string paraText = string.Empty;
+                        foreach (XElement word in words)
+                        {
+                            XAttribute timeOffset = word.Attribute("t");
+                            XAttribute ac = word.Attribute("ac");
+                            string text = word.Value;
+                            paraText += text;
+                        }
+                        if (time != null && duration != null && !string.IsNullOrWhiteSpace(paraText))
+                        {
+                            AllEntries.Add(new Entry()
+                            {
+                                Begin = TimeSpan.FromMilliseconds(int.Parse(time.Value)),
+                                End = TimeSpan.FromMilliseconds(int.Parse(time.Value) + int.Parse(duration.Value)),
+                                Text = paraText
+                            });
+                        }
                     }
-                    if (time != null && duration != null && !string.IsNullOrWhiteSpace(paraText))
+                }
+                else
+                {
+                    IEnumerable<XElement> paragraphs2 = root.XPathSelectElements("text");
+                    foreach (XElement paragraph in paragraphs2)
                     {
-                        AddEntry(paraText, int.Parse(time.Value), int.Parse(duration.Value));
+                        XAttribute time = paragraph.Attribute("start");
+                        XAttribute duration = paragraph.Attribute("dur");
+
+                        string paraText = paragraph.Value;
+
+                        if (time != null && duration != null && !string.IsNullOrWhiteSpace(paraText))
+                        {
+                            float _time = float.Parse(time.Value);
+                            float _dur = float.Parse(duration.Value);
+
+                            AllEntries.Add(new Entry()
+                            {
+                                Begin = TimeSpan.FromSeconds(_time),
+                                End = TimeSpan.FromSeconds(_time + _dur),
+                                Text = paraText
+                            });
+
+                        }
                     }
                 }
                 File.WriteAllText(OutputSRTFilePath, CompileSRT());
