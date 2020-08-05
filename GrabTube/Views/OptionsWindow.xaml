@@ -1,7 +1,7 @@
 ﻿<Window x:Class="GrabTube.Views.OptionsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="OptionsWindow" Height="315.826" Width="321" ResizeMode="NoResize">
+        Title="OptionsWindow" Height="443" Width="321" ResizeMode="NoResize">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -10,6 +10,7 @@
         <StackPanel Orientation="Vertical" Grid.Row="0">
             <TextBlock Text="General Options"/>
             <Separator Width="160" HorizontalAlignment="Left" Height="3"/>
+            <CheckBox Content="Re-Grab" IsChecked="{Binding MainWin.ViewModel.Settings.FetchMissingVideoFiles}"/>
             <CheckBox Content="Show Browser Window" IsChecked="{Binding MainWin.ViewModel.Settings.ShowBrowser}"/>
             <Rectangle Height="10"/>
             <TextBlock Text="Video Player - MPC"/>
@@ -20,6 +21,7 @@
             <TextBox Text="{Binding Path=MainWin.ViewModel.Settings.MonitorNumber,Converter={StaticResource IntegerToStringValueConverter}}" PreviewKeyDown="NumericEditPreviewKeyDown" Width="50" HorizontalAlignment="Left"/>
             <CheckBox Content="Start rendering in D3D fullscreen mode" IsChecked="{Binding MainWin.ViewModel.Settings.D3dfs}"/>
             <CheckBox Content="Open the default video device" IsChecked="{Binding MainWin.ViewModel.Settings.DefaultVidDev}"/>
+           
             <TextBlock Text="FeedWatch Streaming Server" Margin="0,10,0,0" HorizontalAlignment="Left"/>
             <Separator Width="160" HorizontalAlignment="Left" Height="3"/>
             <TextBlock><Run Text="Listen IP Address (0.0.0.0 for all):"/></TextBlock>

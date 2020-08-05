@@ -11,11 +11,13 @@ namespace GrabTube.ViewModels
         public bool ShowBrowser { get => _ShowBrowser; set { if (_ShowBrowser != value) { _ShowBrowser = value; GTGlobal.BrowserSetShowBrowser(value); } } }
         public bool DefaultVidDev { get; set; }
         public int FeedWatchServerPort { get; set; }
+        public bool FetchMissingVideoFiles { get; set; }
         public string FeedWatchServerListenIP { get; set; }
         public Options()
         {
             FeedWatchServerListenIP = "0.0.0.0";
             FeedWatchServerPort = 80;
+            FetchMissingVideoFiles = true;
             MonitorNumber = 1;
             D3dfs = false;
             ShowBrowser = false;
@@ -27,6 +29,7 @@ namespace GrabTube.ViewModels
             {
                 cfg.Set("FeedWatchServerListenIP", FeedWatchServerListenIP);
                 cfg.Set("FeedWatchServerPort", FeedWatchServerPort);
+                cfg.Set("FetchMissingVideoFiles", FetchMissingVideoFiles);
                 cfg.Set("MonitorNumber", MonitorNumber);
                 cfg.Set("D3dfs", D3dfs);
                 cfg.Set("ShowBrowser", ShowBrowser);
@@ -67,6 +70,7 @@ namespace GrabTube.ViewModels
                 D3dfs = cfg.Get<bool>("D3dfs");
                 DefaultVidDev = cfg.Get<bool>("DefaultVidDev");
                 ShowBrowser = cfg.Get<bool>("ShowBrowser");
+                FetchMissingVideoFiles = cfg.Get<bool>("FetchMissingVideoFiles");
 
             }
             catch

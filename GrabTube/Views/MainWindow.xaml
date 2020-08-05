@@ -67,14 +67,14 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn>
+                                <!--<GridViewColumn>
                                     <GridViewColumnHeader Tag="NumVideos" Click="GridViewColumnHeader_Lists">NumVideos</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Path=NumVideos}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
-                                </GridViewColumn>
+                                </GridViewColumn>-->
                                 <GridViewColumn>
                                     <GridViewColumnHeader Tag="Videos.Count" Click="GridViewColumnHeader_Lists">Grabbed</GridViewColumnHeader>
                                     <GridViewColumn.CellTemplate>

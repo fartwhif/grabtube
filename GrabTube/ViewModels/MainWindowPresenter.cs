@@ -19,6 +19,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Markup;
+using System.Windows.Media.Converters;
 using System.Windows.Threading;
 using WatiN.Core;
 using YoutubeExplode.Videos;
@@ -1162,6 +1163,8 @@ After Login is complete close the browser window.    To forego this process and 
             return await client.Videos.GetAsync(new VideoId(idOrUrl));
         }
 
+        private List<string> fileCache = new List<string>();
+
         private async Task GrabList(YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true, ConfirmGetVid shouldGet = null)
         {
 
@@ -1189,127 +1192,144 @@ After Login is complete close the browser window.    To forego this process and 
             List<Tuple<Vid, Support.VideoId>> pending = new List<Tuple<Vid, Support.VideoId>>();
             int cacheCheckN = vids.Count;
             int cacheCheckI = 0;
-            vids.ForEach(async u =>
+            vids.ForEach(async videoId =>
             {
                 cacheCheckI++;
                 if (cacheCheckI % 10 == 0)
-                { UpdateProgress(null, pl, "Checking grab folder for " + u.url, 100d * (cacheCheckI / (double)cacheCheckN)); }
+                { UpdateProgress(null, pl, "Checking grab folder for " + videoId.url, 100d * (cacheCheckI / (double)cacheCheckN)); }
                 if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
-                Vid v = Support.GetExistingData(u.url, db);
+                Vid v = Support.GetExistingData(videoId.url, db);
                 if (string.IsNullOrWhiteSpace(v.Url))
                 {
-                    v.Url = Support.GetVideoUrlFromId(u.url);
+                    v.Url = Support.GetVideoUrlFromId(videoId.url);
                 }
 
-                List<Vid> cached = Support.VideoDownloaded(u.url, db, checkForLocalFile);
-                bool foundFile = false;
-                string existingFile = "";
-                if (cached.Count < 1)
+                List<Vid> cached = Support.VideoDownloaded(videoId.url, db, checkForLocalFile);
+                List<string> existings = null;
+                existings = Support.GetVideoRelatedFiles(GrabFolder, v.Url, ref fileCache);
+                
+                if (Settings.FetchMissingVideoFiles && existings.Where(k => Support.IsVideo(k)).Count() < 1)
                 {
-                    if (checkForLocalFile)
-                    {
-                        existingFile = Support.VideoDownloadedInfer(GrabFolder, v.Url);
-                        if (existingFile != null)
-                        {
-                            foundFile = true;
-                        }
-                    }
+                    pending.Add(new Tuple<Vid, Support.VideoId>(v, videoId));
                 }
-                if (cached.Count < 1 && !foundFile)
+                else if (cached.Count < 1 && existings.Where(k => Support.IsVideo(k)).Count() > 0)
                 {
-                    pending.Add(new Tuple<Vid, Support.VideoId>(v, u));
+                    //TODO:
+                    //Fetch metadata from YT
+                    //Fallback to derive from filename
                 }
-                if (!string.IsNullOrWhiteSpace(existingFile))
+                else if(cached.Count < 1)
                 {
-                    Vid d = Support.GetExistingData(u.url, db);
-                    if (d.FilePath == existingFile)
-                    {
-                        Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, d.Id, pl.Id));
-                        pl.Videos.Add(d);
-                        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
-                        if (pl.NumVideos < pl.Videos.Count)
-                        {
-                            pl.NumVideos = pl.Videos.Count;
-                        }
-
-                        RefreshLists(false, pl);
-                    }
-                    else
-                    {
-                        Vid g = null;
-                        try
-                        {
-                            Video video = await GetVidMetadata(u.url); //DownloadUrlResolver.GetDownloadUrls(Support.GetVideoUrlFromId(u.url));
-                            //var video = Support.GetBestVideo(videoInfos);
-                            d.SetInfo(video);
-                            d.Downloaded = true;
-                            d.TimeDownloadedDT = DateTime.Now;
-                            d.FilePath = existingFile;
-                            d.Url = Support.GetVideoUrlFromId(u.url);
-                            string fpTh = Path.Combine(Path.GetDirectoryName(existingFile), Path.GetFileNameWithoutExtension(existingFile) + ".jpg");
-                            if (File.Exists(fpTh))
-                            {
-                                d.FilePathThumb = fpTh;
-                            }
-                            else
-                            {
-                                //if (Support.DownloadThumbnail(fpTh, video.Download(, Support.GetVideoIdFromUrl(d.Url)))
-                                //{
-                                //    d.FilePathThumb = fpTh;
-                                //}
-                            }
-                            Support.GetDescription(fpTh, existingFile, Support.GetVideoIdFromUrl(d.Url), d);
-                            g = d;
-                        }
-                        catch (Exception) { }
-                        if (g == null)
-                        {
-                            g = new Vid() { FilePath = existingFile };
-                            string fpTh = Path.Combine(Path.GetDirectoryName(existingFile), Path.GetFileNameWithoutExtension(existingFile) + ".jpg");
-                            if (File.Exists(fpTh))
-                            {
-                                g.FilePathThumb = fpTh;
-                            }
-
-                            g.SetInfoFromFilename(existingFile);
-                            g.Downloaded = true;
-                            g.TimeDownloadedDT = DateTime.Now;
-                            g.UploadedDT = new FileInfo(existingFile).CreationTime;
-                        }
-                        Support.updateVideoData(db, g);
-                        Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, g.Id, pl.Id));
-                        pl.Videos.Add(d);
-                        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
-                        if (pl.NumVideos < pl.Videos.Count)
-                        {
-                            pl.NumVideos = pl.Videos.Count;
-                        }
-
-                        RefreshLists(false, pl);
-                    }
+                    pending.Add(new Tuple<Vid, Support.VideoId>(v, videoId));
                 }
-                else
-                {
-                    List<PlaylistVidLookup> r = GetPlaylistVidLookups("where list_id =" + pl.Id + " and video_id=" + v.Id);
-                    if (r.Count == 0)
-                    {
-                        Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, v.Id, pl.Id));
-                        pl.Videos.Add(v);
-                        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
-                        if (pl.NumVideos < pl.Videos.Count)
-                        {
-                            pl.NumVideos = pl.Videos.Count;
-                        }
 
-                        RefreshLists(false, pl);
-                    }
-                }
+                //TODO: reimplement cross library linking
+
+
+                //else
+                //{
+                //    found = true;
+                //}
+                //if (/*cached.Count < 1 &&*/ !found)
+                //{
+                //    pending.Add(new Tuple<Vid, Support.VideoId>(v, u));
+                //}
+
+                ///
+
+                //if (!string.IsNullOrWhiteSpace(existingFile))
+                //{
+                //    Vid d = Support.GetExistingData(u.url, db);
+                //    if (d.FilePath == existingFile)
+                //    {
+                //        Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, d.Id, pl.Id));
+                //        pl.Videos.Add(d);
+                //        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
+                //        if (pl.NumVideos < pl.Videos.Count)
+                //        {
+                //            pl.NumVideos = pl.Videos.Count;
+                //        }
+
+                //        RefreshLists(false, pl);
+                //    }
+                //    else
+                //    {
+                //        Vid g = null;
+                //        try
+                //        {
+                //            Video video = await GetVidMetadata(u.url); //DownloadUrlResolver.GetDownloadUrls(Support.GetVideoUrlFromId(u.url));
+                //            //var video = Support.GetBestVideo(videoInfos);
+                //            d.SetInfo(video);
+                //            d.Downloaded = true;
+                //            d.TimeDownloadedDT = DateTime.Now;
+                //            d.FilePath = existingFile;
+                //            d.Url = Support.GetVideoUrlFromId(u.url);
+                //            string fpTh = Path.Combine(Path.GetDirectoryName(existingFile), Path.GetFileNameWithoutExtension(existingFile) + ".jpg");
+                //            if (File.Exists(fpTh))
+                //            {
+                //                d.FilePathThumb = fpTh;
+                //            }
+                //            else
+                //            {
+                //                //if (Support.DownloadThumbnail(fpTh, video.Download(, Support.GetVideoIdFromUrl(d.Url)))
+                //                //{
+                //                //    d.FilePathThumb = fpTh;
+                //                //}
+                //            }
+                //            Support.GetDescription(fpTh, existingFile, Support.GetVideoIdFromUrl(d.Url), d);
+                //            g = d;
+                //        }
+                //        catch (Exception) { }
+                //        if (g == null)
+                //        {
+                //            g = new Vid() { FilePath = existingFile };
+                //            string fpTh = Path.Combine(Path.GetDirectoryName(existingFile), Path.GetFileNameWithoutExtension(existingFile) + ".jpg");
+                //            if (File.Exists(fpTh))
+                //            {
+                //                g.FilePathThumb = fpTh;
+                //            }
+
+                //            g.SetInfoFromFilename(existingFile);
+                //            g.Downloaded = true;
+                //            g.TimeDownloadedDT = DateTime.Now;
+                //            g.UploadedDT = new FileInfo(existingFile).CreationTime;
+                //        }
+                //        Support.updateVideoData(db, g);
+                //        Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, g.Id, pl.Id));
+                //        pl.Videos.Add(d);
+                //        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
+                //        if (pl.NumVideos < pl.Videos.Count)
+                //        {
+                //            pl.NumVideos = pl.Videos.Count;
+                //        }
+
+                //        RefreshLists(false, pl);
+                //    }
+                //}
+                //else
+                //{
+                //    List<PlaylistVidLookup> r = GetPlaylistVidLookups("where list_id =" + pl.Id + " and video_id=" + v.Id);
+                //    if (r.Count == 0)
+                //    {
+                //        Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, v.Id, pl.Id));
+                //        pl.Videos.Add(v);
+                //        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
+                //        if (pl.NumVideos < pl.Videos.Count)
+                //        {
+                //            pl.NumVideos = pl.Videos.Count;
+                //        }
+
+                //        RefreshLists(false, pl);
+                //    }
+                //}
             });
             UpdateProgress(null, pl, null, 100);
             Console.WriteLine("{0}, Pending: {1}", pl.ToString(), pending.Count);
             bool gotVidKeepGoing = true;
 
             pending = pending.GroupBy(k => k.Item2.UploadedTimeOffset).SelectMany(k => k.Reverse()).ToList();
+
+            int remaining = 0;
 
             foreach (Tuple<Vid, Support.VideoId> u in pending)
             {
@@ -1322,13 +1342,19 @@ After Login is complete close the browser window.    To forego this process and 
                 }
                 if (!gotVidKeepGoing) { return; }
                 if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
-                Func<string, double, bool> progress = (t, d) => { return UpdateProgress(u.Item1, pl, t, d); };
+                Func<string, double, bool> progress = (t, d) => { return UpdateProgress(u.Item1, pl, $"[ {remaining}/{pending.Count} ] {t}", d); };
                 Vid p = u.Item1;
                 if (await Support.GetVideo(GrabFolder, pl, u.Item1.Url, p, progress, CookieJar))
                 {
+                    remaining++;
+                    fileCache.Add(p.FilePath);
                     if (u.Item2.UploadedTimeOffset != TimeSpan.MaxValue)
                     {
                         p.UploadedDT = (GrabVideoIdsTime - u.Item2.UploadedTimeOffset);
+                        Support.SetTimesOnFiles(p);
+                    }
+                    else
+                    {
                         Support.SetTimesOnFiles(p);
                     }
 

@@ -141,7 +141,8 @@ namespace GrabTube
                             {
                                 Begin = TimeSpan.FromSeconds(_time),
                                 End = TimeSpan.FromSeconds(_time + _dur),
-                                Text = paraText
+                                //Text = System.Net.WebUtility.HtmlDecode(paraText)
+                                Text = paraText.Replace("&#39;", "'")
                             });
 
                         }
