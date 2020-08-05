@@ -2891,7 +2891,7 @@ document.noImg = function(){
         public void SetInfo(Video info)
         {
             Author = (string.IsNullOrWhiteSpace(info.Author)) ? "" : info.Author;
-            Keywords = (info.Keywords.Count > 0)?(string.IsNullOrWhiteSpace(info.Keywords.Aggregate((a, b) => a + "" + b)) ? "" : info.Keywords.Aggregate((a, b) => a + "" + b)):"";
+            Keywords = (info.Keywords.Count > 0)?(string.IsNullOrWhiteSpace(info.Keywords.Aggregate((a, b) => a + " " + b)) ? "" : info.Keywords.Aggregate((a, b) => a + " " + b)):"";
             Rating = (string.IsNullOrWhiteSpace(info.Engagement.AverageRating.ToString())) ? 0 : float.Parse(info.Engagement.AverageRating.ToString());
             Views = (string.IsNullOrWhiteSpace(info.Engagement.ViewCount.ToString())) ? 0 : int.Parse(info.Engagement.ViewCount.ToString());
             Length = (string.IsNullOrWhiteSpace(info.Duration.TotalSeconds.ToString())) ? 0 : int.Parse(info.Duration.TotalSeconds.ToString());
