@@ -114,6 +114,59 @@ namespace GrabTube
             return x;
         }
 
+        public static bool BrowserWaitForIdle()
+        {
+            bool x = false;
+            try
+            {
+                int iePid = BrowserGetPID();
+                if (iePid > -1)
+                {
+                    TimeSpan maximumTimeDelta = TimeSpan.FromMilliseconds(50);
+                    TimeSpan under2PercentMinimumDuration = TimeSpan.FromSeconds(4);
+                    Stopwatch under2PercentDuration = new Stopwatch();
+                    TimeSpan prevTime = ieTime;
+                    RunBrowserAction(new Action<IE>((ie) =>
+                    {
+                        while (true)
+                        {
+
+                            //ieproc is mistakenly being set to the host process not the children
+                            GTGlobal.ieproc.Refresh();
+
+                            TimeSpan p = GTGlobal.ieTime;
+                            TimeSpan delta = p - prevTime;
+                            prevTime = p;
+
+                            Debug.WriteLine(delta.Ticks);
+
+                            if (delta <= maximumTimeDelta)
+                            {
+                                if (under2PercentDuration.Elapsed >= under2PercentMinimumDuration)
+                                {
+                                    x = true;
+                                    break;
+                                }
+                                else if (!under2PercentDuration.IsRunning)
+                                {
+                                    under2PercentDuration.Restart();
+                                }
+                            }
+                            else
+                            {
+                                under2PercentDuration.Stop();
+                            }
+                            Thread.Sleep(250);
+                        }
+                    }));
+                }
+            }
+            catch { }
+            return x;
+        }
+
+
+
         public static string BrowserCurrentHTML => BrowserGetCurrentHTML();
 
 
@@ -154,7 +207,7 @@ namespace GrabTube
                     {
                         pid = Instance._browser.ProcessID;
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
                     }
                 }
@@ -197,8 +250,40 @@ namespace GrabTube
                 }
 
                 Instance._browser.Visible = Instance.ShowBrowser;
+
+                Instance.pid = Instance._browser.DomContainer.ProcessID;
+                ieproc = Process.GetProcessById(Instance.pid);
+
+
                 browserReady.Set();
             }));
+        }
+
+
+
+        private int pid = -1;
+
+        public static TimeSpan ieTime => Instance._ieproc.TotalProcessorTime;
+
+        private Process _ieproc = null;
+        public static Process ieproc
+        {
+            get => Instance._ieproc;
+            set => Instance._ieproc = value;
+        }
+
+        private PerformanceCounter _performance_cpu = null;
+        public static PerformanceCounter performance_cpu
+        {
+            get => Instance._performance_cpu;
+            set => Instance._performance_cpu = value;
+        }
+
+        private PerformanceCounter _performance_ram = null;
+        public static PerformanceCounter performance_ram
+        {
+            get => Instance._performance_ram;
+            set => Instance._performance_ram = value;
         }
 
         private static readonly ManualResetEvent browserReady = new ManualResetEvent(false);
@@ -210,6 +295,8 @@ namespace GrabTube
                 Instance.ShowBrowser = show;
                 RunBrowserAction(new Action<IE>((ie) =>
                 {
+                    int param = show ? (int)SW.SHOW : (int)SW.HIDE;
+                    ShowWindowAsync((int)Instance._browser.hWnd, param);
                     //Instance.browser.Visible = show;
                 }));
             }

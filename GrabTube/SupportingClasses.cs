@@ -289,8 +289,7 @@ namespace GrabTube
                     {
                         if (ie.Id == iePID)
                         {
-                            bool accessDenied = false;
-                            Process parentProcess = ParentProcessUtilities.GetParentProcess(ie.Id, out accessDenied);
+                            Process parentProcess = ParentProcessUtilities.GetParentProcess(ie.Id, out bool accessDenied);
                             if (parentProcess.ProcessName.Contains("svchost"))
                             {
                                 GTGlobal.RunBrowserAction((ie2) =>
@@ -349,7 +348,7 @@ namespace GrabTube
                     Process process = Process.GetProcessById(id);
                     return GetParentProcess(process.Handle);
                 }
-                catch (Win32Exception ex)
+                catch (Win32Exception)
                 {
                     //if (ex.ErrorCode == 1234)
                     //{
@@ -1060,10 +1059,10 @@ namespace GrabTube
             }
             if (bestVideo != null && bestVideo.VideoCodec.Length > 2)
             {
-                var besties60 = besties.Where(k => k.VideoCodec.Length > 2).Where(k => k.Framerate.FramesPerSecond > 59 && k.VideoCodec.StartsWith(bestVideo.VideoCodec.Substring(0, 3)));
+                IEnumerable<VideoOnlyStreamInfo> besties60 = besties.Where(k => k.VideoCodec.Length > 2).Where(k => k.Framerate.FramesPerSecond > 59 && k.VideoCodec.StartsWith(bestVideo.VideoCodec.Substring(0, 3)));
                 if (bestVideo.Framerate.FramesPerSecond < 60 && besties60.Count() > 0)
                 {
-                    var validUpgrade = besties60.FirstOrDefault(k => k.VideoQuality == bestVideo.VideoQuality);
+                    VideoOnlyStreamInfo validUpgrade = besties60.FirstOrDefault(k => k.VideoQuality == bestVideo.VideoQuality);
                     if (validUpgrade != null)
                     {
                         bestVideo = validUpgrade;
@@ -1523,8 +1522,9 @@ namespace GrabTube
 
             string audioCodec = "";
             if (!rAudCvtFromAAC)
+            {
                 audioCodec = "-c:a copy";
-
+            }
 
             if (Path.GetExtension(rm.FinalVideo) == ".mp4")
             {
@@ -1903,7 +1903,7 @@ namespace GrabTube
                 v.Downloaded = true;
                 v.TimeDownloadedDT = DateTime.Now;// = (Int32)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
 
-                var rawDescription = results.info.Description;
+                string rawDescription = results.info.Description;
                 v.Description = rawDescription.Replace("\r\n", "\n").Replace("\n", "<br/>\n");
 
                 v.Url = GetVideoUrlFromId(videoId);
@@ -2323,71 +2323,69 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
         }
         internal static List<YoutubePlaylist> getPlaylists(string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
         {
-            Settings.AutoMoveMousePointerToTopLeft = false;
-            GTGlobal.BrowserGoTo(urlPlaylistList);
-            progress("Getting Playlists, Page 1", 0);
-            Thread.Sleep(1000);
-            List<string> lists = new List<string>();
-            Func<string, double, bool> progress2 = (t, d) => { return progress($"Found {lists.Count} links", 0); };
+            //Settings.AutoMoveMousePointerToTopLeft = false;
+            //GTGlobal.BrowserGoTo(urlPlaylistList);
+            //progress("Getting Playlists, Page 1", 0);
+            //Thread.Sleep(1000);
 
 
-            TubeScroll(ref cancelled, progress2, ref lists);
-            if (cancelled)
-            {
-                return new List<YoutubePlaylist>();
-            }
+            //List<string> lists = GetPages(urlPlaylistList, ref cancelled, progress, $"found {0} pages of links", -1);
+            //if (cancelled)
+            //{
+            //    return new List<YoutubePlaylist>();
+            //}
 
-            List<YoutubePlaylist> playlists = new List<YoutubePlaylist>();
-            HtmlDocument doc = new HtmlDocument();
-            doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
-            foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
-            {
-                string link2 = link.GetAttributeValue("href", string.Empty);
-                //Debug.WriteLine(link2);
-                if (link2.Contains("/watch?"))
-                {
-                    YoutubePlaylist list = new YoutubePlaylist();
+            //List<YoutubePlaylist> playlists = new List<YoutubePlaylist>();
+            //HtmlDocument doc = new HtmlDocument();
+            //doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
+            //foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
+            //{
+            //    string link2 = link.GetAttributeValue("href", string.Empty);
+            //    //Debug.WriteLine(link2);
+            //    if (link2.Contains("/watch?"))
+            //    {
+            //        YoutubePlaylist list = new YoutubePlaylist();
 
-                    HtmlNode g = link.ParentNode.ParentNode;
-                    HtmlNodeCollection t = g.SelectNodes(".//a[@class='yt-uix-sessionlink yt-uix-tile-link  spf-link  yt-ui-ellipsis yt-ui-ellipsis-2']");
-                    list.Name = HttpUtility.HtmlDecode(t.FirstOrDefault().InnerText);
-                    list.Grab = (list.Name.ToLower() != "liked videos");
-                    HtmlNode e = g.SelectSingleNode(".//span[@class='formatted-video-count-label']");
-                    string u = e.InnerText.Trim();
-                    Match f = Regex.Match(u, "(\\d+)\\s.+");
-                    if (f.Success)
-                    {
-                        list.NumVideos = int.Parse(f.Groups[1].Value);
-                    }
+            //        HtmlNode g = link.ParentNode.ParentNode;
+            //        HtmlNodeCollection t = g.SelectNodes(".//a[@class='yt-uix-sessionlink yt-uix-tile-link  spf-link  yt-ui-ellipsis yt-ui-ellipsis-2']");
+            //        list.Name = HttpUtility.HtmlDecode(t.FirstOrDefault().InnerText);
+            //        list.Grab = (list.Name.ToLower() != "liked videos");
+            //        HtmlNode e = g.SelectSingleNode(".//span[@class='formatted-video-count-label']");
+            //        string u = e.InnerText.Trim();
+            //        Match f = Regex.Match(u, "(\\d+)\\s.+");
+            //        if (f.Success)
+            //        {
+            //            list.NumVideos = int.Parse(f.Groups[1].Value);
+            //        }
 
-                    HtmlNodeCollection a = g.SelectNodes(".//ul[@class='yt-lockup-meta-info']");
-                    if (a != null)
-                    {
-                        foreach (HtmlNode mi in a)
-                        {
-                            list.MetaInfo.Add(mi.InnerText);
-                        }
-                    }
+            //        HtmlNodeCollection a = g.SelectNodes(".//ul[@class='yt-lockup-meta-info']");
+            //        if (a != null)
+            //        {
+            //            foreach (HtmlNode mi in a)
+            //            {
+            //                list.MetaInfo.Add(mi.InnerText);
+            //            }
+            //        }
 
-                    HtmlNode h = g.SelectSingleNode(".//img");
-                    if (h != null)
-                    {
-                        list.UrlThumb = HttpUtility.HtmlDecode(h.GetAttributeValue("src", string.Empty));
-                    }
+            //        HtmlNode h = g.SelectSingleNode(".//img");
+            //        if (h != null)
+            //        {
+            //            list.UrlThumb = HttpUtility.HtmlDecode(h.GetAttributeValue("src", string.Empty));
+            //        }
 
-                    list.Url = HttpUtility.HtmlDecode(link2);
-                    Match match = Regex.Match(list.Url, "list=([a-zA-Z0-9\\-_]+)");
-                    if (match.Success)
-                    {
-                        list.Url = match.Groups[1].Value;
-                    }
+            //        list.Url = HttpUtility.HtmlDecode(link2);
+            //        Match match = Regex.Match(list.Url, "list=([a-zA-Z0-9\\-_]+)");
+            //        if (match.Success)
+            //        {
+            //            list.Url = match.Groups[1].Value;
+            //        }
 
-                    playlists.Add(list);
-                }
-            }
-            progress("Getting Playlists", 100);
-            return playlists;
-
+            //        playlists.Add(list);
+            //    }
+            //}
+            //progress("Getting Playlists", 100);
+            //return playlists;
+            return null;
         }
 
         internal enum GetLibraryUrlResult
@@ -2468,11 +2466,12 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 a = c;
             }
         }
-        internal static void TubeScroll(ref bool cancelled, Func<string, double, bool> progress, ref List<string> documentPages, int pageLimit = -1)
+        internal static void TubeScroll(ref bool cancelled, Func<string, double, bool> progress, ref List<string> documentPages, string progressString, int pageLimit = -1)
         {
-            HtmlDocument doc = null;
-
-            GTGlobal.BrowserRunScript(@"
+            try
+            {
+                HtmlDocument doc = null;
+                GTGlobal.BrowserRunScript(@"
 document.delItems = function(){ 
 	var g = document.getElementsByTagName('ytd-video-renderer');
 	for (var i = g.length - 1; i > -1; i--)
@@ -2481,8 +2480,7 @@ document.delItems = function(){
 		p.parentNode.removeChild(p); 
 	}
 };");
-
-            GTGlobal.BrowserRunScript(@"
+                GTGlobal.BrowserRunScript(@"
 document.noImg = function(){ 
 	document.myImgs = document.getElementsByTagName('img');
 	var f = document.lowerBnd;
@@ -2493,116 +2491,84 @@ document.noImg = function(){
 	}
 	setTimeout(document.noImg, 100);
 };");
-
-            GTGlobal.BrowserRunScript("document.noImg();");
-
-
-            int page = 0;
-            while (true)
-            {
-                if (cancelled)
+                GTGlobal.BrowserRunScript("document.noImg();");
+                int page = 0;
+                while (true)
                 {
-                    return;
-                }
-                GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
-                page++; if (pageLimit > -1 && page == pageLimit)
-                {
-                    break;
-                }
-                progress(string.Empty, page);
+                    if (cancelled)
+                    {
+                        return;
+                    }
+                    GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
+                    page++; if (pageLimit > -1 && page == pageLimit)
+                    {
+                        break;
+                    }
 
-                //
-                //GTGlobal.BrowserRunScript("$(\"ytd-browse\").scrollIntoView(false);");
-                //GTGlobal.BrowserRunScript("window.scrollTo(0, document.body.scrollHeight);");
-
-                //Thread.Sleep(4000);
-                doc = new HtmlDocument();
-
-                Thread.Sleep(1500);
-                WaitForScrollFinished();
-
-                documentPages?.Add(GTGlobal.BrowserCurrentHTML);
-
-
-
-                GTGlobal.BrowserRunScript("document.delItems();");
-                GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
-
-
-
-                //doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
-                //HtmlNode elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button']");
-                //if (elem != null)
-                //{
-                //    GTGlobal.RunBrowserAction(() =>
-                //    {
-                //        WatiN.Core.Constraints.AttributeConstraint el = Find.By("data-uix-load-more-target-id", "pl-load-more-destination");
-                //        Button btn = GTGlobal.Instance.browser.Button(el);
-                //        btn.ClickNoWait();
-                //    });
-                //    page++; if (pageLimit > -1 && page == pageLimit)
-                //    {
-                //        break;
-                //    }
-
-                //    progress(string.Empty, page);
-                //    Thread.Sleep(2000);
-                //}
-                //else
-                //{
-                //    elem = doc.DocumentNode.SelectSingleNode("//button[@class='yt-uix-button yt-uix-button-size-default yt-uix-button-default load-more-button yt-uix-load-more browse-items-load-more-button yt-uix-sessionlink']");
-                //    if (elem != null)
-                //    {
-                //        GTGlobal.RunBrowserAction(() =>
-                //        {
-                //            WatiN.Core.Constraints.AttributeConstraint el = Find.By("data-scrolldetect-offset", "600");
-                //            Button btn = GTGlobal.Instance.browser.Button(el);
-                //            btn.ClickNoWait();
-                //        });
-                //        page++; if (pageLimit > -1 && page == pageLimit)
-                //        {
-                //            break;
-                //        }
-
-                //        progress(string.Empty, page);
-                //        Thread.Sleep(2000);
-                //    }
-                //}
-                //string a = GTGlobal.BrowserEval("document.documentElement.scrollTop;");//position
-                //string b = GTGlobal.BrowserEval("document.documentElement.scrollHeight - document.documentElement.clientHeight;");//maximum value for scrollTop
-                string c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
-                if (c == null)
-                {
-                    break;
-                }
-
-                float g = float.Parse(c);
-                if (g == 1 || g > 0.999)
-                {
-                    break; //0.9999937525770619
+                    doc = new HtmlDocument();
+                    Thread.Sleep(1500);
+                    WaitForScrollFinished();
+                    documentPages?.Add(GTGlobal.BrowserCurrentHTML);
+                    progress(string.Format(progressString, documentPages.Count), -1);
+                    GTGlobal.BrowserRunScript("document.delItems();");
+                    GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
+                    //string c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
+                    //if (c == null)
+                    //{
+                    //    break;
+                    //}
+                    //float g = float.Parse(c);
+                    //if (g == 1 || g > 0.999)
+                    //{
+                    //    break; //0.9999937525770619
+                    //}
+                    if (!GTGlobal.BrowserWaitForIdle())
+                    {
+                        break;
+                    }
                 }
             }
+            catch (Exception)
+            {
+            }
         }
-
 
         internal class VideoId
         {
             public string url { get; set; }
             public TimeSpan UploadedTimeOffset = TimeSpan.MaxValue;
         }
-        internal static List<VideoId> getVideoIds(string url, ref bool cancelled, Func<string, double, bool> progress, int pageLimit)
+
+        private static List<string> GetPages(string url, ref bool cancelled, Func<string, double, bool> progress, string progressString, int pageLimit = -1)
         {
+            List<string> pages = new List<string>();
             Settings.AutoMoveMousePointerToTopLeft = false;
             try
             {
-                //GTGlobal.BrowserRenew();
+                Settings.AutoMoveMousePointerToTopLeft = false;
                 GTGlobal.BrowserGoTo(url);
-                progress("Getting Videos, Page 1", 0);
                 Thread.Sleep(1000);
-                List<string> pages = new List<string>();
-                Func<string, double, bool> progress2 = (t, d) => { return progress($"Found {pages.Count} links", 0); };
+                TubeScroll(ref cancelled, progress, ref pages, progressString, pageLimit);
+                if (cancelled)
+                {
+                    return new List<string>();
+                }
+            }
+            catch (Exception)
+            {
+                Debugger.Break();
+                return new List<string>();
+            }
+            return pages;
+        }
 
-                TubeScroll(ref cancelled, progress2, ref pages, pageLimit);
+        internal static List<VideoId> getVideoIds(string url, ref bool cancelled, Func<string, double, bool> progress, string progressString, int pageLimit = -1)
+        {
+            List<string> pages = GetPages(url, ref cancelled, progress, progressString, -1);
+
+
+            try
+            {
                 if (cancelled)
                 {
                     return new List<VideoId>();
@@ -2649,7 +2615,7 @@ document.noImg = function(){
                         }
                     }
                 }
-                progress("Getting Videos", 100);
+                progress("getting videos", 100);
                 return linkies.GroupBy(k => k.url).Select(g => g.First()).ToList();
             }
             catch (Exception ex)

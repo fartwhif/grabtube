@@ -71,7 +71,7 @@ namespace GrabTube.ViewModels
                 DefaultVidDev = cfg.Get<bool>("DefaultVidDev");
                 ShowBrowser = cfg.Get<bool>("ShowBrowser");
                 FetchMissingVideoFiles = cfg.Get<bool>("FetchMissingVideoFiles");
-                
+
             }
             catch
             {

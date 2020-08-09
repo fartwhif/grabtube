@@ -5,6 +5,130 @@ using System.Windows.Input;
 
 namespace GrabTube.ViewModels
 {
+    //public static class Util
+    //{
+    //    /// <summary>
+    //    /// https://weblog.west-wind.com/posts/2014/Sep/27/Capturing-Performance-Counter-Data-for-a-Process-by-Process-Id
+    //    /// </summary>
+    //    public class ProcessCpuCounter
+    //    {
+    //        public static PerformanceCounter GetPerfCounterForProcessId(int processId, string processCounterName = "% Processor Time")
+    //        {
+    //            var process = Process.GetProcessById(processId);
+    //            string processName = Path.GetFileNameWithoutExtension(process.ProcessName);
+
+    //            PerformanceCounterCategory[] categories = PerformanceCounterCategory.GetCategories();
+
+    //            var desiredCategories = new HashSet<string> { "Process", "Memory" };
+
+    //            foreach (var category in categories)
+    //            {
+
+    //                if (desiredCategories.Contains(category.CategoryName))
+    //                {
+    //                    PerformanceCounter[] counters;
+    //                    try
+    //                    {
+    //                        counters = category.GetCounters(processName);
+    //                    }
+    //                    catch (Exception)
+    //                    {
+    //                        counters = category.GetCounters();
+    //                    }
+
+    //                    foreach (var counter in counters.Where(k => k.CounterName == processCounterName))
+    //                    {
+    //                        counter.
+    //                        // if (counter.)
+    //                        if (counter.CounterName == processCounterName)
+    //                        {
+    //                            return counter;
+    //                        }
+    //                        else
+    //                        {
+    //                            counter.Dispose();
+    //                        }
+    //                    }
+    //                }
+    //            }
+    //            return null;
+    //        }
+    //    }
+
+    //    //    public static PerformanceCounter GetInstanceNameForProcessId(int processId)
+    //    //    {
+    //    //        var process = Process.GetProcessById(processId);
+    //    //        string processName = Path.GetFileNameWithoutExtension(process.ProcessName);
+
+    //    //        var categories = PerformanceCounterCategory.GetCategories().SelectMany(k => k.GetInstanceNames());
+    //    //        foreach (var category in categories)
+    //    //        {
+    //    //            category.
+
+    //    //            string[] instanceNames = category.GetInstanceNames();
+    //    //            foreach (string instanceName in instanceNames)
+    //    //            {
+
+    //    //            }
+    //    //                PerformanceCounter[] counters = category.GetCounters(instanceName);
+    //    //        }
+
+
+    //    //        PerformanceCounterCategory cat = new PerformanceCounterCategory("Process");
+    //    //        string[] instances = cat.GetInstanceNames()
+    //    //            .Where(inst => inst.StartsWith(processName))
+    //    //            .ToArray();
+
+    //    //        PerformanceCounterCategory cat = new PerformanceCounterCategory("Process");
+    //    //        PerformanceCounter[] counters = cat
+    //    //            .Where(inst => inst.StartsWith(processName))
+    //    //            .GetCounters(processName);
+    //    //        foreach (string instance in instances)
+    //    //        {
+    //    //            var cnt = new PerformanceCounter("Process",
+    //    //                "ID Process", instance, true);
+
+
+
+    //    //            int val = (int)cnt.RawValue;
+    //    //                if (val == processId)
+    //    //                {
+    //    //                    return cnt;
+    //    //                }
+    //    //        }
+    //    //        return null;
+    //    //    }
+    //    //}
+
+    //    public class Usage
+    //    {
+    //        public double CPU { get; set; }
+    //        public double RAM { get; set; }
+    //    }
+    //    //public static Usage GetUsage(int pid)
+    //    //{
+    //    //    try
+    //    //    {
+    //    //        using (var cpu = ProcessCpuCounter.GetPerfCounterForProcessId(pid, "% Processor Time"))
+    //    //        {
+    //    //            using (var ram = ProcessCpuCounter.GetPerfCounterForProcessId(pid, "Private Bytes"))
+    //    //            {
+    //    //                // Getting first initial values
+    //    //                cpu.NextValue();
+    //    //                ram.NextValue();
+
+    //    //                // Creating delay to get correct values of CPU usage during next query
+    //    //                Thread.Sleep(500);
+
+    //    //                Usage result = new Usage() { CPU = Math.Round(cpu.NextValue() / Environment.ProcessorCount, 2), RAM = Math.Round(ram.NextValue() / 1024 / 1024, 2) };
+    //    //                return result;
+    //    //            }
+    //    //        }
+    //    //    }
+    //    //    catch { }
+    //    //    return null;
+    //    //}
+    //}
     public class RelayCommand2<T> : ICommand
     {
         private readonly Action<T> _execute;

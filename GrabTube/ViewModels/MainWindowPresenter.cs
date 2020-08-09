@@ -19,7 +19,6 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Markup;
-using System.Windows.Media.Converters;
 using System.Windows.Threading;
 using WatiN.Core;
 using YoutubeExplode.Videos;
@@ -64,8 +63,8 @@ namespace GrabTube.ViewModels
             FeedWatchCanceller.Set();
             _Settings.Save(cfg);
             cfg.Save();
-           
-           
+
+
             Support.BrowserShutdown();
         }
         private bool closed = false;
@@ -854,40 +853,44 @@ After Login is complete close the browser window.    To forego this process and 
         }
         private List<YoutubePlaylist> FindPlaylists()
         {
-            Busy = true;
-            cancelled = false;
-            List<YoutubePlaylist> foundPlaylists = new List<YoutubePlaylist>();
-            List<YoutubePlaylist> mainplaylists = GetLibraries();
-            if (mainplaylists != null && mainplaylists.Count > 0)
-            {
-                foreach (YoutubePlaylist mainplaylist in mainplaylists)
-                {
-                    Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, mainplaylist, t, d); };
-                    while (true)
-                    {
-                        try
-                        {
-                            string j = mainplaylist.Url;
-                            if (j.StartsWith("/channel"))
-                            {
-                                j = Constants.urlTube + j;
-                            }
-
-                            foundPlaylists.AddRange(Support.getPlaylists(j, ref cancelled, progress2));
-                            if (cancelled) { Busy = false; return new List<YoutubePlaylist>(); }
-                        }
-                        catch
-                        {
-                            Thread.Sleep(1000);
-                            continue;
-                        }
-                        break;
-                    }
-                    progress2("", 100);
-                }
-            }
-            Busy = false;
-            return foundPlaylists;
+            //Busy = true;
+            //cancelled = false;
+            //List<YoutubePlaylist> foundPlaylists = new List<YoutubePlaylist>();
+            //List<YoutubePlaylist> mainplaylists = GetLibraries();
+            //if (mainplaylists != null && mainplaylists.Count > 0)
+            //{
+            //    foreach (YoutubePlaylist mainplaylist in mainplaylists)
+            //    {
+            //        Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, mainplaylist, t, d); };
+            //        while (true)
+            //        {
+            //            try
+            //            {
+            //                string j = mainplaylist.Url;
+            //                if (j.StartsWith("/channel"))
+            //                {
+            //                    j = Constants.urlTube + j;
+            //                }
+            //                var lists = Support.getPlaylists(j, ref cancelled, progress2);
+            //                if (cancelled) { Busy = false; return new List<YoutubePlaylist>(); }
+            //                if (lists != null)
+            //                {
+            //                    foundPlaylists.AddRange(lists);
+            //                }
+            //            }
+            //            catch
+            //            {
+            //                Thread.Sleep(1000);
+            //                continue;
+            //            }
+            //            break;
+            //        }
+            //        progress2("", 100);
+            //    }
+            //}
+            //Busy = false;
+            //return foundPlaylists;
+            return null;
         }
 
         private void UpdateLibraryAndLists()
@@ -931,24 +934,27 @@ After Login is complete close the browser window.    To forego this process and 
             (new Thread(() =>
             {
                 List<YoutubePlaylist> found = FindPlaylists();
-                found.Where(k => !Lists.Any(r => r.Url == k.Url)).ToList().ForEach(k =>
+                if (found != null)
                 {
-                    YoutubePlaylist oldList = GetList(k.Url);
-                    if (oldList != null)
+                    found.Where(k => !Lists.Any(r => r.Url == k.Url)).ToList().ForEach(k =>
                     {
-                        k.Id = oldList.Id;
+                        YoutubePlaylist oldList = GetList(k.Url);
+                        if (oldList != null)
+                        {
+                            k.Id = oldList.Id;
+                        }
+
+                        UpdateList(k);
+                    });
+                    if (!Lists.Any(k => k.Url == Constants.urlHistory))
+                    {
+                        UpdateList(new YoutubePlaylist() { Name = "History", Url = Constants.urlHistory, Grab = false });
                     }
 
-                    UpdateList(k);
-                });
-                if (!Lists.Any(k => k.Url == Constants.urlHistory))
-                {
-                    UpdateList(new YoutubePlaylist() { Name = "History", Url = Constants.urlHistory, Grab = false });
-                }
-
-                if (!Lists.Any(k => k.Url == Constants.urlWatchLater))
-                {
-                    UpdateList(new YoutubePlaylist() { Name = "Watch later", Url = Constants.urlWatchLater, Grab = true });
+                    if (!Lists.Any(k => k.Url == Constants.urlWatchLater))
+                    {
+                        UpdateList(new YoutubePlaylist() { Name = "Watch later", Url = Constants.urlWatchLater, Grab = true });
+                    }
                 }
             }
             )
@@ -1177,14 +1183,14 @@ After Login is complete close the browser window.    To forego this process and 
 
             Console.WriteLine(pl.ToString());
             DateTime GrabVideoIdsTime = DateTime.Now;
-            List<Support.VideoId> vids = Support.getVideoIds(urlPl, ref cancelled, progress2, pageLimit);
+            List<Support.VideoId> vids = Support.getVideoIds(urlPl, ref cancelled, progress2, $"found {0} pages of links", pageLimit);
             if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
             while (vids == null)
             {
                 GrabVideoIdsTime = DateTime.Now;
-                vids = Support.getVideoIds(urlPl, ref cancelled, progress2, pageLimit);
+                vids = Support.getVideoIds(urlPl, ref cancelled, progress2, $"found {0} pages of links", pageLimit);
                 if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
-                Thread.Sleep(1000);
+                Thread.Sleep(60000);
             }
 
             vids = vids.Distinct().ToList();
@@ -1207,7 +1213,7 @@ After Login is complete close the browser window.    To forego this process and 
                 List<Vid> cached = Support.VideoDownloaded(videoId.url, db, checkForLocalFile);
                 List<string> existings = null;
                 existings = Support.GetVideoRelatedFiles(GrabFolder, v.Url, ref fileCache);
-                
+
                 if (Settings.FetchMissingVideoFiles && existings.Where(k => Support.IsVideo(k)).Count() < 1)
                 {
                     pending.Add(new Tuple<Vid, Support.VideoId>(v, videoId));
@@ -1218,7 +1224,7 @@ After Login is complete close the browser window.    To forego this process and 
                     //Fetch metadata from YT
                     //Fallback to derive from filename
                 }
-                else if(cached.Count < 1)
+                else if (cached.Count < 1)
                 {
                     pending.Add(new Tuple<Vid, Support.VideoId>(v, videoId));
                 }
@@ -1812,7 +1818,7 @@ After Login is complete close the browser window.    To forego this process and 
                     process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
                     process.Start();
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
 
                 }
