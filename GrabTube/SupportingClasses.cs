@@ -277,28 +277,30 @@ namespace GrabTube
     }
     public class Support
     {
-        public static void KillMyIE()
+        public static void BrowserShutdown()
         {
             try
             {
-                Process myProcess = Process.GetCurrentProcess();
-                bool keepgoing = true;
-                while (keepgoing)
+                int iePID = GTGlobal.BrowserGetPID();
+                if (iePID != -1)
                 {
-                    keepgoing = false;
                     Process[] ies = Process.GetProcessesByName("iexplore");
                     foreach (Process ie in ies)
                     {
-                        Process parentProcess = ParentProcessUtilities.GetParentProcess(ie.Id);
-                        Process grandparentProcess = (parentProcess != null) ? ParentProcessUtilities.GetParentProcess(parentProcess.Id) : null;
-                        if ((parentProcess != null && parentProcess.Id == myProcess.Id) || (grandparentProcess != null && grandparentProcess.Id == myProcess.Id))
+                        if (ie.Id == iePID)
                         {
-                            try
+                            bool accessDenied = false;
+                            Process parentProcess = ParentProcessUtilities.GetParentProcess(ie.Id, out accessDenied);
+                            if (parentProcess.ProcessName.Contains("svchost"))
                             {
-                                ie.Kill();
-                                keepgoing = true;
+                                GTGlobal.RunBrowserAction((ie2) =>
+                                {
+                                    try { ie2.ForceClose(); } finally { }
+                                    try { ie2.Dispose(); } finally { }
+                                    try { ie.Kill(); } finally { }
+                                    GTGlobal.EndBrowserWork();
+                                });
                             }
-                            catch { }
                         }
                     }
                 }
@@ -339,12 +341,23 @@ namespace GrabTube
             /// </summary>
             /// <param name="id">The process id.</param>
             /// <returns>An instance of the Process class.</returns>
-            public static Process GetParentProcess(int id)
+            public static Process GetParentProcess(int id, out bool accessDenied)
             {
-                Process process = Process.GetProcessById(id);
-                return GetParentProcess(process.Handle);
+                accessDenied = false;
+                try
+                {
+                    Process process = Process.GetProcessById(id);
+                    return GetParentProcess(process.Handle);
+                }
+                catch (Win32Exception ex)
+                {
+                    //if (ex.ErrorCode == 1234)
+                    //{
+                    //    accessDenied = true;
+                    //}
+                    return null;
+                }
             }
-
             /// <summary>
             /// Gets the parent process of a specified process.
             /// </summary>
@@ -1173,8 +1186,8 @@ namespace GrabTube
             string audExtr = basePth + "extractedAud" + AudioExtension(srcAudTyp);
             bool rAudCvtToAAC = (VideoExtension(srcVidTyp) == ".mp4" && AudioExtension(srcAudTyp) != ".aac");
             bool rAudCvtFromAAC = (VideoExtension(srcVidTyp) != ".mp4" && AudioExtension(srcAudTyp) == ".aac");
-            
-            
+
+
             string rAudExt = rAudCvtToAAC ? ".aac" : AudioExtension(srcAudTyp);
             string audCvt = $"{basePth}extractedConvertedAud{rAudExt}";
             strat[1].ConvertAudio = rAudCvtToAAC;
@@ -1509,7 +1522,7 @@ namespace GrabTube
 
 
             string audioCodec = "";
-            if (!rAudCvtFromAAC) 
+            if (!rAudCvtFromAAC)
                 audioCodec = "-c:a copy";
 
 
@@ -1601,7 +1614,7 @@ namespace GrabTube
                 results.fpVtt = Path.Combine(Path.GetDirectoryName(fnlCC), Path.GetFileNameWithoutExtension(fnlCC) + ".vtt");
             }
             results.Success = true;
-            
+
             //results.fpMediaCoverArt = !string.IsNullOrWhiteSpace(fnlCC) ? fnlCC : string.Empty;
             return results;
             // }
@@ -1891,7 +1904,7 @@ namespace GrabTube
                 v.TimeDownloadedDT = DateTime.Now;// = (Int32)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
 
                 var rawDescription = results.info.Description;
-                v.Description = rawDescription.Replace("\r\n","\n").Replace("\n", "<br/>\n");
+                v.Description = rawDescription.Replace("\r\n", "\n").Replace("\n", "<br/>\n");
 
                 v.Url = GetVideoUrlFromId(videoId);
                 v.UploadedDT = new DateTime(results.info.UploadDate.Ticks, DateTimeKind.Local);
@@ -2317,7 +2330,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             List<string> lists = new List<string>();
             Func<string, double, bool> progress2 = (t, d) => { return progress($"Found {lists.Count} links", 0); };
 
-           
+
             TubeScroll(ref cancelled, progress2, ref lists);
             if (cancelled)
             {
@@ -2588,7 +2601,7 @@ document.noImg = function(){
                 Thread.Sleep(1000);
                 List<string> pages = new List<string>();
                 Func<string, double, bool> progress2 = (t, d) => { return progress($"Found {pages.Count} links", 0); };
-                
+
                 TubeScroll(ref cancelled, progress2, ref pages, pageLimit);
                 if (cancelled)
                 {
@@ -2891,7 +2904,7 @@ document.noImg = function(){
         public void SetInfo(Video info)
         {
             Author = (string.IsNullOrWhiteSpace(info.Author)) ? "" : info.Author;
-            Keywords = (info.Keywords.Count > 0)?(string.IsNullOrWhiteSpace(info.Keywords.Aggregate((a, b) => a + " " + b)) ? "" : info.Keywords.Aggregate((a, b) => a + " " + b)):"";
+            Keywords = (info.Keywords.Count > 0) ? (string.IsNullOrWhiteSpace(info.Keywords.Aggregate((a, b) => a + " " + b)) ? "" : info.Keywords.Aggregate((a, b) => a + " " + b)) : "";
             Rating = (string.IsNullOrWhiteSpace(info.Engagement.AverageRating.ToString())) ? 0 : float.Parse(info.Engagement.AverageRating.ToString());
             Views = (string.IsNullOrWhiteSpace(info.Engagement.ViewCount.ToString())) ? 0 : int.Parse(info.Engagement.ViewCount.ToString());
             Length = (string.IsNullOrWhiteSpace(info.Duration.TotalSeconds.ToString())) ? 0 : int.Parse(info.Duration.TotalSeconds.ToString());

@@ -42,9 +42,15 @@ namespace GrabTube
         public MainWindow MainWin { get; set; }
         public Thread BrowserThread { get; set; } = null;
         public bool BrowserThreadAlive = false;
+        public ManualResetEvent BrowserWorkThreadEnd = new ManualResetEvent(false);
 
+        public static void EndBrowserWork()
+        {
+            Instance.BrowserThreadAlive = false;
+        }
         private static void BrowserThreadLoop()
         {
+            Instance.BrowserWorkThreadEnd.Reset();
             while (Instance.BrowserThreadAlive)
             {
                 Thread.Sleep(500);
@@ -53,7 +59,7 @@ namespace GrabTube
                 {
                     try
                     {
-                        act.Action();
+                        act.Action(Instance._browser);
                     }
                     catch (Exception) { }
                     finally
@@ -62,8 +68,9 @@ namespace GrabTube
                     }
                 }
             }
+            Instance.BrowserWorkThreadEnd.Set();
         }
-        public static void RunBrowserAction(Action act)
+        public static void RunBrowserAction(Action<IE> act)
         {
             BrowserAction ba = new BrowserAction() { Action = act, CompletionToken = new ManualResetEvent(false) };
             Instance.BrowserQueue.Enqueue(ba);
@@ -71,7 +78,7 @@ namespace GrabTube
         }
         public class BrowserAction
         {
-            public Action Action { get; set; } = null;
+            public Action<IE> Action { get; set; } = null;
             public ManualResetEvent CompletionToken { get; set; } = null;
         }
 
@@ -79,9 +86,10 @@ namespace GrabTube
 
         public static bool BrowserGoTo(string url)
         {
-            RunBrowserAction(new Action(() =>
+            RunBrowserAction(new Action<IE>((ie) =>
             {
                 Instance.browser.GoTo(url);
+                //Instance.browser.WaitForComplete();
             }));
             Thread.Sleep(1500);
             return true;
@@ -91,7 +99,7 @@ namespace GrabTube
         public static bool BrowserWaitForLoad()
         {
             bool x = false;
-            RunBrowserAction(new Action(() =>
+            RunBrowserAction(new Action<IE>((ie) =>
             {
                 string loaded = Instance.browser.Eval("(document.readyState === \"complete\");");
                 Stopwatch sw = new Stopwatch(); sw.Start();
@@ -117,7 +125,7 @@ namespace GrabTube
         public static string BrowserGetCurrentHTML()
         {
             string x = null;
-            RunBrowserAction(new Action(() =>
+            RunBrowserAction(new Action<IE>((ie) =>
             {
                 x = Instance.browser.Html;
             }));
@@ -127,27 +135,42 @@ namespace GrabTube
         public static string BrowserEval(string statement)
         {
             string x = null;
-            RunBrowserAction(new Action(() =>
+            RunBrowserAction(new Action<IE>((ie) =>
             {
                 x = Instance.browser.Eval(statement);
             }));
             return x;
         }
 
-        public static void BrowserDispose()
+        public static int BrowserGetPID()
         {
-            RunBrowserAction(() => { Instance.browser.Dispose(); });
+            int pid = -1;
+            RunBrowserAction((ie) =>
+            {
+
+                if (Instance._browser != null)
+                {
+                    try
+                    {
+                        pid = Instance._browser.ProcessID;
+                    }
+                    catch (Exception ex)
+                    {
+                    }
+                }
+            });
+            return pid;
         }
 
         public static void BrowserRunScript(string script)
         {
-            RunBrowserAction(() => { Instance.browser.RunScript(script); });
+            RunBrowserAction((ie) => { Instance.browser.RunScript(script); });
         }
 
         public static void BrowserRenew()
         {
             browserReady.Reset();
-            RunBrowserAction(new Action(() =>
+            RunBrowserAction(new Action<IE>((ie) =>
             {
                 if (Instance._browser != null)
                 {
@@ -185,9 +208,9 @@ namespace GrabTube
             if (show != Instance.ShowBrowser)
             {
                 Instance.ShowBrowser = show;
-                RunBrowserAction(new Action(() =>
+                RunBrowserAction(new Action<IE>((ie) =>
                 {
-                    Instance.browser.Visible = show;
+                    //Instance.browser.Visible = show;
                 }));
             }
         }

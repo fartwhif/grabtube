@@ -64,9 +64,9 @@ namespace GrabTube.ViewModels
             FeedWatchCanceller.Set();
             _Settings.Save(cfg);
             cfg.Save();
-            GTGlobal.BrowserStopThread();
-            GTGlobal.BrowserDispose();
-            Support.KillMyIE();
+           
+           
+            Support.BrowserShutdown();
         }
         private bool closed = false;
         private readonly CookieContainer CookieJar = null;
@@ -1802,13 +1802,20 @@ After Login is complete close the browser window.    To forego this process and 
         {
             if (File.Exists(vid.FilePath))
             {
-                vid.Watched = true;
-                Support.updateVideoData(db, vid);
-                RefreshLists(false, SelectedPlaylist, vid);
-                Process process = new Process();
-                process.StartInfo.FileName = vid.FilePath;
-                process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
-                process.Start();
+                try
+                {
+                    vid.Watched = true;
+                    Support.updateVideoData(db, vid);
+                    RefreshLists(false, SelectedPlaylist, vid);
+                    Process process = new Process();
+                    process.StartInfo.FileName = vid.FilePath;
+                    process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
+                    process.Start();
+                }
+                catch (Exception ex)
+                {
+
+                }
             }
         }
 
