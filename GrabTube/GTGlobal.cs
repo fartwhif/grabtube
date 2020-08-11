@@ -1,8 +1,10 @@
 ﻿using GrabTube.Views;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Threading;
@@ -19,6 +21,7 @@ namespace GrabTube
 
         private GTGlobal()
         {
+            _rand = new Random();
             GrabFolder = string.Empty;
             BrowserQueue = new ConcurrentQueue<BrowserAction>();
             BrowserThread = new Thread(new ThreadStart(BrowserThreadLoop));
@@ -61,7 +64,7 @@ namespace GrabTube
                     {
                         act.Action(Instance._browser);
                     }
-                    catch (Exception) { }
+                    catch (Exception ex) { act.Exception = ex; }
                     finally
                     {
                         act.CompletionToken.Set();
@@ -74,12 +77,17 @@ namespace GrabTube
         {
             BrowserAction ba = new BrowserAction() { Action = act, CompletionToken = new ManualResetEvent(false) };
             Instance.BrowserQueue.Enqueue(ba);
-            while (!ba.CompletionToken.WaitOne(500) && Instance.BrowserThreadAlive) { }
+            while (!ba.CompletionToken.WaitOne(500) && Instance.BrowserThreadAlive) { Thread.Yield(); }
+            if (ba.Exception != null)
+            {
+                throw (ba.Exception);
+            }
         }
         public class BrowserAction
         {
             public Action<IE> Action { get; set; } = null;
             public ManualResetEvent CompletionToken { get; set; } = null;
+            public Exception Exception { get; set; } = null;
         }
 
         private readonly ConcurrentQueue<BrowserAction> BrowserQueue;
@@ -88,7 +96,7 @@ namespace GrabTube
         {
             RunBrowserAction(new Action<IE>((ie) =>
             {
-                Instance.browser.GoTo(url);
+                ie.GoTo(url);
                 //Instance.browser.WaitForComplete();
             }));
             Thread.Sleep(1500);
@@ -96,70 +104,71 @@ namespace GrabTube
             //return BrowserWaitForLoad();
         }
 
-        public static bool BrowserWaitForLoad()
-        {
-            bool x = false;
-            RunBrowserAction(new Action<IE>((ie) =>
-            {
-                string loaded = Instance.browser.Eval("(document.readyState === \"complete\");");
-                Stopwatch sw = new Stopwatch(); sw.Start();
-                while (loaded != "true")
-                {
-                    if (sw.ElapsedMilliseconds > 15000) { x = false; return; } // document isn't loading, internet connection problems?
-                    Thread.Sleep(500);
-                    loaded = Instance.browser.Eval("(document.readyState === \"complete\");");
-                }
-                x = true;
-            }));
-            return x;
-        }
+        //public static bool BrowserWaitForLoad()
+        //{
+        //    bool x = false;
+        //    RunBrowserAction(new Action<IE>((ie) =>
+        //    {
+        //        try
+        //        {
+        //            string loaded = ie.Eval("(document.readyState === \"complete\");");
+        //            Stopwatch sw = new Stopwatch(); sw.Start();
+        //            while (loaded != "true")
+        //            {
+        //                if (sw.ElapsedMilliseconds > 15000) { x = false; return; } // document isn't loading, internet connection problems?
+        //                Thread.Sleep(500);
+        //                loaded = ie.Eval("(document.readyState === \"complete\");");
+        //            }
+        //            x = true;
+        //        }
+        //        catch (Exception ex) { Debugger.Break(); }
+        //    }));
+        //    return x;
+        //}
 
         public static bool BrowserWaitForIdle()
         {
             bool x = false;
             try
             {
-                int iePid = BrowserGetPID();
-                if (iePid > -1)
+                //determine moment IE process qualifies as idle
+                TimeSpan idleBelow = TimeSpan.FromMilliseconds(30);
+                TimeSpan minDuration = TimeSpan.FromSeconds(4);
+                Stopwatch elapsed = new Stopwatch();
+                TimeSpan prevTime = IEProcessorTime;
+                List<long> samples = new List<long>();
+                RunBrowserAction(new Action<IE>((ie) =>
                 {
-                    TimeSpan maximumTimeDelta = TimeSpan.FromMilliseconds(50);
-                    TimeSpan under2PercentMinimumDuration = TimeSpan.FromSeconds(4);
-                    Stopwatch under2PercentDuration = new Stopwatch();
-                    TimeSpan prevTime = ieTime;
-                    RunBrowserAction(new Action<IE>((ie) =>
+                    while (true)
                     {
-                        while (true)
+                        TimeSpan p = IEProcessorTime;
+                        TimeSpan used = p - prevTime;
+                        prevTime = p;
+                        samples.Add(used.Ticks);
+                        if (samples.Count > 10)
                         {
-
-                            //ieproc is mistakenly being set to the host process not the children
-                            GTGlobal.ieproc.Refresh();
-
-                            TimeSpan p = GTGlobal.ieTime;
-                            TimeSpan delta = p - prevTime;
-                            prevTime = p;
-
-                            Debug.WriteLine(delta.Ticks);
-
-                            if (delta <= maximumTimeDelta)
-                            {
-                                if (under2PercentDuration.Elapsed >= under2PercentMinimumDuration)
-                                {
-                                    x = true;
-                                    break;
-                                }
-                                else if (!under2PercentDuration.IsRunning)
-                                {
-                                    under2PercentDuration.Restart();
-                                }
-                            }
-                            else
-                            {
-                                under2PercentDuration.Stop();
-                            }
-                            Thread.Sleep(250);
+                            samples.RemoveAt(0);
                         }
-                    }));
-                }
+                        Debug.WriteLine(new TimeSpan((long)samples.Average()));
+                        if (samples.Count == 10 && (long)samples.Average() < idleBelow.Ticks)
+                        {
+                            if (elapsed.Elapsed >= minDuration)
+                            {
+                                x = true;
+                                break;
+                            }
+                            else if (!elapsed.IsRunning)
+                            {
+                                elapsed.Restart();
+                            }
+                        }
+                        else
+                        {
+                            elapsed.Stop();
+                        }
+                        Thread.Sleep(250);
+                    }
+                }));
             }
             catch { }
             return x;
@@ -190,13 +199,14 @@ namespace GrabTube
             string x = null;
             RunBrowserAction(new Action<IE>((ie) =>
             {
-                x = Instance.browser.Eval(statement);
+                x = ie.Eval(statement);
             }));
             return x;
         }
 
-        public static int BrowserGetPID()
+        public static uint BrowserGetPID()
         {
+            //return Instance.IETab.Pid;
             int pid = -1;
             RunBrowserAction((ie) =>
             {
@@ -212,25 +222,27 @@ namespace GrabTube
                     }
                 }
             });
-            return pid;
+            return (uint)pid;
         }
 
         public static void BrowserRunScript(string script)
         {
-            RunBrowserAction((ie) => { Instance.browser.RunScript(script); });
+            RunBrowserAction((ie) => { ie.RunScript(script); });
         }
 
-        public static void BrowserRenew()
+        public static void StartBrowser()
         {
             browserReady.Reset();
+            int tabId = 0;
             RunBrowserAction(new Action<IE>((ie) =>
             {
-                if (Instance._browser != null)
+                IE browser = ie;
+                if (browser != null)
                 {
                     try
                     {
-                        Instance._browser.ForceClose();
-                        Instance._browser.Dispose();
+                        browser.ForceClose();
+                        browser.Dispose();
                     }
                     catch { }
                 }
@@ -243,48 +255,99 @@ namespace GrabTube
                     Environment.SetEnvironmentVariable("PATH", @$"{pathvar};{Path.GetDirectoryName(hint)}");
                 }
 
-                Instance._browser = new IE(Constants.browserInProc);
+                browser = new IE(Constants.browserInProc);
                 if (!Instance.ShowBrowser)
                 {
-                    ShowWindowAsync((int)Instance._browser.hWnd, (int)SW.SHOWMAXIMIZED);
+                    ShowWindowAsync((int)browser.hWnd, (int)SW.SHOWMAXIMIZED);
                 }
 
-                Instance._browser.Visible = Instance.ShowBrowser;
-
-                Instance.pid = Instance._browser.DomContainer.ProcessID;
-                ieproc = Process.GetProcessById(Instance.pid);
-
-
-                browserReady.Set();
+                browser.Visible = Instance.ShowBrowser;
+                Instance._browser = browser;
             }));
+            Random((rng) => tabId = rng.Next(0, int.MaxValue));
+            BrowserGoTo("about:blank");
+
+            RunBrowserAction(new Action<IE>((ie) =>
+            {
+                int param = true ? (int)SW.SHOW : (int)SW.HIDE;
+                ShowWindowAsync((int)ie.hWnd, param);
+
+
+                ie.RunScript(@$"
+document.tabId1 = function(){{ 
+	document.title = ""{tabId}"";
+}};
+document.tabId2 = function(){{
+    setTimeout(document.tabId1, 100);
+}};");
+                ie.RunScript("document.tabId2();");
+
+
+                //Thread.Yield();
+                Instance._IETab = ProcessFinder.GetInternetExplorerWorkerInstancePID(ie, tabId);
+                if (Instance._IETab != null)
+                {
+                    Instance._IETab.Process = Process.GetProcessById((int)Instance._IETab.Pid);
+                }
+            }));
+
+            //if (!loaded)
+            //{
+            //    throw new Exception("Failed to initialize internet explorer.");
+            //}
+
+
+            if (Instance._IETab == null)
+            {
+                throw new Exception("Failed to find PID of Internet Explorer worker process.");
+            }
+            browserReady.Set();
         }
 
-
-
-        private int pid = -1;
-
-        public static TimeSpan ieTime => Instance._ieproc.TotalProcessorTime;
-
-        private Process _ieproc = null;
-        public static Process ieproc
+        private readonly Random _rand = null;
+        //private static Random rand { get { return Instance._rand; } }
+        public static void Random(Action<Random> randomAction)
         {
-            get => Instance._ieproc;
-            set => Instance._ieproc = value;
+            lock (Instance._rand)
+            {
+                randomAction(Instance._rand);
+            }
+        }
+        private ProcessFinder.Win _IETab = null;
+        public static ProcessFinder.Win IETab => Instance._IETab;
+
+
+
+        public static TimeSpan IEProcessorTime
+        {
+            get
+            {
+                Process p = Instance._IETab.Process;
+                p.Refresh();
+                return p.TotalProcessorTime;
+            }
         }
 
-        private PerformanceCounter _performance_cpu = null;
-        public static PerformanceCounter performance_cpu
-        {
-            get => Instance._performance_cpu;
-            set => Instance._performance_cpu = value;
-        }
+        //private Process _ieproc = null;
+        //public static Process ieproc
+        //{
+        //    get => Instance._ieproc;
+        //    set => Instance._ieproc = value;
+        //}
 
-        private PerformanceCounter _performance_ram = null;
-        public static PerformanceCounter performance_ram
-        {
-            get => Instance._performance_ram;
-            set => Instance._performance_ram = value;
-        }
+        //private PerformanceCounter _performance_cpu = null;
+        //public static PerformanceCounter performance_cpu
+        //{
+        //    get => Instance._performance_cpu;
+        //    set => Instance._performance_cpu = value;
+        //}
+
+        //private PerformanceCounter _performance_ram = null;
+        //public static PerformanceCounter performance_ram
+        //{
+        //    get => Instance._performance_ram;
+        //    set => Instance._performance_ram = value;
+        //}
 
         private static readonly ManualResetEvent browserReady = new ManualResetEvent(false);
 

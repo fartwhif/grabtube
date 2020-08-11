@@ -174,7 +174,7 @@ Content-Length: " + fs.Length.ToString() + @"
             public string CurrentlyPlayingName { get; set; }
             public string CurrentlyPlayingDesc { get; set; }
         }
-        private static readonly Random rand = new Random();
+
         private static readonly ConcurrentDictionary<string, StrSvrMan> Sessions = new ConcurrentDictionary<string, StrSvrMan>();
         public readonly string Name = string.Empty;
         public StrSvrMan(string Name)
@@ -194,13 +194,13 @@ Content-Length: " + fs.Length.ToString() + @"
         public static StrSvrMan GetSession()
         {
             string x = string.Empty;
-            lock (rand)
+            GTGlobal.Random((rand) =>
             {
                 for (int i = 0; i < 25; i++)
                 {
                     x += sessionNameChars[rand.Next(0, sessionNameChars.Length)];
                 }
-            }
+            });
             if (Sessions.ContainsKey(x))
             {
                 throw new Exception("randomness error");

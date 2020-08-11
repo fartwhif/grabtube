@@ -281,28 +281,38 @@ namespace GrabTube
         {
             try
             {
-                int iePID = GTGlobal.BrowserGetPID();
-                if (iePID != -1)
+                GTGlobal.RunBrowserAction((ie2) =>
                 {
-                    Process[] ies = Process.GetProcessesByName("iexplore");
-                    foreach (Process ie in ies)
-                    {
-                        if (ie.Id == iePID)
-                        {
-                            Process parentProcess = ParentProcessUtilities.GetParentProcess(ie.Id, out bool accessDenied);
-                            if (parentProcess.ProcessName.Contains("svchost"))
-                            {
-                                GTGlobal.RunBrowserAction((ie2) =>
-                                {
-                                    try { ie2.ForceClose(); } finally { }
-                                    try { ie2.Dispose(); } finally { }
-                                    try { ie.Kill(); } finally { }
-                                    GTGlobal.EndBrowserWork();
-                                });
-                            }
-                        }
-                    }
-                }
+                    Process ie = Process.GetProcessById(ie2.ProcessID);
+                    try { ie2.ForceClose(); } finally { }
+                    try { ie2.Dispose(); } finally { }
+                    try { ie.Kill(); } finally { }
+                    try { GTGlobal.IETab.Process.Kill(); } finally { }
+                    GTGlobal.EndBrowserWork();
+                });
+
+                //uint iePID = GTGlobal.BrowserGetPID();
+                //if (iePID != 0)
+                //{
+                //    Process[] ies = Process.GetProcessesByName("iexplore");
+                //    foreach (Process ie in ies)
+                //    {
+                //        if (ie.Id == iePID)
+                //        {
+                //            Process parentProcess = ParentProcessUtilities.GetParentProcess(ie.Id, out bool accessDenied);
+                //            if (parentProcess.ProcessName.Contains("svchost"))
+                //            {
+                //                GTGlobal.RunBrowserAction((ie2) =>
+                //                {
+                //                    try { ie2.ForceClose(); } finally { }
+                //                    try { ie2.Dispose(); } finally { }
+                //                    try { ie.Kill(); } finally { }
+                //                    GTGlobal.EndBrowserWork();
+                //                });
+                //            }
+                //        }
+                //    }
+                //}
             }
             catch
             {
@@ -2450,27 +2460,98 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             }
             return GetLibraryUrlResult.CouldNotFindLink;
         }
-        internal static void WaitForScrollFinished()
-        {
-            string a = GTGlobal.BrowserEval("document.documentElement.scrollTop;");//position
-            while (true)
-            {
-                Thread.Sleep(4000);
-                string c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");
+        //internal static void WaitForScrollFinished()
+        //{
+        //    string a = GTGlobal.BrowserEval("document.documentElement.scrollTop;");//position
+        //    while (true)
+        //    {
+        //        Thread.Sleep(1000);
+        //        string c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");
 
-                if (c == a)
-                {
-                    return;
-                }
+        //        if (c == a)
+        //        {
+        //            return;
+        //        }
 
-                a = c;
-            }
-        }
-        internal static void TubeScroll(ref bool cancelled, Func<string, double, bool> progress, ref List<string> documentPages, string progressString, int pageLimit = -1)
+        //        a = c;
+        //    }
+        //}
+        internal static List<string> TubeScroll(ref bool cancelled, Func<string, double, bool> progress, string progressString, int pageLimit = -1)
         {
+            List<string> documents = new List<string>();
             try
             {
+                //if (!GTGlobal.BrowserWaitForIdle())
+                //{
+                //    return;
+                //}
                 HtmlDocument doc = null;
+                GTGlobal.BrowserRunScript(@"
+
+//(function() {
+//    document.dsatas = [];
+
+//    var cntDiv = document.createElement('div');
+//cntDiv.name = 'dat9438134';
+//cntDiv.id = 'dat9438134';
+//    //var input = document.createElement('textarea');
+    
+//    //var oBody = document.getElementById('body');
+//    //oBody.appendChild(cntDiv);
+//    //cntDiv.appendChild(input);
+
+//    document.body.appendChild(cntDiv);
+
+///**
+// * Convert a string to HTML entities
+// */
+//String.prototype.toHtmlEntities = function() {
+//    return this.replace(/./gm, function(s) {
+//        // return '&#' + s.charCodeAt(0) + ';';
+//        return (s.match(/[a-z0-9\s]+/i)) ? s : '&#' + s.charCodeAt(0) + ';';
+//    });
+//};
+//    var origOpen = XMLHttpRequest.prototype.open;
+//    XMLHttpRequest.prototype.open = function() {
+//        //console.log('request started!');
+//        this.addEventListener('load', function() {
+//            try {
+////debugger;
+//                if (this.status == 200){
+//                    if (this.responseType == 'blob'){
+//                        var reader = new FileReader();
+//                        reader.onload = function() {
+//                            document.dsatas.push(reader.result);
+//                        }
+//                        reader.readAsText(this.response);
+//                    }
+//                    else if (this.responseType == ''){
+//                        document.dsatas.push(this.responseText);
+//                    }
+//                    else{
+//                        debugger;
+//                    }
+//                    var allDats = '';
+//                    for (var i = document.dsatas.length - 1; i > -1; i--)
+//                    {
+//                        allDats += document.dsatas[i];
+//                        allDats += '\r\n';
+//                    }
+//                    var dc = allDats.toHtmlEntities();
+//                    //console.log(dc);
+//                    var cnnt = document.getElementById('dat9438134');
+//                    cnnt.innerHTML = '<textarea>' + dc + '</textarea>';
+//                }
+//            } catch (error) {
+//                console.error(error);
+//            }
+//        });
+//        origOpen.apply(this, arguments);
+//    };
+//})();
+//");
+
+
                 GTGlobal.BrowserRunScript(@"
 document.delItems = function(){ 
 	var g = document.getElementsByTagName('ytd-video-renderer');
@@ -2491,46 +2572,60 @@ document.noImg = function(){
 	}
 	setTimeout(document.noImg, 100);
 };");
-                GTGlobal.BrowserRunScript("document.noImg();");
-                int page = 0;
+                //GTGlobal.BrowserRunScript("document.noImg();");
+                if (!GTGlobal.BrowserWaitForIdle())
+                {
+                    return documents;
+                }
+                //int page = 0;
                 while (true)
                 {
                     if (cancelled)
                     {
-                        return;
+                        return documents;
                     }
                     GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
-                    page++; if (pageLimit > -1 && page == pageLimit)
-                    {
-                        break;
-                    }
-
-                    doc = new HtmlDocument();
-                    Thread.Sleep(1500);
-                    WaitForScrollFinished();
-                    documentPages?.Add(GTGlobal.BrowserCurrentHTML);
-                    progress(string.Format(progressString, documentPages.Count), -1);
-                    GTGlobal.BrowserRunScript("document.delItems();");
-                    GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
-                    //string c = GTGlobal.BrowserEval("document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)");//percent of scroll [from 0 to 1]
-                    //if (c == null)
-                    //{
-                    //    break;
-                    //}
-                    //float g = float.Parse(c);
-                    //if (g == 1 || g > 0.999)
-                    //{
-                    //    break; //0.9999937525770619
-                    //}
                     if (!GTGlobal.BrowserWaitForIdle())
                     {
                         break;
+                    }
+                    //page++; 
+                    //if (pageLimit > -1 && page == pageLimit)
+                    //{
+                    //    break;
+                    //}
+
+                    doc = new HtmlDocument();
+                    //WaitForScrollFinished();
+                    documents.Add(GTGlobal.BrowserCurrentHTML);
+                    Thread.Yield();
+                    progress(string.Format(progressString, documents.Count), 0);
+                    GTGlobal.BrowserRunScript("document.delItems();");
+                    //GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
+                    //break;
+                    if (!GTGlobal.BrowserWaitForIdle())
+                    {
+                        return documents;
+                    }
+                    if (documents.Count > 1)
+                    {
+                        if (documents[^1] == documents[^2])
+                        {
+                            break;
+                        }
                     }
                 }
             }
             catch (Exception)
             {
+                Debugger.Break();
+                return documents;
             }
+            finally
+            {
+
+            }
+            return documents;
         }
 
         internal class VideoId
@@ -2541,14 +2636,14 @@ document.noImg = function(){
 
         private static List<string> GetPages(string url, ref bool cancelled, Func<string, double, bool> progress, string progressString, int pageLimit = -1)
         {
-            List<string> pages = new List<string>();
+            List<string> pages = null;
             Settings.AutoMoveMousePointerToTopLeft = false;
             try
             {
                 Settings.AutoMoveMousePointerToTopLeft = false;
                 GTGlobal.BrowserGoTo(url);
                 Thread.Sleep(1000);
-                TubeScroll(ref cancelled, progress, ref pages, progressString, pageLimit);
+                pages = TubeScroll(ref cancelled, progress, progressString, pageLimit);
                 if (cancelled)
                 {
                     return new List<string>();
@@ -2575,7 +2670,7 @@ document.noImg = function(){
                 }
 
                 Thread.Sleep(500);
-                GTGlobal.BrowserGoTo(Constants.blankPage);
+                try { GTGlobal.BrowserGoTo(Constants.blankPage); } catch { }
                 List<VideoId> linkies = new List<VideoId>();
                 foreach (string page in pages)
                 {
@@ -2870,7 +2965,7 @@ document.noImg = function(){
         public void SetInfo(Video info)
         {
             Author = (string.IsNullOrWhiteSpace(info.Author)) ? "" : info.Author;
-            Keywords = (info.Keywords.Count > 0) ? (string.IsNullOrWhiteSpace(info.Keywords.Aggregate((a, b) => a + " " + b)) ? "" : info.Keywords.Aggregate((a, b) => a + " " + b)) : "";
+            Keywords = (info.Keywords.Count > 0) ? (string.IsNullOrWhiteSpace(info.Keywords.Aggregate((a, b) => a + "," + b)) ? "" : info.Keywords.Aggregate((a, b) => a + "," + b)) : "";
             Rating = (string.IsNullOrWhiteSpace(info.Engagement.AverageRating.ToString())) ? 0 : float.Parse(info.Engagement.AverageRating.ToString());
             Views = (string.IsNullOrWhiteSpace(info.Engagement.ViewCount.ToString())) ? 0 : int.Parse(info.Engagement.ViewCount.ToString());
             Length = (string.IsNullOrWhiteSpace(info.Duration.TotalSeconds.ToString())) ? 0 : int.Parse(info.Duration.TotalSeconds.ToString());

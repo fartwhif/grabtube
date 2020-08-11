@@ -47,7 +47,7 @@ namespace GrabTube.ViewModels
             GTGlobal.Instance.MainWindowDispatcher = Dispatcher.CurrentDispatcher;
             GTGlobal.Instance.MainWin = win;
             GTGlobal.Instance.ShowBrowser = _Settings.ShowBrowser;
-            GTGlobal.BrowserRenew();
+            GTGlobal.StartBrowser();
         }
         private void win_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
@@ -1070,12 +1070,13 @@ After Login is complete close the browser window.    To forego this process and 
 
             if (last == null)
             {
-                Update g = null;
-                IEnumerable<Update> upds = updates.Take(updates.Count);
-                g = upds.Last();
-                if (InvokeAsyncIfNecessary(new voidUpdateDelegate(tick), g))
+                if (updates.TryPop(out Update g))
                 {
-                    return;
+                    updates.Clear();
+                    if (InvokeAsyncIfNecessary(new voidUpdateDelegate(tick), g))
+                    {
+                        return;
+                    }
                 }
             }
             if (last.d == 100)
@@ -1109,7 +1110,7 @@ After Login is complete close the browser window.    To forego this process and 
             public string blurb;
             public double d;
         }
-        private readonly ConcurrentQueue<Update> updates = new ConcurrentQueue<Update>();
+        private readonly ConcurrentStack<Update> updates = new ConcurrentStack<Update>();
         private DateTime latestUpdate = DateTime.MinValue;
         private Timer updateTimer = null;
         private bool UpdateProgress(Vid vid, YoutubePlaylist pl, string blurb, double d)
@@ -1117,7 +1118,7 @@ After Login is complete close the browser window.    To forego this process and 
             //object res = false;
             //if (InvokeIfNecessaryWithRes(new BoolVidYoutubePlaylistStringDoubleDelegate(UpdateProgress), ref res, vid, pl, blurb, d)) return (bool)res;
             // updates.em
-            updates.Enqueue(new Update() { vid = vid, pl = pl, d = d, blurb = blurb });
+            updates.Push(new Update() { vid = vid, pl = pl, d = d, blurb = blurb });
             latestUpdate = DateTime.Now;
             if (cancelled)
             {
@@ -1183,12 +1184,12 @@ After Login is complete close the browser window.    To forego this process and 
 
             Console.WriteLine(pl.ToString());
             DateTime GrabVideoIdsTime = DateTime.Now;
-            List<Support.VideoId> vids = Support.getVideoIds(urlPl, ref cancelled, progress2, $"found {0} pages of links", pageLimit);
+            List<Support.VideoId> vids = Support.getVideoIds(urlPl, ref cancelled, progress2, $"found {{0}} pages of links", pageLimit);
             if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
             while (vids == null)
             {
                 GrabVideoIdsTime = DateTime.Now;
-                vids = Support.getVideoIds(urlPl, ref cancelled, progress2, $"found {0} pages of links", pageLimit);
+                vids = Support.getVideoIds(urlPl, ref cancelled, progress2, $"found {{0}} pages of links", pageLimit);
                 if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                 Thread.Sleep(60000);
             }
@@ -1522,7 +1523,7 @@ After Login is complete close the browser window.    To forego this process and 
                         }), false, decider);
                         if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                         Thread.Sleep(1100);
-                        updates.Enqueue(new Update() { vid = null, pl = pl, d = 0, blurb = "Waiting for new videos." });
+                        updates.Push(new Update() { vid = null, pl = pl, d = 0, blurb = "Waiting for new videos." });
                         FeedWatchCanceller.WaitOne(30000);
                         pl.Status = string.Empty;
                         RefreshLists(false, pl);
@@ -1630,7 +1631,7 @@ After Login is complete close the browser window.    To forego this process and 
                         }), false, decider);
                         if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                         Thread.Sleep(1100);
-                        updates.Enqueue(new Update() { vid = null, pl = pl, d = 0, blurb = "Waiting for new videos." });
+                        updates.Push(new Update() { vid = null, pl = pl, d = 0, blurb = "Waiting for new videos." });
                         FeedWatchCanceller.WaitOne(30000);
                         pl.Status = string.Empty;
                         RefreshLists(false, pl);
