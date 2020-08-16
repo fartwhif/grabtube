@@ -1457,7 +1457,7 @@ After Login is complete close the browser window.    To forego this process and 
         {
             (new Thread((r) => { FeedWatchServer(); }) { ApartmentState = ApartmentState.STA, Priority = ThreadPriority.BelowNormal }).Start();
         }
-        private void FeedWatchServer()
+        private async void FeedWatchServer()
         {
             Busy = true;
             cancelled = false;
@@ -1512,9 +1512,9 @@ After Login is complete close the browser window.    To forego this process and 
                         });
 
                         timeVidListGrabbed = DateTime.Now;
-                        GrabList(pl, 1, new GotVid((vid) =>
-                        {
-                            return true;
+                        await GrabList(pl, 1, new GotVid((vid) =>
+                         {
+                             return true;
                             //if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }
                             //good++;
                             //goodness += vid.LengthTS;

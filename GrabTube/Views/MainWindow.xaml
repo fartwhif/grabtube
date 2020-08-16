@@ -17,8 +17,8 @@
                 <MenuItem Header="Login" Command="{Binding LoginCommand}"/>
                 <MenuItem Header="Gather Lists" Command="{Binding GatherListsCommand}"/>
                 <MenuItem Header="Start" Command="{Binding StartCommand}"/>
-                <MenuItem Header="FeedWatch" Command="{Binding FeedWatchCommand}"/>
-                <MenuItem Header="FeedWatch Streaming Server" Command="{Binding FeedWatchServerCommand}"/>
+                <!--<MenuItem Header="FeedWatch" Command="{Binding FeedWatchCommand}"/>
+                <MenuItem Header="FeedWatch Streaming Server" Command="{Binding FeedWatchServerCommand}"/>-->
                 <MenuItem Header="Cancel" Command="{Binding CancelCommand}"/>
                 <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
             </MenuItem>
@@ -31,7 +31,7 @@
                 <!--<MenuItem Header="Update Metadata &amp; update filenames" Command="{Binding UpdateDataCommand}"/>-->
                 <!--<MenuItem Header="Grab missing videos" Command="{Binding impmineCommand}"/>-->
                 <!--<MenuItem Header="Get missing metadata" Command="{Binding GetMissingMetadataCommand}"/>-->
-                <MenuItem Header="Find and regrab missing or damaged videos" Command="{Binding CheckForMissingOrDamagedVideosCommand}"/>
+                <!--<MenuItem Header="Find and regrab missing or damaged videos" Command="{Binding CheckForMissingOrDamagedVideosCommand}"/>-->
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="About" Command="{Binding AboutCommand}"/>

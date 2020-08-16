@@ -16,7 +16,7 @@ namespace GrabTube.ViewModels
         public Options()
         {
             FeedWatchServerListenIP = "0.0.0.0";
-            FeedWatchServerPort = 80;
+            FeedWatchServerPort = 21356;
             FetchMissingVideoFiles = true;
             MonitorNumber = 1;
             D3dfs = false;

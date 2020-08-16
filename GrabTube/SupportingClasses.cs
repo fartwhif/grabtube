@@ -285,9 +285,13 @@ namespace GrabTube
                 {
                     Process ie = Process.GetProcessById(ie2.ProcessID);
                     try { ie2.ForceClose(); } finally { }
+                    
+                    ie.WaitForExit(1000);
                     try { ie2.Dispose(); } finally { }
+                    ie.WaitForExit(1000);
                     try { ie.Kill(); } finally { }
-                    try { GTGlobal.IETab.Process.Kill(); } finally { }
+                    //killing the child process makes the parent open multiple children the next time
+                    //try { GTGlobal.IETab.Process.Kill(); } finally { }
                     GTGlobal.EndBrowserWork();
                 });
 
@@ -2486,71 +2490,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
                 //    return;
                 //}
                 HtmlDocument doc = null;
-                GTGlobal.BrowserRunScript(@"
-
-//(function() {
-//    document.dsatas = [];
-
-//    var cntDiv = document.createElement('div');
-//cntDiv.name = 'dat9438134';
-//cntDiv.id = 'dat9438134';
-//    //var input = document.createElement('textarea');
-    
-//    //var oBody = document.getElementById('body');
-//    //oBody.appendChild(cntDiv);
-//    //cntDiv.appendChild(input);
-
-//    document.body.appendChild(cntDiv);
-
-///**
-// * Convert a string to HTML entities
-// */
-//String.prototype.toHtmlEntities = function() {
-//    return this.replace(/./gm, function(s) {
-//        // return '&#' + s.charCodeAt(0) + ';';
-//        return (s.match(/[a-z0-9\s]+/i)) ? s : '&#' + s.charCodeAt(0) + ';';
-//    });
-//};
-//    var origOpen = XMLHttpRequest.prototype.open;
-//    XMLHttpRequest.prototype.open = function() {
-//        //console.log('request started!');
-//        this.addEventListener('load', function() {
-//            try {
-////debugger;
-//                if (this.status == 200){
-//                    if (this.responseType == 'blob'){
-//                        var reader = new FileReader();
-//                        reader.onload = function() {
-//                            document.dsatas.push(reader.result);
-//                        }
-//                        reader.readAsText(this.response);
-//                    }
-//                    else if (this.responseType == ''){
-//                        document.dsatas.push(this.responseText);
-//                    }
-//                    else{
-//                        debugger;
-//                    }
-//                    var allDats = '';
-//                    for (var i = document.dsatas.length - 1; i > -1; i--)
-//                    {
-//                        allDats += document.dsatas[i];
-//                        allDats += '\r\n';
-//                    }
-//                    var dc = allDats.toHtmlEntities();
-//                    //console.log(dc);
-//                    var cnnt = document.getElementById('dat9438134');
-//                    cnnt.innerHTML = '<textarea>' + dc + '</textarea>';
-//                }
-//            } catch (error) {
-//                console.error(error);
-//            }
-//        });
-//        origOpen.apply(this, arguments);
-//    };
-//})();
-//");
-
+                progress("loading webpage", 0);
 
                 GTGlobal.BrowserRunScript(@"
 document.delItems = function(){ 
