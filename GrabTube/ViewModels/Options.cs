@@ -8,7 +8,7 @@ namespace GrabTube.ViewModels
         public int MonitorNumber { get; set; }
         public bool D3dfs { get; set; }
         private bool _ShowBrowser = false;
-        public bool ShowBrowser { get => _ShowBrowser; set { if (_ShowBrowser != value) { _ShowBrowser = value; GTGlobal.BrowserSetShowBrowser(value); } } }
+        public bool ShowBrowser { get => _ShowBrowser; set { if (_ShowBrowser != value) { _ShowBrowser = value; GTGlobal.BrowserReady.WaitOne(); GTGlobal.BrowserSetShowBrowser(value); } } }
         public bool DefaultVidDev { get; set; }
         public int FeedWatchServerPort { get; set; }
         public bool FetchMissingVideoFiles { get; set; }

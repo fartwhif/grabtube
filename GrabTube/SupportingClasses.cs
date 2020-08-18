@@ -257,23 +257,23 @@ namespace GrabTube
 
             return 0;
         }
-        //public static System.Windows.Forms.IWin32Window GetIWin32Window(this System.Windows.Media.Visual visual)
-        //{
-        //    System.Windows.Interop.HwndSource source = System.Windows.PresentationSource.FromVisual(visual) as System.Windows.Interop.HwndSource;
-        //    System.Windows.Forms.IWin32Window win = new OldWindow(source.Handle);
-        //    return win;
-        //}
-        //private class OldWindow : System.Windows.Forms.IWin32Window
-        //{
-        //    private readonly System.IntPtr _handle;
-        //    public OldWindow(System.IntPtr handle)
-        //    {
-        //        _handle = handle;
-        //    }
-        //    #region IWin32Window Members
-        //    System.IntPtr System.Windows.Forms.IWin32Window.Handle => _handle;
-        //    #endregion
-        //}
+        public static System.Windows.Forms.IWin32Window GetIWin32Window(this Visual visual)
+        {
+            System.Windows.Interop.HwndSource source = PresentationSource.FromVisual(visual) as System.Windows.Interop.HwndSource;
+            System.Windows.Forms.IWin32Window win = new OldWindow(source.Handle);
+            return win;
+        }
+        private class OldWindow : System.Windows.Forms.IWin32Window
+        {
+            private readonly IntPtr _handle;
+            public OldWindow(IntPtr handle)
+            {
+                _handle = handle;
+            }
+            #region IWin32Window Members
+            IntPtr System.Windows.Forms.IWin32Window.Handle => _handle;
+            #endregion
+        }
     }
     public class Support
     {
@@ -285,7 +285,7 @@ namespace GrabTube
                 {
                     Process ie = Process.GetProcessById(ie2.ProcessID);
                     try { ie2.ForceClose(); } finally { }
-                    
+
                     ie.WaitForExit(1000);
                     try { ie2.Dispose(); } finally { }
                     ie.WaitForExit(1000);
@@ -2335,72 +2335,72 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             return process;
             //process.WaitForExit();// Waits here for the process to exit.
         }
-        internal static List<YoutubePlaylist> getPlaylists(string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
-        {
-            //Settings.AutoMoveMousePointerToTopLeft = false;
-            //GTGlobal.BrowserGoTo(urlPlaylistList);
-            //progress("Getting Playlists, Page 1", 0);
-            //Thread.Sleep(1000);
+        //internal static List<YoutubePlaylist> getPlaylists(string urlPlaylistList, ref bool cancelled, Func<string, double, bool> progress)
+        //{
+        //    Settings.AutoMoveMousePointerToTopLeft = false;
+        //    GTGlobal.BrowserGoTo(urlPlaylistList);
+        //    progress("Getting Playlists, Page 1", 0);
+        //    Thread.Sleep(1000);
 
 
-            //List<string> lists = GetPages(urlPlaylistList, ref cancelled, progress, $"found {0} pages of links", -1);
-            //if (cancelled)
-            //{
-            //    return new List<YoutubePlaylist>();
-            //}
+        //    List<string> lists = GetPages(urlPlaylistList, ref cancelled, progress, $"found {0} pages of links", -1);
+        //    if (cancelled)
+        //    {
+        //        return new List<YoutubePlaylist>();
+        //    }
 
-            //List<YoutubePlaylist> playlists = new List<YoutubePlaylist>();
-            //HtmlDocument doc = new HtmlDocument();
-            //doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
-            //foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
-            //{
-            //    string link2 = link.GetAttributeValue("href", string.Empty);
-            //    //Debug.WriteLine(link2);
-            //    if (link2.Contains("/watch?"))
-            //    {
-            //        YoutubePlaylist list = new YoutubePlaylist();
+        //    List<YoutubePlaylist> playlists = new List<YoutubePlaylist>();
+        //    HtmlDocument doc = new HtmlDocument();
+        //    doc.LoadHtml(GTGlobal.BrowserCurrentHTML);
+        //    foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
+        //    {
+        //        string link2 = link.GetAttributeValue("href", string.Empty);
+        //        //Debug.WriteLine(link2);
+        //        if (link2.Contains("/watch?"))
+        //        {
+        //            YoutubePlaylist list = new YoutubePlaylist();
 
-            //        HtmlNode g = link.ParentNode.ParentNode;
-            //        HtmlNodeCollection t = g.SelectNodes(".//a[@class='yt-uix-sessionlink yt-uix-tile-link  spf-link  yt-ui-ellipsis yt-ui-ellipsis-2']");
-            //        list.Name = HttpUtility.HtmlDecode(t.FirstOrDefault().InnerText);
-            //        list.Grab = (list.Name.ToLower() != "liked videos");
-            //        HtmlNode e = g.SelectSingleNode(".//span[@class='formatted-video-count-label']");
-            //        string u = e.InnerText.Trim();
-            //        Match f = Regex.Match(u, "(\\d+)\\s.+");
-            //        if (f.Success)
-            //        {
-            //            list.NumVideos = int.Parse(f.Groups[1].Value);
-            //        }
+        //            HtmlNode g = link.ParentNode.ParentNode;
+        //            HtmlNodeCollection t = g.SelectNodes(".//a[@class='yt-uix-sessionlink yt-uix-tile-link  spf-link  yt-ui-ellipsis yt-ui-ellipsis-2']");
+        //            list.Name = HttpUtility.HtmlDecode(t.FirstOrDefault().InnerText);
+        //            list.Grab = (list.Name.ToLower() != "liked videos");
+        //            HtmlNode e = g.SelectSingleNode(".//span[@class='formatted-video-count-label']");
+        //            string u = e.InnerText.Trim();
+        //            Match f = Regex.Match(u, "(\\d+)\\s.+");
+        //            if (f.Success)
+        //            {
+        //                list.NumVideos = int.Parse(f.Groups[1].Value);
+        //            }
 
-            //        HtmlNodeCollection a = g.SelectNodes(".//ul[@class='yt-lockup-meta-info']");
-            //        if (a != null)
-            //        {
-            //            foreach (HtmlNode mi in a)
-            //            {
-            //                list.MetaInfo.Add(mi.InnerText);
-            //            }
-            //        }
+        //            HtmlNodeCollection a = g.SelectNodes(".//ul[@class='yt-lockup-meta-info']");
+        //            if (a != null)
+        //            {
+        //                foreach (HtmlNode mi in a)
+        //                {
+        //                    list.MetaInfo.Add(mi.InnerText);
+        //                }
+        //            }
 
-            //        HtmlNode h = g.SelectSingleNode(".//img");
-            //        if (h != null)
-            //        {
-            //            list.UrlThumb = HttpUtility.HtmlDecode(h.GetAttributeValue("src", string.Empty));
-            //        }
+        //            HtmlNode h = g.SelectSingleNode(".//img");
+        //            if (h != null)
+        //            {
+        //                list.UrlThumb = HttpUtility.HtmlDecode(h.GetAttributeValue("src", string.Empty));
+        //            }
 
-            //        list.Url = HttpUtility.HtmlDecode(link2);
-            //        Match match = Regex.Match(list.Url, "list=([a-zA-Z0-9\\-_]+)");
-            //        if (match.Success)
-            //        {
-            //            list.Url = match.Groups[1].Value;
-            //        }
+        //            list.Url = HttpUtility.HtmlDecode(link2);
+        //            Match match = Regex.Match(list.Url, "list=([a-zA-Z0-9\\-_]+)");
+        //            if (match.Success)
+        //            {
+        //                list.Url = match.Groups[1].Value;
+        //            }
 
-            //        playlists.Add(list);
-            //    }
-            //}
-            //progress("Getting Playlists", 100);
-            //return playlists;
-            return null;
-        }
+        //            playlists.Add(list);
+        //        }
+        //    }
+        //    progress("Getting Playlists", 100);
+        //    return playlists;
+        //    return null;
+        //}
 
         internal enum GetLibraryUrlResult
         {
@@ -2409,53 +2409,44 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             CouldNotFindLink,
             Unknown
         }
-        internal static GetLibraryUrlResult GetLibraryUrl(ref YoutubePlaylist pl)
+        internal static GetLibraryUrlResult GetPlaylists2(ref List<YoutubePlaylist> pls)
         {
             try
             {
-                pl = null;
-                if (!GTGlobal.BrowserGoTo(Constants.urlTube))
+                pls = new List<YoutubePlaylist>();
+                if (!GTGlobal.BrowserGoTo(Constants.libraryUrl))
                 {
                     return GetLibraryUrlResult.DocumentNotLoading;
                 }
-
+                if (!GTGlobal.BrowserWaitForIdle())
+                {
+                    return GetLibraryUrlResult.DocumentNotLoading;
+                }
                 HtmlDocument doc = new HtmlDocument();
                 string source = GTGlobal.BrowserCurrentHTML;
                 doc.LoadHtml(source);
-                foreach (HtmlNode link in doc.DocumentNode.SelectNodes("//a[@href]"))
+                GTGlobal.BrowserGoTo("about:blank");
+                foreach (HtmlNode playlistCard in doc.DocumentNode.SelectNodes("//*[@id=\"items\"]/ytd-grid-playlist-renderer").DefaultIfEmpty())
                 {
-                    HtmlAttribute url2 = link.Attributes["href"];
-                    if (url2.Value.EndsWith("/playlists"))
+                    YoutubePlaylist pl = new YoutubePlaylist() { Grab = false, Videos = new List<Vid>() };
+                    pl.UrlThumb = playlistCard.SelectNodes(".//img").FirstOrDefault().Attributes["src"].Value.Replace("&amp;", "&");
+                    HtmlNode plLink = playlistCard.SelectNodes(".//h3/a").FirstOrDefault();
+                    pl.Name = plLink?.InnerText ?? "Unnamed Playlist";
+                    pl.Url = plLink?.Attributes["href"].Value ?? null;
+                    if (!string.IsNullOrWhiteSpace(pl.Url))
                     {
-                        pl = new YoutubePlaylist() { Url = url2.Value, Grab = false };
-                        break;
+                        Match match = Regex.Match(pl.Url, "(?:\\&amp\\;|\\&|\\?)list=([^$]+)", RegexOptions.IgnoreCase);
+                        if (match.Success)
+                        {
+                            pl.Url = match.Groups[1].Value;
+                            pls.Add(pl);
+                        }
                     }
                 }
-                if (pl == null)
+                if (pls.Count < 1)
                 {
                     return GetLibraryUrlResult.CouldNotFindLink;
                 }
-
-                string z = "";
-
-                string token1 = "\"user_display_name\":\"";
-                string token2 = "\",\"";
-                int i = source.IndexOf(token1);
-                if (i != -1)
-                {
-                    int g = source.IndexOf(token2, i);
-                    if (g != -1)
-                    {
-                        string r = source.Substring(i + token1.Length, (g - i) - token1.Length);
-                        z = r + "'s library";
-                    }
-                }
-                if (z == "")
-                {
-                    z = "library";
-                }
-
-                pl.Name = z;
                 return GetLibraryUrlResult.FoundLink;
             }
             catch (Exception ex)

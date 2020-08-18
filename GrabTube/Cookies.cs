@@ -19,11 +19,11 @@ namespace GrabTube.ViewModels
             {
                 Busy = true;
 
-                string cook1 = CookieReader.GetCookie(Constants.subscriptionsUrl);
-                GTGlobal.BrowserGoTo(Constants.subscriptionsUrl);
+                string cook1 = CookieReader.GetCookie(Constants.urlAcct);
+                GTGlobal.BrowserGoTo(Constants.urlAcct);
                 //ie.WaitForComplete();
                 Thread.Sleep(100);
-                YTEGlobal.Instance.Cookies = CookieReader.GetCookie(Constants.subscriptionsUrl);
+                YTEGlobal.Instance.Cookies = CookieReader.GetCookie(Constants.urlAcct);
                 GTGlobal.BrowserGoTo(Constants.blankPage);
                 Busy = false;
             })

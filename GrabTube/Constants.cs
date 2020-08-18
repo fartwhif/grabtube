@@ -10,9 +10,15 @@ namespace GrabTube
 
         public const string appName = "GrabTube";
         public const string blankPage = "about:blank";
+
+        public const string libraryUrl = protocol + "://youtube.com/feed/library";
         public const string subscriptionsUrl = protocol + "://youtube.com/feed/subscriptions";
+        public const string urlAbout = protocol + "://youtube.com/about/";
+        public const string urlAcct = protocol + "://youtube.com/account";
         public const string urlHistory = protocol + "://youtube.com/feed/history";
         public const string urlWatchLater = protocol + "://youtube.com/playlist?list=WL";
+        public const string urlLikedList = protocol + "://youtube.com/playlist?list=LL";
+
         public const string urlTube = protocol + "://youtube.com";
         public const string tubeDomain = "youtube.com";
         public const string urlWatchUrl = protocol + "://youtube.com/watch?v=";

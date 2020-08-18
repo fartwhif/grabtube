@@ -51,6 +51,7 @@ namespace GrabTube
         {
             Instance.BrowserThreadAlive = false;
         }
+        public static ManualResetEvent BrowserReady => browserReady;
         private static void BrowserThreadLoop()
         {
             Instance.BrowserWorkThreadEnd.Reset();
@@ -256,10 +257,10 @@ namespace GrabTube
                 }
 
                 browser = new IE(Constants.browserInProc);
-                if (!Instance.ShowBrowser)
-                {
-                    ShowWindowAsync((int)browser.hWnd, (int)SW.SHOWMAXIMIZED);
-                }
+                //if (!Instance.ShowBrowser)
+                //{
+                //    ShowWindowAsync((int)browser.hWnd, (int)SW.HIDE);
+                //}
 
                 browser.Visible = Instance.ShowBrowser;
                 Instance._browser = browser;
@@ -269,8 +270,8 @@ namespace GrabTube
 
             RunBrowserAction(new Action<IE>((ie) =>
             {
-                int param = true ? (int)SW.SHOW : (int)SW.HIDE;
-                ShowWindowAsync((int)ie.hWnd, param);
+                //int param = true ? (int)SW.SHOW : (int)SW.HIDE;
+                //ShowWindowAsync((int)ie.hWnd, param);
 
 
                 ie.RunScript(@$"
@@ -349,7 +350,7 @@ document.tabId2 = function(){{
         //    set => Instance._performance_ram = value;
         //}
 
-        private static readonly ManualResetEvent browserReady = new ManualResetEvent(false);
+        public static readonly ManualResetEvent browserReady = new ManualResetEvent(false);
 
         public static void BrowserSetShowBrowser(bool show)
         {

@@ -39,7 +39,7 @@ namespace GrabTube.ViewModels
                 .WithEntropy(Support.entropy)
                 .AtFolder(Support.path_data)
                 .Load();
-            _Settings.Load(cfg);
+
             this.win.Loaded += win_Loaded;
             this.win.Closing += win_Closing;
             Lists = new ObservableCollection<YoutubePlaylist>();
@@ -47,7 +47,9 @@ namespace GrabTube.ViewModels
             GTGlobal.Instance.MainWindowDispatcher = Dispatcher.CurrentDispatcher;
             GTGlobal.Instance.MainWin = win;
             GTGlobal.Instance.ShowBrowser = _Settings.ShowBrowser;
+
             GTGlobal.StartBrowser();
+            _Settings.Load(cfg);
         }
         private void win_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
@@ -74,20 +76,19 @@ namespace GrabTube.ViewModels
 
         private void win_Loaded(object sender, System.Windows.RoutedEventArgs e)
         {
-
-
             bool newDb = false;
             if (!GrabDbExists)
             {
                 startNewDb();
-                OpenDb();
                 newDb = true;
             }
+            OpenDb();
             if (newDb)
             {
                 Login();
                 UpdateLibraryAndLists();
             }
+            
             if (CookieJar == null)
             {
                 FillCookieJar();
@@ -99,10 +100,7 @@ namespace GrabTube.ViewModels
             {
                 SetGrabFolder(true);
             }
-            else
-            {
-                OpenDb();
-            }
+            
 
             List<YoutubePlaylist> Lishts = GetLists(db);
             //Lists.Clear();
@@ -251,24 +249,27 @@ namespace GrabTube.ViewModels
         private string GrabFolder { get => cfg.Get<string>("grabfolder"); set => cfg.Set("grabfolder", value); }
         private void SetGrabFolder(bool ExitIfCancel)
         {
-            //var dialog = new WinForms.FolderBrowserDialog();
-            //dialog.Description = "Set the grab (download) folder.";
-            //if (GrabFolderExists)
-            //    dialog.SelectedPath = GrabFolder;
-            //WinForms.DialogResult result = dialog.ShowDialog(win.GetIWin32Window());
-            //if (result != WinForms.DialogResult.OK)
-            //{
-            //    if (ExitIfCancel)
-            //    {
-            //        MessageBox.Show(win, "You must set a grab (download) folder to use " + Constants.appName);
-            //        win.Close();
-            //    }
-            //    return;
-            //}
-            //GrabFolder = dialog.SelectedPath;
-            //GTGlobal.Instance.GrabFolder = dialog.SelectedPath;
-            ////var vids = Support.GetVideos(db);
+            using System.Windows.Forms.FolderBrowserDialog dialog = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = "Set the grab (download) folder."
+            };
+            if (GrabFolderExists)
+            {
+                dialog.SelectedPath = GrabFolder;
+            }
 
+            System.Windows.Forms.DialogResult result = dialog.ShowDialog(win.GetIWin32Window());
+            if (result != System.Windows.Forms.DialogResult.OK)
+            {
+                if (ExitIfCancel)
+                {
+                    MessageBox.Show(win, "You must set a grab (download) folder to use " + Constants.appName);
+                    win.Close();
+                }
+                return;
+            }
+            GrabFolder = dialog.SelectedPath;
+            GTGlobal.Instance.GrabFolder = dialog.SelectedPath;
         }
         private void SingleGrabStart()
         {
@@ -655,7 +656,6 @@ After Login is complete close the browser window.    To forego this process and 
                     catch (Exception)
                     {
                     }
-                    FillCookieJar();
                 }
 
             }
@@ -847,91 +847,39 @@ After Login is complete close the browser window.    To forego this process and 
                 NotifyPropertyChanged("Lists");
             }
         }
-        private List<YoutubePlaylist> GetLibraries()
-        {
-            return Lists.Where(k => k.Type == PlaylistType.Library).ToList();
-        }
         private List<YoutubePlaylist> FindPlaylists()
         {
-            //Busy = true;
-            //cancelled = false;
-            //List<YoutubePlaylist> foundPlaylists = new List<YoutubePlaylist>();
-            //List<YoutubePlaylist> mainplaylists = GetLibraries();
-            //if (mainplaylists != null && mainplaylists.Count > 0)
-            //{
-            //    foreach (YoutubePlaylist mainplaylist in mainplaylists)
-            //    {
-            //        Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, mainplaylist, t, d); };
-            //        while (true)
-            //        {
-            //            try
-            //            {
-            //                string j = mainplaylist.Url;
-            //                if (j.StartsWith("/channel"))
-            //                {
-            //                    j = Constants.urlTube + j;
-            //                }
-            //                var lists = Support.getPlaylists(j, ref cancelled, progress2);
-            //                if (cancelled) { Busy = false; return new List<YoutubePlaylist>(); }
-            //                if (lists != null)
-            //                {
-            //                    foundPlaylists.AddRange(lists);
-            //                }
-            //            }
-            //            catch
-            //            {
-            //                Thread.Sleep(1000);
-            //                continue;
-            //            }
-            //            break;
-            //        }
-            //        progress2("", 100);
-            //    }
-            //}
-            //Busy = false;
-            //return foundPlaylists;
-            return null;
+            Busy = true;
+            cancelled = false;
+            List<YoutubePlaylist> result = new List<YoutubePlaylist>();
+            List<YoutubePlaylist> foundPlaylists = null;
+            if (Support.GetPlaylists2(ref foundPlaylists) == Support.GetLibraryUrlResult.FoundLink)
+            {
+                List<YoutubePlaylist> mainplaylists = Lists.Where(k => k.Type == PlaylistType.Normal).ToList();
+                List<YoutubePlaylist> addThese = new List<YoutubePlaylist>();
+                foreach (YoutubePlaylist foundPl in foundPlaylists)
+                {
+                    YoutubePlaylist npl = mainplaylists.FirstOrDefault(k => k.Url.Contains(foundPl.Url));
+                    if (npl != null)
+                    {
+                        npl.Name = foundPl.Name;
+                        npl.UrlThumb = foundPl.UrlThumb;
+                    }
+                    else
+                    {
+                        addThese.Add(foundPl);
+                    }
+                }
+                result.AddRange(mainplaylists);
+                result.AddRange(addThese);
+            }
+            Busy = false;
+            return result;
         }
 
         private void UpdateLibraryAndLists()
         {
-            if (UpdateLibrary())
-            {
-                GatherLists();
-            }
-        }
-
-        private bool UpdateLibrary()
-        {
-            YoutubePlaylist pl = null;
-            Support.GetLibraryUrlResult r = Support.GetLibraryUrl(ref pl);
-            if (r == Support.GetLibraryUrlResult.DocumentNotLoading)
-            {
-                MessageBox.Show(win, "Problem loading Youtube homepage, try again later.");
-                win.Close();
-                return false;
-            }
-            else if (r == Support.GetLibraryUrlResult.FoundLink)
-            {
-                if (pl != null && !string.IsNullOrWhiteSpace(pl.Url))
-                {
-                    pl.Type = PlaylistType.Library;
-                    YoutubePlaylist oldList = GetList(pl.Url);
-                    if (oldList != null)
-                    {
-                        pl.Id = oldList.Id;
-                    }
-
-                    UpdateList(pl);
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private void GatherLists()
-        {
-            (new Thread(() =>
+            new Thread(() =>
             {
                 List<YoutubePlaylist> found = FindPlaylists();
                 if (found != null)
@@ -943,23 +891,28 @@ After Login is complete close the browser window.    To forego this process and 
                         {
                             k.Id = oldList.Id;
                         }
-
                         UpdateList(k);
                     });
                     if (!Lists.Any(k => k.Url == Constants.urlHistory))
                     {
-                        UpdateList(new YoutubePlaylist() { Name = "History", Url = Constants.urlHistory, Grab = false });
+                        UpdateList(new YoutubePlaylist() { Name = "History", Url = Constants.urlHistory, Grab = false, Videos = new List<Vid>() });
                     }
 
                     if (!Lists.Any(k => k.Url == Constants.urlWatchLater))
                     {
-                        UpdateList(new YoutubePlaylist() { Name = "Watch later", Url = Constants.urlWatchLater, Grab = true });
+                        UpdateList(new YoutubePlaylist() { Name = "Watch later", Url = Constants.urlWatchLater, Grab = true, Videos = new List<Vid>() });
+                    }
+
+                    if (!Lists.Any(k => k.Url == Constants.urlLikedList))
+                    {
+                        UpdateList(new YoutubePlaylist() { Name = "Liked Videos", Url = Constants.urlLikedList, Grab = false, Videos = new List<Vid>() });
                     }
                 }
             }
-            )
-            { ApartmentState = ApartmentState.STA }).Start();
+             )
+            { ApartmentState = ApartmentState.STA }.Start();
         }
+
         private void Start()
         {
             if (Busy)
@@ -1214,21 +1167,34 @@ After Login is complete close the browser window.    To forego this process and 
                 List<Vid> cached = Support.VideoDownloaded(videoId.url, db, checkForLocalFile);
                 List<string> existings = null;
                 existings = Support.GetVideoRelatedFiles(GrabFolder, v.Url, ref fileCache);
-
-                if (Settings.FetchMissingVideoFiles && existings.Where(k => Support.IsVideo(k)).Count() < 1)
+                bool existingVideoFile = existings.Where(k => Support.IsVideo(k)).Count() > 0;
+                Vid firstCached = cached.FirstOrDefault();
+                if (Settings.FetchMissingVideoFiles && !existingVideoFile)
                 {
                     pending.Add(new Tuple<Vid, Support.VideoId>(v, videoId));
                 }
-                else if (cached.Count < 1 && existings.Where(k => Support.IsVideo(k)).Count() > 0)
+                else if (firstCached == null && existingVideoFile)
                 {
                     //TODO:
                     //Fetch metadata from YT
                     //Fallback to derive from filename
                 }
-                else if (cached.Count < 1)
+                else if (firstCached == null)
                 {
                     pending.Add(new Tuple<Vid, Support.VideoId>(v, videoId));
                 }
+                else if (firstCached != null)
+                {
+                    List<PlaylistVidLookup> lookups = Support.GetPlaylistVidLookups(db, $" where list_id = {pl.Id} AND video_id = {firstCached.Id}");
+                    if (lookups.Count < 1)
+                    {
+                        Support.InsertListVideoLookup(db, new PlaylistVidLookup(0, firstCached.Id, pl.Id));
+                        pl.Videos.Add(firstCached);
+                        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
+                        RefreshLists(false, pl);
+                    }
+                }
+
 
                 //TODO: reimplement cross library linking
 
@@ -1515,12 +1481,12 @@ After Login is complete close the browser window.    To forego this process and 
                         await GrabList(pl, 1, new GotVid((vid) =>
                          {
                              return true;
-                            //if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }
-                            //good++;
-                            //goodness += vid.LengthTS;
-                            //futureGoodness = new TimeSpan(0, 0, pl.Videos.Where(k => !k.Watched).Sum(k => k.Length));
-                            //return (futureGoodness < goodround) ? true : false;
-                        }), false, decider);
+                             //if (cancelled) { pl.Status = string.Empty; Busy = false; return false; }
+                             //good++;
+                             //goodness += vid.LengthTS;
+                             //futureGoodness = new TimeSpan(0, 0, pl.Videos.Where(k => !k.Watched).Sum(k => k.Length));
+                             //return (futureGoodness < goodround) ? true : false;
+                         }), false, decider);
                         if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                         Thread.Sleep(1100);
                         updates.Push(new Update() { vid = null, pl = pl, d = 0, blurb = "Waiting for new videos." });
@@ -1811,13 +1777,19 @@ After Login is complete close the browser window.    To forego this process and 
             {
                 try
                 {
-                    vid.Watched = true;
-                    Support.updateVideoData(db, vid);
-                    RefreshLists(false, SelectedPlaylist, vid);
-                    Process process = new Process();
-                    process.StartInfo.FileName = vid.FilePath;
-                    process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
-                    process.Start();
+                    string app = FileAssociation.GetExecFileAssociatedToExtension(Path.GetExtension(vid.FilePath), null);
+                    if (app != null)
+                    {
+                        vid.Watched = true;
+                        Support.updateVideoData(db, vid);
+                        RefreshLists(false, SelectedPlaylist, vid);
+                        Process process = new Process();
+                        process.StartInfo.FileName = app;
+                        process.StartInfo.Arguments = $@"""{vid.FilePath}""";
+                        process.StartInfo.WindowStyle = ProcessWindowStyle.Maximized;
+                        process.Start();
+                    }
+
                 }
                 catch (Exception)
                 {

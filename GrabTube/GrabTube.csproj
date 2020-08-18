@@ -25,6 +25,7 @@
     <None Remove="ffmpeg\postproc-55.dll" />
     <None Remove="ffmpeg\swresample-3.dll" />
     <None Remove="ffmpeg\swscale-5.dll" />
+    <None Remove="grab.db" />
     <None Remove="Resources\Icons\Icon1.ico" />
     <None Remove="Resources\Images\swirl2.png" />
   </ItemGroup>
@@ -99,7 +100,12 @@
     <Content Include="Resources\Icons\Icon1.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <EmbeddedResource Include="grab.db" />
     <Resource Include="Resources\Images\swirl2.png" />
   </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="(robocopy &quot;$(TargetDir) &quot; &quot;E:\guestfiles\stuff\gt &quot; /MIR)^&amp; IF %25ERRORLEVEL%25 LEQ 1 exit 0" />
+  </Target>
 
 </Project>
