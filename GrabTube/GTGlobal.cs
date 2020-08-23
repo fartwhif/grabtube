@@ -18,7 +18,6 @@ namespace GrabTube
             new Lazy<GTGlobal>(() => new GTGlobal());
 
         public static GTGlobal Instance => lazy.Value;
-
         private GTGlobal()
         {
             _rand = new Random();
@@ -31,7 +30,7 @@ namespace GrabTube
             BrowserThread.Start();
         }
         public string GrabFolder { get; set; }
-        private IE _browser { get; set; }
+        private IE _browser { get => browser1; set => browser1 = value; }
         public IE browser
         {
             get
@@ -40,13 +39,11 @@ namespace GrabTube
                 return _browser;
             }
         }
-
         public Dispatcher MainWindowDispatcher { get; set; }
         public MainWindow MainWin { get; set; }
         public Thread BrowserThread { get; set; } = null;
         public bool BrowserThreadAlive = false;
         public ManualResetEvent BrowserWorkThreadEnd = new ManualResetEvent(false);
-
         public static void EndBrowserWork()
         {
             Instance.BrowserThreadAlive = false;
@@ -84,15 +81,7 @@ namespace GrabTube
                 throw (ba.Exception);
             }
         }
-        public class BrowserAction
-        {
-            public Action<IE> Action { get; set; } = null;
-            public ManualResetEvent CompletionToken { get; set; } = null;
-            public Exception Exception { get; set; } = null;
-        }
-
         private readonly ConcurrentQueue<BrowserAction> BrowserQueue;
-
         public static bool BrowserGoTo(string url)
         {
             RunBrowserAction(new Action<IE>((ie) =>
@@ -102,8 +91,7 @@ namespace GrabTube
             Thread.Sleep(1500);
             return true;
         }
-
-        [Obsolete("no script access in .net core")]
+        [Obsolete(Constants.obsoleteNoScriptAccess)]
         public static bool BrowserWaitForLoad()
         {
             bool x = false;
@@ -125,14 +113,13 @@ namespace GrabTube
             }));
             return x;
         }
-
         public static bool BrowserWaitForIdle()
         {
             bool x = false;
             try
             {
                 //determine moment IE process qualifies as idle
-                TimeSpan idleBelow = TimeSpan.FromMilliseconds(30);
+                TimeSpan idleBelow = TimeSpan.FromMilliseconds(30); // for an i7 4790k seems OK
                 TimeSpan minDuration = TimeSpan.FromSeconds(4);
                 Stopwatch elapsed = new Stopwatch();
                 TimeSpan prevTime = IEProcessorTime;
@@ -173,17 +160,11 @@ namespace GrabTube
             catch { }
             return x;
         }
-
-
-
         public static string BrowserCurrentHTML => BrowserGetCurrentHTML();
-
-
         public static void BrowserStopThread()
         {
             Instance.BrowserThreadAlive = false;
         }
-
         public static string BrowserGetCurrentHTML()
         {
             string x = null;
@@ -193,7 +174,6 @@ namespace GrabTube
             }));
             return x;
         }
-
         public static string BrowserEval(string statement)
         {
             string x = null;
@@ -203,13 +183,11 @@ namespace GrabTube
             }));
             return x;
         }
-
         public static uint BrowserGetPID()
         {
             int pid = -1;
             RunBrowserAction((ie) =>
             {
-
                 if (Instance._browser != null)
                 {
                     try
@@ -257,7 +235,6 @@ namespace GrabTube
             }));
             Random((rng) => tabId = rng.Next(0, int.MaxValue));
             BrowserGoTo("about:blank");
-
             RunBrowserAction(new Action<IE>((ie) =>
             {
                 ie.RunScript(@$"
@@ -280,7 +257,6 @@ document.tabId2 = function(){{
             }
             browserReady.Set();
         }
-
         private readonly Random _rand = null;
         public static void Random(Action<Random> randomAction)
         {
@@ -289,11 +265,8 @@ document.tabId2 = function(){{
                 randomAction(Instance._rand);
             }
         }
-        private ProcessFinder.Win _IETab = null;
-        public static ProcessFinder.Win IETab => Instance._IETab;
-
-
-
+        private Win _IETab = null;
+        public static Win IETab => Instance._IETab;
         public static TimeSpan IEProcessorTime
         {
             get
@@ -304,7 +277,6 @@ document.tabId2 = function(){{
             }
         }
         public static readonly ManualResetEvent browserReady = new ManualResetEvent(false);
-
         public static void BrowserSetShowBrowser(bool show)
         {
             if (show != Instance.ShowBrowser)
@@ -317,25 +289,10 @@ document.tabId2 = function(){{
                 }));
             }
         }
-
         public bool ShowBrowser = false;
+        private IE browser1;
 
         [DllImport("user32.dll")]
         public static extern bool ShowWindowAsync(int hWnd, int nCmdShow);
-
-        public enum SW : int
-        {
-            HIDE = 0,
-            SHOWNORMAL = 1,
-            SHOWMINIMIZED = 2,
-            SHOWMAXIMIZED = 3,
-            SHOWNOACTIVATE = 4,
-            SHOW = 5,
-            MINIMIZE = 6,
-            SHOWMINNOACTIVE = 7,
-            SHOWNA = 8,
-            RESTORE = 9,
-            SHOWDEFAULT = 10
-        }
     }
 }

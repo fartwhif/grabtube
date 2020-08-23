@@ -6,6 +6,7 @@ namespace GrabTube
 {
     internal class Constants
     {
+        public const string obsoleteNoScriptAccess = "no script access in .net core, watin uses .net framework and lacks the marshalling";
         public const string validFileChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ _-[].01234567890";
 
         public const string protocol = "https";
