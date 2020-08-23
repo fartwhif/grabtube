@@ -1,7 +1,5 @@
-﻿using Microsoft.Win32;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using YoutubeExplode;
@@ -49,7 +47,7 @@ namespace GrabTube.ViewModels
                 ClosedCaptionTrackInfos = null;
 
                 // Normalize video id
-                VideoId videoId = new VideoId(Query!);
+                YoutubeExplode.Videos.VideoId videoId = new YoutubeExplode.Videos.VideoId(Query!);
 
                 // Get data
                 StreamManifest streamManifest = await Client.Videos.Streams.GetManifestAsync(videoId);

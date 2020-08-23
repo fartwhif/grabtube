@@ -1,5 +1,4 @@
-﻿using GrabTube.Model;
-using GrabTube.ViewModels;
+﻿using GrabTube.ViewModels;
 using System;
 using System.Diagnostics;
 using System.IO;

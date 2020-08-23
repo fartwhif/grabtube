@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace GrabTube.Model
+﻿namespace GrabTube.Model
 {
-    class PlaylistVidLookup
+    internal class PlaylistVidLookup
     {
     }
 }

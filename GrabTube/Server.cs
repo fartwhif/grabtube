@@ -1,5 +1,4 @@
-﻿using GrabTube.Model;
-using GrabTube.ViewModels;
+﻿using GrabTube.ViewModels;
 using HttpMachine;
 using System;
 using System.Collections.Generic;

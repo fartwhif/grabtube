@@ -55,7 +55,7 @@ namespace GrabTube.ViewModels
 
         private bool Canimpmine => true;
 
-        private RelayCommand _impmineCommand; public ICommand impmineCommand { get { if (_impmineCommand == null) { _impmineCommand = new RelayCommand(param => impmine(), param => Canimpmine); } return _impmineCommand; } }
+        private RelayCommand _impmineCommand; public ICommand impmineCommand { get { if (_impmineCommand == null) { _impmineCommand = new RelayCommand(param => Impmine(), param => Canimpmine); } return _impmineCommand; } }
 
         private bool CanSearch => true;
 

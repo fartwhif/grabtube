@@ -10,7 +10,7 @@ namespace GrabTube.Model
         public void Play(Vid vid, Options options)
         {
             Stop();
-            PlayerProcess = Support.playMedia(vid.FilePath, options);
+            PlayerProcess = MainWindowPresenter.PlayMedia(vid.FilePath, options);
             CurrentlyPlaying = vid;
             PlayTimer.Restart();
         }

@@ -121,7 +121,7 @@ namespace GrabTube
                     }
                     x = true;
                 }
-                catch (Exception ex) { Debugger.Break(); }
+                catch (Exception) { Debugger.Break(); }
             }));
             return x;
         }
@@ -249,8 +249,10 @@ namespace GrabTube
                     string pathvar = Environment.GetEnvironmentVariable("PATH");
                     Environment.SetEnvironmentVariable("PATH", @$"{pathvar};{Path.GetDirectoryName(hint)}");
                 }
-                browser = new IE(Constants.browserInProc);
-                browser.Visible = Instance.ShowBrowser;
+                browser = new IE(Constants.browserInProc)
+                {
+                    Visible = Instance.ShowBrowser
+                };
                 Instance._browser = browser;
             }));
             Random((rng) => tabId = rng.Next(0, int.MaxValue));
