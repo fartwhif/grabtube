@@ -12,13 +12,13 @@ using WatiN.Core;
 
 namespace GrabTube
 {
-    public sealed class GTGlobal
+    public sealed class Global
     {
-        private static readonly Lazy<GTGlobal> lazy =
-            new Lazy<GTGlobal>(() => new GTGlobal());
+        private static readonly Lazy<Global> lazy =
+            new Lazy<Global>(() => new Global());
 
-        public static GTGlobal Instance => lazy.Value;
-        private GTGlobal()
+        public static Global Instance => lazy.Value;
+        private Global()
         {
             _rand = new Random();
             GrabFolder = string.Empty;
@@ -136,7 +136,6 @@ namespace GrabTube
                         {
                             samples.RemoveAt(0);
                         }
-                        Debug.WriteLine(new TimeSpan((long)samples.Average()));
                         if (samples.Count == 10 && (long)samples.Average() < idleBelow.Ticks)
                         {
                             if (elapsed.Elapsed >= minDuration)

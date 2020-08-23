@@ -38,6 +38,7 @@ namespace GrabTube.ViewModels
         private SQLiteConnection db = null;
         private readonly ConfigManager cfg = null;
         private readonly MainWindow win = null;
+        private readonly ICookieJarFiller cookieFiller = null;
         public MainWindowPresenter(MainWindow win)
             : base(win)
         {
@@ -50,11 +51,12 @@ namespace GrabTube.ViewModels
             this.win.Loaded += Win_Loaded;
             this.win.Closing += Win_Closing;
             Lists = new ObservableCollection<Playlist>();
-            GTGlobal.Instance.MainWindowDispatcher = Dispatcher.CurrentDispatcher;
-            GTGlobal.Instance.MainWin = win;
-            GTGlobal.Instance.ShowBrowser = Settings.ShowBrowser;
-            GTGlobal.StartBrowser();
+            Global.Instance.MainWindowDispatcher = Dispatcher.CurrentDispatcher;
+            Global.Instance.MainWin = win;
+            Global.Instance.ShowBrowser = Settings.ShowBrowser;
+            Global.StartBrowser();
             Settings.Load(cfg);
+            cookieFiller = new WininetWrapper();
         }
         private void Win_Closing(object sender, CancelEventArgs e)
         {
@@ -99,7 +101,7 @@ namespace GrabTube.ViewModels
                 SetGrabFolder(true);
             }
 
-            GTGlobal.Instance.GrabFolder = GrabFolder;
+            Global.Instance.GrabFolder = GrabFolder;
             SyncLists(GetLists(db), null, null, null);
             updateTimer = new Timer((r) =>
             {
@@ -108,9 +110,13 @@ namespace GrabTube.ViewModels
             updateTimer.Change(0, 1000);
             win.fdrDescription.MouseWheel += FdrDescription_MouseWheel;
             win.fdrDescription.PreviewMouseWheel += FdrDescription_PreviewMouseWheel;
-            YTEGlobal.Instance.OnDownloadException += Instance_OnDownloadException;
-            YTEGlobal.Instance.OnDownloadAttemptInner += Instance_OnDownloadAttemptInner;
-            YTEGlobal.Instance.OnDownloadAttemptOuter += Instance_OnDownloadAttemptOuter;
+            BrowserShell.Instance.OnDownloadException += Instance_OnDownloadException;
+            BrowserShell.Instance.OnDownloadAttemptInner += Instance_OnDownloadAttemptInner;
+            BrowserShell.Instance.OnDownloadAttemptOuter += Instance_OnDownloadAttemptOuter;
+        }
+        private void FillCookieJar()
+        {
+            new WininetWrapper(Constants.urlAcct).FillCookieJar();
         }
         private void Instance_OnDownloadAttemptOuter(string url)
         {
@@ -249,7 +255,7 @@ namespace GrabTube.ViewModels
                 return;
             }
             GrabFolder = dialog.SelectedPath;
-            GTGlobal.Instance.GrabFolder = dialog.SelectedPath;
+            Global.Instance.GrabFolder = dialog.SelectedPath;
         }
         private void SingleGrabStart()
         {
@@ -461,9 +467,8 @@ After Login is complete close the browser window.    To forego this process and 
             command.ExecuteNonQuery();
             if (insert)
             {
-                t.Id = GetLastInsertedId(db);// list.Id;
+                t.Id = GetLastInsertedId(db);
             }
-            //Lists = GetLists(this.db);
             SyncLists(null, t, null, null);
             NotifyPropertyChanged("Lists");
             return t;
@@ -684,7 +689,6 @@ After Login is complete close the browser window.    To forego this process and 
                     if (SelectedPlaylist != null)
                     {
                         string r = "SelectedPlaylist.Videos[" + SelectedPlaylist.Videos.IndexOf(vid) + "]";
-                        //Debug.WriteLine(r);
                         NotifyPropertyChanged(r);
                     }
                 }
@@ -695,7 +699,6 @@ After Login is complete close the browser window.    To forego this process and 
                 if (list != null && !getLists)
                 {
                     string r = "Lists[" + Lists.IndexOf(list) + "]";
-                    //Debug.WriteLine(r);
                     NotifyPropertyChanged(r);
                 }
                 else
@@ -703,10 +706,6 @@ After Login is complete close the browser window.    To forego this process and 
                     NotifyPropertyChanged("Lists");
                 }
                 ListView lv = win.lvLists;
-                //win.lvLists.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
-                //win.lvVideos.GetBindingExpression(ListView.ItemsSourceProperty).UpdateTarget();
-                //((ComboBox)sender).GetBindingExpression(ComboBox.ItemsSourceProperty)
-                //         .UpdateTarget();
                 if (win.lvLists.SelectedItem != lsel)
                 {
                     win.lvLists.SelectedItem = lsel;
@@ -752,23 +751,13 @@ After Login is complete close the browser window.    To forego this process and 
                     last.pl.Status = string.Format("{0:F1}% {1}", last.d, last.blurb);
                 }
             }
-            //ICollectionView view = CollectionViewSource.GetDefaultView(Lists);
-            //var r = "Lists[" + Lists.IndexOf(last.pl) + "].Status";
-            //Debug.WriteLine(r);
-            //NotifyPropertyChanged(r);
-            //ListsView.Refresh();
-            //RefreshLists(false, last.pl);
             SyncLists(null, last.pl, null, null);
-            //todo: fix this not refreshing the view...
         }
         private readonly ConcurrentStack<Update> updates = new ConcurrentStack<Update>();
         private DateTime latestUpdate = DateTime.MinValue;
         private Timer updateTimer = null;
         private bool UpdateProgress(Vid vid, Playlist pl, string blurb, double d)
         {
-            //object res = false;
-            //if (InvokeIfNecessaryWithRes(new BoolVidYoutubePlaylistStringDoubleDelegate(UpdateProgress), ref res, vid, pl, blurb, d)) return (bool)res;
-            // updates.em
             updates.Push(new Update() { vid = vid, pl = pl, d = d, blurb = blurb });
             latestUpdate = DateTime.Now;
             if (cancelled)
@@ -786,7 +775,7 @@ After Login is complete close the browser window.    To forego this process and 
             NotifyPropertyChanged("cancelled");
         }
         private bool cancelled = false;
-        private void Grab()
+        private async Task Grab()
         {
             Busy = true;
             cancelled = false;
@@ -800,12 +789,11 @@ After Login is complete close the browser window.    To forego this process and 
                 foreach (Playlist pl in listsGrab)
                 {
                     if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
-                    GrabList(pl);
+                    await GrabList(pl);
                 }
             }
             catch (Exception)
             {
-                //MessageBox.Show(ex.Message);
             }
             RefreshLists(true);
             Busy = false;
@@ -878,96 +866,6 @@ After Login is complete close the browser window.    To forego this process and 
                     }
                 }
                 //TODO: reimplement cross library linking
-                //else
-                //{
-                //    found = true;
-                //}
-                //if (/*cached.Count < 1 &&*/ !found)
-                //{
-                //    pending.Add(new Tuple<Vid, VideoId>(v, u));
-                //}
-                ///
-                //if (!string.IsNullOrWhiteSpace(existingFile))
-                //{
-                //    Vid d = GetExistingData(u.url, db);
-                //    if (d.FilePath == existingFile)
-                //    {
-                //        InsertListVideoLookup(db, new PlaylistVidLookup(0, d.Id, pl.Id));
-                //        pl.Videos.Add(d);
-                //        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
-                //        if (pl.NumVideos < pl.Videos.Count)
-                //        {
-                //            pl.NumVideos = pl.Videos.Count;
-                //        }
-                //        RefreshLists(false, pl);
-                //    }
-                //    else
-                //    {
-                //        Vid g = null;
-                //        try
-                //        {
-                //            Video video = await GetVidMetadata(u.url); //DownloadUrlResolver.GetDownloadUrls(GetVideoUrlFromId(u.url));
-                //            //var video = GetBestVideo(videoInfos);
-                //            d.SetInfo(video);
-                //            d.Downloaded = true;
-                //            d.TimeDownloadedDT = DateTime.Now;
-                //            d.FilePath = existingFile;
-                //            d.Url = GetVideoUrlFromId(u.url);
-                //            string fpTh = Path.Combine(Path.GetDirectoryName(existingFile), Path.GetFileNameWithoutExtension(existingFile) + ".jpg");
-                //            if (File.Exists(fpTh))
-                //            {
-                //                d.FilePathThumb = fpTh;
-                //            }
-                //            else
-                //            {
-                //                //if (DownloadThumbnail(fpTh, video.Download(, GetVideoIdFromUrl(d.Url)))
-                //                //{
-                //                //    d.FilePathThumb = fpTh;
-                //                //}
-                //            }
-                //            GetDescription(fpTh, existingFile, GetVideoIdFromUrl(d.Url), d);
-                //            g = d;
-                //        }
-                //        catch (Exception) { }
-                //        if (g == null)
-                //        {
-                //            g = new Vid() { FilePath = existingFile };
-                //            string fpTh = Path.Combine(Path.GetDirectoryName(existingFile), Path.GetFileNameWithoutExtension(existingFile) + ".jpg");
-                //            if (File.Exists(fpTh))
-                //            {
-                //                g.FilePathThumb = fpTh;
-                //            }
-                //            g.SetInfoFromFilename(existingFile);
-                //            g.Downloaded = true;
-                //            g.TimeDownloadedDT = DateTime.Now;
-                //            g.UploadedDT = new FileInfo(existingFile).CreationTime;
-                //        }
-                //        updateVideoData(db, g);
-                //        InsertListVideoLookup(db, new PlaylistVidLookup(0, g.Id, pl.Id));
-                //        pl.Videos.Add(d);
-                //        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
-                //        if (pl.NumVideos < pl.Videos.Count)
-                //        {
-                //            pl.NumVideos = pl.Videos.Count;
-                //        }
-                //        RefreshLists(false, pl);
-                //    }
-                //}
-                //else
-                //{
-                //    List<PlaylistVidLookup> r = GetPlaylistVidLookups("where list_id =" + pl.Id + " and video_id=" + v.Id);
-                //    if (r.Count == 0)
-                //    {
-                //        InsertListVideoLookup(db, new PlaylistVidLookup(0, v.Id, pl.Id));
-                //        pl.Videos.Add(v);
-                //        pl.Videos = pl.Videos.OrderByDescending(k => k.UploadedDT).ThenByDescending(k => k.TimeDownloadedDT).ToList();
-                //        if (pl.NumVideos < pl.Videos.Count)
-                //        {
-                //            pl.NumVideos = pl.Videos.Count;
-                //        }
-                //        RefreshLists(false, pl);
-                //    }
-                //}
             });
             UpdateProgress(null, pl, null, 100);
             Console.WriteLine("{0}, Pending: {1}", pl.ToString(), pending.Count);
@@ -1195,46 +1093,6 @@ After Login is complete close the browser window.    To forego this process and 
             ow.Show(win);
         }
         public Options Settings { get; } = new Options();
-        private void ImportDatabase()
-        {
-            throw new NotImplementedException();
-            //MessageBox.Show("UNFINISHED FEATURE")
-            try
-            {
-                //if (!MessageBox.Show(win,"WARNING: REPLACING DATABASE))
-                Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog
-                {
-                    Title = "Select database to import",
-                    DefaultExt = ".db",
-                    Filter = "Database Files (.db)|*.db"
-                };
-                Nullable<bool> result = dlg.ShowDialog();
-                if (result == true)
-                {
-                    string filename = dlg.FileName;
-                    string tmpf = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-                    File.Copy(filename, tmpf);
-                    SQLiteConnection edb = new SQLiteConnection("Data Source='" + tmpf + "';Version=3;");
-                    edb.Open();
-                    List<Vid> vids = GetVideos(edb);
-                    edb.Close();
-                    vids.ForEach(k =>
-                    {
-                        UpdateVideoData(db, k);//nope, need to do a merge
-                    });
-                    List<PlaylistVidLookup> looks = GetPlaylistVidLookups(edb);
-                    looks.ForEach(k =>
-                    {
-                        InsertListVideoLookup(db, k);//nope, need to do a merge
-                    });
-                    MessageBox.Show(string.Format("video metadata imported for {0} videos", vids.Count));
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
-            }
-        }
         internal void SetSelectedPlaylist(Playlist pl)
         {
             SelectedPlaylist = pl;
@@ -1247,13 +1105,6 @@ After Login is complete close the browser window.    To forego this process and 
             if (SelectedVideo != null && !string.IsNullOrWhiteSpace(SelectedVideo.Description))
             {
                 string ht = SelectedVideo.Description;
-                ////slimy fix to some of the encoding damage
-                //ht = ht.Replace("â€™", "'");
-                //ht = ht.Replace("â€œ", "&quot;");
-                //ht = ht.Replace("â€", "&quot;");
-                //ht = ht.Replace("â†“", "↓");
-                //ht = ht.Replace("âœœ", "✜");
-                //ht = ht.Replace("â", "●");
                 string xa = HtmlToXamlConverter.ConvertHtmlToXaml(ht, true).Replace(" xml:space=\"preserve\" ", " ");
                 FlowDocument doc = null;
                 try
@@ -1362,7 +1213,7 @@ After Login is complete close the browser window.    To forego this process and 
         {
             try
             {
-                GTGlobal.RunBrowserAction((ie2) =>
+                Global.RunBrowserAction((ie2) =>
                 {
                     Process ie = Process.GetProcessById(ie2.ProcessID);
                     try { ie2.ForceClose(); } finally { }
@@ -1370,7 +1221,7 @@ After Login is complete close the browser window.    To forego this process and 
                     try { ie2.Dispose(); } finally { }
                     ie.WaitForExit(1000);
                     try { ie.Kill(); } finally { }
-                    GTGlobal.EndBrowserWork();
+                    Global.EndBrowserWork();
                 });
             }
             catch
@@ -1521,7 +1372,7 @@ After Login is complete close the browser window.    To forego this process and 
             {
                 try
                 {
-                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(url, filePath); }
+                    using (HttpHelper.CookieAwareWebClient client = BrowserShell.NewWebClient()) { client.DownloadFile(url, filePath); }
                     if (File.Exists(filePath))
                     {
                         ret = true;
@@ -1539,7 +1390,7 @@ After Login is complete close the browser window.    To forego this process and 
                 string mcafe = System.IO.Path.GetExtension(urlFallback);
                 try
                 {
-                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlFallback, filePath); }
+                    using (HttpHelper.CookieAwareWebClient client = BrowserShell.NewWebClient()) { client.DownloadFile(urlFallback, filePath); }
                     if (File.Exists(filePath))
                     {
                         ret = true;
@@ -1552,7 +1403,7 @@ After Login is complete close the browser window.    To forego this process and 
                 string urlThumb = GetThumbUrlFromId(vid, THUMB_QUALITY.hqdefault);
                 try
                 {
-                    using (HttpHelper.CookieAwareWebClient client = YTEGlobal.NewWebClient()) { client.DownloadFile(urlThumb, filePath); }
+                    using (HttpHelper.CookieAwareWebClient client = BrowserShell.NewWebClient()) { client.DownloadFile(urlThumb, filePath); }
                     if (File.Exists(filePath))
                     {
                         ret = true;
@@ -1626,7 +1477,7 @@ After Login is complete close the browser window.    To forego this process and 
         }
         private static bool CanDl(string url, ref string output)
         {
-            HttpWebRequest req = YTEGlobal.NewWebRequest(url);
+            HttpWebRequest req = BrowserShell.NewWebRequest(url);
             try
             {
                 using (WebResponse response = req.GetResponse())
@@ -1658,7 +1509,7 @@ After Login is complete close the browser window.    To forego this process and 
         }
         public static async Task<DownloadResults> Download(string url, string savePath, Func<string, double, bool> progress, CookieContainer cookieJar, DownloadResults results)
         {
-            ExplodingDownloader downloader = new ExplodingDownloader(YTEGlobal.ExplodeClient)
+            ExplodingDownloader downloader = new ExplodingDownloader(BrowserShell.ExplodeClient)
             {
                 Query = url
             };
@@ -2097,16 +1948,13 @@ After Login is complete close the browser window.    To forego this process and 
             }
             try
             {
-                YTEGlobal.Instance.FireDownloadAttemptOuter(videoId);
+                BrowserShell.Instance.FireDownloadAttemptOuter(videoId);
                 results = await Download(GetVideoUrlFromId(videoId), destFldr, progress, cookieJar, results);
                 return results;
             }
             catch (Exception ex)
             {
-                //progress.Dispose();
-                Debug.WriteLine(ex.Message);
-                //Console.WriteLine(ex.Message);
-                YTEGlobal.Instance.FireDownloadException(ex);
+                BrowserShell.Instance.FireDownloadException(ex);
                 return new DownloadResults();
             }
         }
@@ -2272,7 +2120,6 @@ After Login is complete close the browser window.    To forego this process and 
                 {
                     Vid v = new Vid
                     {
-                        //v.Playlist = reader.SafeGetString("playlist");
                         Url = (string)reader["url"],
                         Title = (string)reader["title"],
                         Author = (string)reader["author"],
@@ -2454,18 +2301,18 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             try
             {
                 pls = new List<Playlist>();
-                if (!GTGlobal.BrowserGoTo(Constants.libraryUrl))
+                if (!Global.BrowserGoTo(Constants.libraryUrl))
                 {
                     return GetLibraryUrlResult.DocumentNotLoading;
                 }
-                if (!GTGlobal.BrowserWaitForIdle())
+                if (!Global.BrowserWaitForIdle())
                 {
                     return GetLibraryUrlResult.DocumentNotLoading;
                 }
                 HtmlDocument doc = new HtmlDocument();
-                string source = GTGlobal.BrowserCurrentHTML;
+                string source = Global.BrowserCurrentHTML;
                 doc.LoadHtml(source);
-                GTGlobal.BrowserGoTo("about:blank");
+                Global.BrowserGoTo("about:blank");
                 foreach (HtmlNode playlistCard in doc.DocumentNode.SelectNodes("//*[@id=\"items\"]/ytd-grid-playlist-renderer").DefaultIfEmpty())
                 {
                     Playlist pl = new Playlist() { Grab = false, Videos = new List<Vid>() };
@@ -2502,7 +2349,7 @@ filepaththumb,keywords,avg_rating,uploaded,view_count,length_seconds,description
             {
                 HtmlDocument doc = null;
                 progress("loading webpage", 0);
-                GTGlobal.BrowserRunScript(@"
+                Global.BrowserRunScript(@"
 document.delItems = function(){ 
 	var g = document.getElementsByTagName('ytd-video-renderer');
 	for (var i = g.length - 1; i > -1; i--)
@@ -2511,7 +2358,7 @@ document.delItems = function(){
 		p.parentNode.removeChild(p); 
 	}
 };");
-                GTGlobal.BrowserRunScript(@"
+                Global.BrowserRunScript(@"
 document.noImg = function(){ 
 	document.myImgs = document.getElementsByTagName('img');
 	var f = document.lowerBnd;
@@ -2522,37 +2369,27 @@ document.noImg = function(){
 	}
 	setTimeout(document.noImg, 100);
 };");
-                //GTGlobal.BrowserRunScript("document.noImg();");// just turn off loading images in IE settings
-                if (!GTGlobal.BrowserWaitForIdle())
+                if (!Global.BrowserWaitForIdle())
                 {
                     return documents;
                 }
-                //int page = 0;
                 while (true)
                 {
                     if (cancelled)
                     {
                         return documents;
                     }
-                    GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
-                    if (!GTGlobal.BrowserWaitForIdle())
+                    Global.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
+                    if (!Global.BrowserWaitForIdle())
                     {
                         break;
                     }
-                    //page++; 
-                    //if (pageLimit > -1 && page == pageLimit)
-                    //{
-                    //    break;
-                    //}
                     doc = new HtmlDocument();
-                    //WaitForScrollFinished();
-                    documents.Add(GTGlobal.BrowserCurrentHTML);
+                    documents.Add(Global.BrowserCurrentHTML);
                     Thread.Yield();
                     progress(string.Format(progressString, documents.Count), 0);
-                    GTGlobal.BrowserRunScript("document.delItems();");
-                    //GTGlobal.BrowserRunScript("document.getElementsByTagName('ytd-browse')[0].scrollIntoView(false);");
-                    //break;
-                    if (!GTGlobal.BrowserWaitForIdle())
+                    Global.BrowserRunScript("document.delItems();");
+                    if (!Global.BrowserWaitForIdle())
                     {
                         return documents;
                     }
@@ -2582,7 +2419,7 @@ document.noImg = function(){
             try
             {
                 WatiN.Core.Settings.AutoMoveMousePointerToTopLeft = false;
-                GTGlobal.BrowserGoTo(url);
+                Global.BrowserGoTo(url);
                 Thread.Sleep(1000);
                 pages = TubeScroll(ref cancelled, progress, progressString, pageLimit);
                 if (cancelled)
@@ -2607,7 +2444,7 @@ document.noImg = function(){
                     return new List<VideoId>();
                 }
                 Thread.Sleep(500);
-                try { GTGlobal.BrowserGoTo(Constants.blankPage); } catch { }
+                try { Global.BrowserGoTo(Constants.blankPage); } catch { }
                 List<VideoId> linkies = new List<VideoId>();
                 foreach (string page in pages)
                 {

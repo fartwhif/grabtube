@@ -40,9 +40,9 @@ namespace GrabTube.ViewModels
 
         private RelayCommand _ExitCommand; public ICommand ExitCommand { get { if (_ExitCommand == null) { _ExitCommand = new RelayCommand(param => Exit(), param => CanExit); } return _ExitCommand; } }
 
-        private bool CanImportDatabase => !Busy;
+        //private bool CanImportDatabase => !Busy;
 
-        private RelayCommand _ImportDatabaseCommand; public ICommand ImportDatabaseCommand { get { if (_ImportDatabaseCommand == null) { _ImportDatabaseCommand = new RelayCommand(param => ImportDatabase(), param => CanImportDatabase); } return _ImportDatabaseCommand; } }
+        //private RelayCommand _ImportDatabaseCommand; public ICommand ImportDatabaseCommand { get { if (_ImportDatabaseCommand == null) { _ImportDatabaseCommand = new RelayCommand(param => ImportDatabase(), param => CanImportDatabase); } return _ImportDatabaseCommand; } }
 
         //bool CanUpdateData { get { return !Busy; } } RelayCommand _UpdateDataCommand; public ICommand UpdateDataCommand { get { if (_UpdateDataCommand == null) { _UpdateDataCommand = new RelayCommand(param => this.UpdateData(), param => this.CanUpdateData); } return _UpdateDataCommand; } }
         private bool CanExportDatabase => !Busy;
@@ -53,9 +53,9 @@ namespace GrabTube.ViewModels
 
         private RelayCommand _AboutCommand; public ICommand AboutCommand { get { if (_AboutCommand == null) { _AboutCommand = new RelayCommand(param => About(), param => CanAbout); } return _AboutCommand; } }
 
-        private bool Canimpmine => true;
+        //private bool Canimpmine => true;
 
-        private RelayCommand _impmineCommand; public ICommand impmineCommand { get { if (_impmineCommand == null) { _impmineCommand = new RelayCommand(param => Impmine(), param => Canimpmine); } return _impmineCommand; } }
+        //private RelayCommand _impmineCommand; public ICommand impmineCommand { get { if (_impmineCommand == null) { _impmineCommand = new RelayCommand(param => Impmine(), param => Canimpmine); } return _impmineCommand; } }
 
         private bool CanSearch => true;
 

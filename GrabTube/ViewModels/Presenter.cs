@@ -1,6 +1,5 @@
 ﻿using System;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Threading;
@@ -20,7 +19,6 @@ namespace GrabTube.ViewModels
             {
                 return false;
             }
-
             result = disp.Invoke(act, args);
             return true;
         }
@@ -30,7 +28,6 @@ namespace GrabTube.ViewModels
             {
                 return false;
             }
-
             disp.Invoke(act, args);
             return true;
         }
@@ -40,7 +37,6 @@ namespace GrabTube.ViewModels
             {
                 return false;
             }
-
             disp.BeginInvoke(act, args);
             return true;
         }
@@ -49,13 +45,8 @@ namespace GrabTube.ViewModels
         // parameter causes the property name of the caller to be substituted as an argument.
         public void NotifyPropertyChanged([CallerMemberName] string propertyName = "")
         {
-            if (PropertyChanged != null)
-            {
-                PropertyChanged(this, new PropertyChangedEventArgs(propertyName));
-                Debug.WriteLine(propertyName);
-            }
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-
         public event PropertyChangedEventHandler PropertyChanged;
     }
 }

@@ -7,13 +7,13 @@ using static GrabTube.HttpHelper;
 
 namespace GrabTube
 {
-    public sealed class YTEGlobal
+    public sealed class BrowserShell
     {
-        private static readonly Lazy<YTEGlobal> lazy =
-            new Lazy<YTEGlobal>(() => new YTEGlobal());
-        public static YTEGlobal Instance => lazy.Value;
+        private static readonly Lazy<BrowserShell> lazy =
+            new Lazy<BrowserShell>(() => new BrowserShell());
+        public static BrowserShell Instance => lazy.Value;
 
-        private YTEGlobal()
+        private BrowserShell()
         {
         }
         public void FireDownloadException(Exception ex)
@@ -34,27 +34,6 @@ namespace GrabTube
         public event DownloadExceptionDelegate OnDownloadException;
         public event DownloadAttemptInnerDelegate OnDownloadAttemptInner;
         public event DownloadAttemptOuterDelegate OnDownloadAttemptOuter;
-
-        //private YoutubeExplode.YoutubeClient __explodeClient;
-        //private YoutubeExplode.YoutubeClient _explodeClient
-        //{
-        //    get
-        //    {
-        //        HttpClientHandler handler = new HttpClientHandler();
-        //        HttpClient client = new HttpClient(handler);
-        //        client.DefaultRequestHeaders.Add("Cookie", Instance.Cookies);
-        //        if (__explodeClient != null)
-        //        {
-        //            __explodeClient._httpClient = client;
-        //            return __explodeClient;
-        //        }
-        //        else
-        //        {
-        //            return new YoutubeExplode.YoutubeClient(client);
-        //        }
-        //    }
-        //}
-
         private YoutubeClient __explodeClient;
         private YoutubeClient _explodeClient
         {
@@ -75,12 +54,7 @@ namespace GrabTube
             }
         }
         internal static YoutubeClient ExplodeClient => Instance._explodeClient;
-
         public string Cookies { get; set; }
-
-        //private Dictionary<string, Decipherer2.PlayerSource> _PlayerSources = new Dictionary<string, Decipherer2.PlayerSource>();
-        //internal static Dictionary<string, Decipherer2.PlayerSource> PlayerSources { get { return Instance._PlayerSources; } }
-
         public static HttpWebRequest NewWebRequest(string url)
         {
             HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);

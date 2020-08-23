@@ -5,7 +5,7 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
     <UseWPF>true</UseWPF>
 	<UseWindowsForms>true</UseWindowsForms>
-    <ApplicationIcon>Icon1.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\Icons\Icon1.ico</ApplicationIcon>
     <StartupObject>GrabTube.App</StartupObject>
   </PropertyGroup>
 
@@ -101,7 +101,7 @@
     <Content Include="Resources\Icons\Icon1.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <EmbeddedResource Include="grab.db" />
+    <EmbeddedResource Include="Resources\grab.db" />
     <Resource Include="Resources\Images\swirl2.png" />
   </ItemGroup>
 

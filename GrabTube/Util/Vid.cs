@@ -41,7 +41,7 @@ namespace GrabTube
                 {
                     return _FilePath;
                 }
-                return Path.Combine(GTGlobal.Instance.GrabFolder, _FilePath);
+                return Path.Combine(Global.Instance.GrabFolder, _FilePath);
             }
             set
             {
@@ -57,7 +57,7 @@ namespace GrabTube
                 {
                     return _FilePathThumb;
                 }
-                return Path.Combine(GTGlobal.Instance.GrabFolder, _FilePathThumb);
+                return Path.Combine(Global.Instance.GrabFolder, _FilePathThumb);
             }
             set
             {

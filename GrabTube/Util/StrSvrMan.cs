@@ -194,7 +194,7 @@ Content-Length: " + fs.Length.ToString() + @"
         public static StrSvrMan GetSession()
         {
             string x = string.Empty;
-            GTGlobal.Random((rand) =>
+            Global.Random((rand) =>
             {
                 for (int i = 0; i < 25; i++)
                 {
