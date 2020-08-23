@@ -1453,7 +1453,7 @@ After Login is complete close the browser window.    To forego this process and 
             string t = "";
             foreach (char c in name)
             {
-                if (validFileChars.Contains(c))
+                if (Constants.validFileChars.Contains(c))
                 {
                     t += c;
                 }
@@ -1465,7 +1465,6 @@ After Login is complete close the browser window.    To forego this process and 
             t = t.TrimEnd('.');
             return t.Trim();
         }
-        public const string validFileChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ _-[].01234567890";
         public static string MakeValidFileName(Video vid, string url)
         {
             return MakeVideoFileNameSuggestion(vid.Author, vid.Title, GetVideoIdFromUrl(url));

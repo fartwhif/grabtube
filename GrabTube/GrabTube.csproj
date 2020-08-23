@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <Compile Remove="MainWindow.xaml.cs" />
+    <Compile Remove="ViewModels\Util.cs" />
   </ItemGroup>
 
   <ItemGroup>

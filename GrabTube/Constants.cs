@@ -6,6 +6,8 @@ namespace GrabTube
 {
     internal class Constants
     {
+        public const string validFileChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ _-[].01234567890";
+
         public const string protocol = "https";
 
         public const string appName = "GrabTube";

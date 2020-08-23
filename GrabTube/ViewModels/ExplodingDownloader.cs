@@ -13,10 +13,9 @@ namespace GrabTube.ViewModels
     /// <summary>
     /// adapted from YoutubeExplode examples (LGPL)
     /// </summary>
-    public class ExplodingDownloader : ViewModelBase
+    public class ExplodingDownloader
     {
         public readonly YoutubeClient Client;
-
         public bool IsBusy { get; set; } = false;
         public Video Video { get; set; } = null;
         public Channel Channel { get; set; } = null;
@@ -25,7 +24,6 @@ namespace GrabTube.ViewModels
         public IReadOnlyList<AudioOnlyStreamInfo> AudioOnlyStreamInfos { get; set; } = null;
         public IReadOnlyList<VideoOnlyStreamInfo> VideoOnlyStreamInfos { get; set; } = null;
         public IReadOnlyList<ClosedCaptionTrackInfo> ClosedCaptionTrackInfos { get; set; } = null;
-
 
         public ExplodingDownloader(YoutubeClient client)
         {
