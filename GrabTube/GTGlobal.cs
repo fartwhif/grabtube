@@ -98,34 +98,33 @@ namespace GrabTube
             RunBrowserAction(new Action<IE>((ie) =>
             {
                 ie.GoTo(url);
-                //Instance.browser.WaitForComplete();
             }));
             Thread.Sleep(1500);
             return true;
-            //return BrowserWaitForLoad();
         }
 
-        //public static bool BrowserWaitForLoad()
-        //{
-        //    bool x = false;
-        //    RunBrowserAction(new Action<IE>((ie) =>
-        //    {
-        //        try
-        //        {
-        //            string loaded = ie.Eval("(document.readyState === \"complete\");");
-        //            Stopwatch sw = new Stopwatch(); sw.Start();
-        //            while (loaded != "true")
-        //            {
-        //                if (sw.ElapsedMilliseconds > 15000) { x = false; return; } // document isn't loading, internet connection problems?
-        //                Thread.Sleep(500);
-        //                loaded = ie.Eval("(document.readyState === \"complete\");");
-        //            }
-        //            x = true;
-        //        }
-        //        catch (Exception ex) { Debugger.Break(); }
-        //    }));
-        //    return x;
-        //}
+        [Obsolete("no script access in .net core")]
+        public static bool BrowserWaitForLoad()
+        {
+            bool x = false;
+            RunBrowserAction(new Action<IE>((ie) =>
+            {
+                try
+                {
+                    string loaded = ie.Eval("(document.readyState === \"complete\");");
+                    Stopwatch sw = new Stopwatch(); sw.Start();
+                    while (loaded != "true")
+                    {
+                        if (sw.ElapsedMilliseconds > 15000) { x = false; return; }
+                        Thread.Sleep(500);
+                        loaded = ie.Eval("(document.readyState === \"complete\");");
+                    }
+                    x = true;
+                }
+                catch (Exception ex) { Debugger.Break(); }
+            }));
+            return x;
+        }
 
         public static bool BrowserWaitForIdle()
         {
@@ -207,7 +206,6 @@ namespace GrabTube
 
         public static uint BrowserGetPID()
         {
-            //return Instance.IETab.Pid;
             int pid = -1;
             RunBrowserAction((ie) =>
             {
@@ -225,12 +223,10 @@ namespace GrabTube
             });
             return (uint)pid;
         }
-
         public static void BrowserRunScript(string script)
         {
             RunBrowserAction((ie) => { ie.RunScript(script); });
         }
-
         public static void StartBrowser()
         {
             browserReady.Reset();
@@ -247,21 +243,13 @@ namespace GrabTube
                     }
                     catch { }
                 }
-
                 string hint = @"C:\Program Files\Internet Explorer\iexplore.exe";
-
                 if (File.Exists(hint))
                 {
                     string pathvar = Environment.GetEnvironmentVariable("PATH");
                     Environment.SetEnvironmentVariable("PATH", @$"{pathvar};{Path.GetDirectoryName(hint)}");
                 }
-
                 browser = new IE(Constants.browserInProc);
-                //if (!Instance.ShowBrowser)
-                //{
-                //    ShowWindowAsync((int)browser.hWnd, (int)SW.HIDE);
-                //}
-
                 browser.Visible = Instance.ShowBrowser;
                 Instance._browser = browser;
             }));
@@ -270,10 +258,6 @@ namespace GrabTube
 
             RunBrowserAction(new Action<IE>((ie) =>
             {
-                //int param = true ? (int)SW.SHOW : (int)SW.HIDE;
-                //ShowWindowAsync((int)ie.hWnd, param);
-
-
                 ie.RunScript(@$"
 document.tabId1 = function(){{ 
 	document.title = ""{tabId}"";
@@ -282,22 +266,12 @@ document.tabId2 = function(){{
     setTimeout(document.tabId1, 100);
 }};");
                 ie.RunScript("document.tabId2();");
-
-
-                //Thread.Yield();
                 Instance._IETab = ProcessFinder.GetInternetExplorerWorkerInstancePID(ie, tabId);
                 if (Instance._IETab != null)
                 {
                     Instance._IETab.Process = Process.GetProcessById((int)Instance._IETab.Pid);
                 }
             }));
-
-            //if (!loaded)
-            //{
-            //    throw new Exception("Failed to initialize internet explorer.");
-            //}
-
-
             if (Instance._IETab == null)
             {
                 throw new Exception("Failed to find PID of Internet Explorer worker process.");
@@ -306,7 +280,6 @@ document.tabId2 = function(){{
         }
 
         private readonly Random _rand = null;
-        //private static Random rand { get { return Instance._rand; } }
         public static void Random(Action<Random> randomAction)
         {
             lock (Instance._rand)
@@ -328,28 +301,6 @@ document.tabId2 = function(){{
                 return p.TotalProcessorTime;
             }
         }
-
-        //private Process _ieproc = null;
-        //public static Process ieproc
-        //{
-        //    get => Instance._ieproc;
-        //    set => Instance._ieproc = value;
-        //}
-
-        //private PerformanceCounter _performance_cpu = null;
-        //public static PerformanceCounter performance_cpu
-        //{
-        //    get => Instance._performance_cpu;
-        //    set => Instance._performance_cpu = value;
-        //}
-
-        //private PerformanceCounter _performance_ram = null;
-        //public static PerformanceCounter performance_ram
-        //{
-        //    get => Instance._performance_ram;
-        //    set => Instance._performance_ram = value;
-        //}
-
         public static readonly ManualResetEvent browserReady = new ManualResetEvent(false);
 
         public static void BrowserSetShowBrowser(bool show)
@@ -361,7 +312,6 @@ document.tabId2 = function(){{
                 {
                     int param = show ? (int)SW.SHOW : (int)SW.HIDE;
                     ShowWindowAsync((int)Instance._browser.hWnd, param);
-                    //Instance.browser.Visible = show;
                 }));
             }
         }

@@ -1,4 +1,5 @@
-﻿using GrabTube.ViewModels;
+﻿using GrabTube.Model;
+using GrabTube.ViewModels;
 using HttpMachine;
 using System;
 using System.Collections.Generic;
@@ -24,7 +25,7 @@ namespace GrabTube
         }
 
         private SocketServer server = null;
-        private YoutubePlaylist pl = null;
+        private Playlist pl = null;
         private static Dictionary<string, string> GetCookies(Server.SocketServer.HttpRequest req)
         {
             if (req.Headers.ContainsKey("Cookie"))
@@ -36,7 +37,7 @@ namespace GrabTube
             }
             return new Dictionary<string, string>();
         }
-        public void Listen(Options Settings, YoutubePlaylist pl)
+        public void Listen(Options Settings, Playlist pl)
         {
             StrSvrMan.Shutdown = false;
             this.pl = pl;

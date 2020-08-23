@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using GrabTube.Model;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -26,7 +27,7 @@ namespace GrabTube
             }
             return x;
         }
-        public YoutubePlaylist pl = null;
+        public Playlist pl = null;
         private readonly List<string> WatchedExternalIds = new List<string>();
         public void HandleRequest(Server.SocketServer.HttpRequest req, Tuple<string, string>[] additionalHeadersToSet = null)
         {

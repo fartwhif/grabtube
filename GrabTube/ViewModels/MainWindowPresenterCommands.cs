@@ -75,7 +75,7 @@ namespace GrabTube.ViewModels
 
         private bool CanCheckForMissingOrDamagedVideos => !Busy;
 
-        private RelayCommand _CheckForMissingOrDamagedVideosCommand; public ICommand CheckForMissingOrDamagedVideosCommand { get { if (_CheckForMissingOrDamagedVideosCommand == null) { _CheckForMissingOrDamagedVideosCommand = new RelayCommand(param => CheckForMissingOrDamagedVideos(), param => CanCheckForMissingOrDamagedVideos); } return _CheckForMissingOrDamagedVideosCommand; } }
+        //private RelayCommand _CheckForMissingOrDamagedVideosCommand; public ICommand CheckForMissingOrDamagedVideosCommand { get { if (_CheckForMissingOrDamagedVideosCommand == null) { _CheckForMissingOrDamagedVideosCommand = new RelayCommand(param => CheckForMissingOrDamagedVideos(), param => CanCheckForMissingOrDamagedVideos); } return _CheckForMissingOrDamagedVideosCommand; } }
         //bool CanGetMissingMetadata { get { return !Busy; } } RelayCommand _GetMissingMetadataCommand; public ICommand GetMissingMetadataCommand { get { if (_GetMissingMetadataCommand == null) { _GetMissingMetadataCommand = new RelayCommand(param => this.GetMissingMetadata(), param => this.CanGetMissingMetadata); } return _GetMissingMetadataCommand; } }
     }
 }

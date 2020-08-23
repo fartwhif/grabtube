@@ -1,4 +1,5 @@
-﻿using GrabTube.Views;
+﻿using GrabTube.Model;
+using GrabTube.Views;
 using HTMLConverter;
 using SafeConfig;
 using System;
@@ -42,7 +43,7 @@ namespace GrabTube.ViewModels
 
             this.win.Loaded += win_Loaded;
             this.win.Closing += win_Closing;
-            Lists = new ObservableCollection<YoutubePlaylist>();
+            Lists = new ObservableCollection<Playlist>();
 
             GTGlobal.Instance.MainWindowDispatcher = Dispatcher.CurrentDispatcher;
             GTGlobal.Instance.MainWin = win;
@@ -102,7 +103,7 @@ namespace GrabTube.ViewModels
             }
             
 
-            List<YoutubePlaylist> Lishts = GetLists(db);
+            List<Playlist> Lishts = GetLists(db);
             //Lists.Clear();
             //Lishts.ForEach(k => Lists.Add(k));
             GTGlobal.Instance.GrabFolder = GrabFolder;
@@ -159,7 +160,7 @@ namespace GrabTube.ViewModels
                 .GroupBy(k => k.Id)
                 .Select(g => g.First())
                 .ToList();
-            YoutubePlaylist pl = new YoutubePlaylist() { Name = "Search Results" };
+            Playlist pl = new Playlist() { Name = "Search Results" };
             pl.Videos = SearchResults;
             pl.NumVideos = pl.Videos.Count;
             SetSelectedPlaylist(pl);
@@ -318,7 +319,7 @@ namespace GrabTube.ViewModels
                 return;
             }
 
-            YoutubePlaylist pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "single grabs", Type = (int)PlaylistType.Normal });
+            Playlist pl = EnsureList(new Playlist() { Grab = false, Name = "single grabs", Type = (int)PlaylistType.Normal });
             Func<string, double, bool> progress = (t, d) => { return UpdateProgress(null, pl, t, d); };
             Vid v = Support.GetExistingData(Support.GetVideoUrlFromId(url), db);
             if (!string.IsNullOrWhiteSpace(v.Url))
@@ -597,9 +598,9 @@ namespace GrabTube.ViewModels
                 MessageBox.Show(ex.Message);
             }
         }
-        private YoutubePlaylist EnsureList(YoutubePlaylist template)
+        private Playlist EnsureList(Playlist template)
         {
-            YoutubePlaylist pl = Lists.Where(k => k.Type == template.Type && k.Name == template.Name).FirstOrDefault();
+            Playlist pl = Lists.Where(k => k.Type == template.Type && k.Name == template.Name).FirstOrDefault();
             //var lists = GetLists(db, " where type=" + template.Type + " and name='" + template.Name + "'");
             if (pl == null)
             {
@@ -660,9 +661,9 @@ After Login is complete close the browser window.    To forego this process and 
 
             }
         }
-        public YoutubePlaylist UpdateList(YoutubePlaylist lis = null)
+        internal Playlist UpdateList(Playlist lis = null)
         {
-            YoutubePlaylist t = null;
+            Playlist t = null;
             if (lis != null)
             {
                 t = lis;
@@ -687,7 +688,7 @@ After Login is complete close the browser window.    To forego this process and 
                     return null;
                 }
 
-                t = new YoutubePlaylist() { Url = siw.ViewModel.Data.Input, Grab = true };
+                t = new Playlist() { Url = siw.ViewModel.Data.Input, Grab = true };
             }
             int id = t.Id;
             string sql = string.Empty;
@@ -714,15 +715,15 @@ After Login is complete close the browser window.    To forego this process and 
             NotifyPropertyChanged("Lists");
             return t;
         }
-        private delegate void SyncListsDelegate(List<YoutubePlaylist> addMany, YoutubePlaylist addSingle, List<YoutubePlaylist> removeMany, YoutubePlaylist removeSingle);
-        private void SyncLists(List<YoutubePlaylist> addMany, YoutubePlaylist addSingle, List<YoutubePlaylist> removeMany, YoutubePlaylist removeSingle)
+        private delegate void SyncListsDelegate(List<Playlist> addMany, Playlist addSingle, List<Playlist> removeMany, Playlist removeSingle);
+        private void SyncLists(List<Playlist> addMany, Playlist addSingle, List<Playlist> removeMany, Playlist removeSingle)
         {
             if (InvokeIfNecessary(new SyncListsDelegate(SyncLists), addMany, addSingle, removeMany, removeSingle))
             {
                 return;
             }
 
-            List<YoutubePlaylist> add = new List<YoutubePlaylist>();
+            List<Playlist> add = new List<Playlist>();
             if (addMany != null)
             {
                 add.AddRange(addMany);
@@ -733,7 +734,7 @@ After Login is complete close the browser window.    To forego this process and 
                 add.Add(addSingle);
             }
 
-            List<YoutubePlaylist> remove = new List<YoutubePlaylist>();
+            List<Playlist> remove = new List<Playlist>();
             if (removeMany != null)
             {
                 remove.AddRange(removeMany);
@@ -752,7 +753,7 @@ After Login is complete close the browser window.    To forego this process and 
             }
 
             IEnumerable<int> removeIds = remove.Select(k => k.Id);
-            List<YoutubePlaylist> toRemove = Lists.Where(k => removeIds.Contains(k.Id)).ToList();
+            List<Playlist> toRemove = Lists.Where(k => removeIds.Contains(k.Id)).ToList();
             toRemove.ForEach(k => Lists.Remove(k));
             if (toRemove.Count > 0)
             {
@@ -784,10 +785,10 @@ After Login is complete close the browser window.    To forego this process and 
             }
         }
         private readonly object updateListSync = new object();
-        public ObservableCollection<YoutubePlaylist> Lists { get; set; }
-        private YoutubePlaylist GetList(string listUrl)
+        internal ObservableCollection<Playlist> Lists { get; set; }
+        private Playlist GetList(string listUrl)
         {
-            List<YoutubePlaylist> lists = GetLists(db, string.Format(" where url like '%{0}%'", listUrl));
+            List<Playlist> lists = GetLists(db, string.Format(" where url like '%{0}%'", listUrl));
             if (lists.Count > 0)
             {
                 return lists[0];
@@ -795,24 +796,24 @@ After Login is complete close the browser window.    To forego this process and 
 
             return null;
         }
-        private YoutubePlaylist BuildList(YoutubePlaylist pl)
+        private Playlist BuildList(Playlist pl)
         {
             List<PlaylistVidLookup> lookups = Support.GetPlaylistVidLookups(db, " where list_id = " + pl.Id);
-            List<YoutubePlaylist> _pl = GetLists(db, " where id=" + pl.Id);
+            List<Playlist> _pl = GetLists(db, " where id=" + pl.Id);
             _pl[0].Videos = Support.GetVideos(db, " where list_id in (" + lookups.Select(k => k.Id.ToString()).Aggregate((r, g) => r + "," + g) + ")");
             return _pl[0];
         }
-        private List<YoutubePlaylist> GetLists(SQLiteConnection db, string where = "")
+        private List<Playlist> GetLists(SQLiteConnection db, string where = "")
         {
             List<PlaylistVidLookup> lookups = Support.GetPlaylistVidLookups(db);
             List<Vid> vids = Support.GetVideos(db);
-            List<YoutubePlaylist> Lists = new List<YoutubePlaylist>();
+            List<Playlist> Lists = new List<Playlist>();
             string sql = string.Format("select * from list " + where);
             SQLiteCommand command = new SQLiteCommand(sql, db);
             SQLiteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
-                YoutubePlaylist list = new YoutubePlaylist
+                Playlist list = new Playlist
                 {
                     Id = reader.SafeGetInt("id"),
                     Url = reader.SafeGetString("url"),
@@ -837,7 +838,7 @@ After Login is complete close the browser window.    To forego this process and 
                 return;
             }
 
-            YoutubePlaylist item = (YoutubePlaylist)objItem;
+            Playlist item = (Playlist)objItem;
             if (MessageBox.Show(win, $"Are you sure you want to delete the playlist \"{item.Name}\"", "WARNING", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             {
                 string sql = string.Format("delete from list where id = {0}", item.Id);
@@ -847,19 +848,19 @@ After Login is complete close the browser window.    To forego this process and 
                 NotifyPropertyChanged("Lists");
             }
         }
-        private List<YoutubePlaylist> FindPlaylists()
+        private List<Playlist> FindPlaylists()
         {
             Busy = true;
             cancelled = false;
-            List<YoutubePlaylist> result = new List<YoutubePlaylist>();
-            List<YoutubePlaylist> foundPlaylists = null;
+            List<Playlist> result = new List<Playlist>();
+            List<Playlist> foundPlaylists = null;
             if (Support.GetPlaylists2(ref foundPlaylists) == Support.GetLibraryUrlResult.FoundLink)
             {
-                List<YoutubePlaylist> mainplaylists = Lists.Where(k => k.Type == PlaylistType.Normal).ToList();
-                List<YoutubePlaylist> addThese = new List<YoutubePlaylist>();
-                foreach (YoutubePlaylist foundPl in foundPlaylists)
+                List<Playlist> mainplaylists = Lists.Where(k => k.Type == PlaylistType.Normal).ToList();
+                List<Playlist> addThese = new List<Playlist>();
+                foreach (Playlist foundPl in foundPlaylists)
                 {
-                    YoutubePlaylist npl = mainplaylists.FirstOrDefault(k => k.Url.Contains(foundPl.Url));
+                    Playlist npl = mainplaylists.FirstOrDefault(k => k.Url.Contains(foundPl.Url));
                     if (npl != null)
                     {
                         npl.Name = foundPl.Name;
@@ -881,12 +882,12 @@ After Login is complete close the browser window.    To forego this process and 
         {
             new Thread(() =>
             {
-                List<YoutubePlaylist> found = FindPlaylists();
+                List<Playlist> found = FindPlaylists();
                 if (found != null)
                 {
                     found.Where(k => !Lists.Any(r => r.Url == k.Url)).ToList().ForEach(k =>
                     {
-                        YoutubePlaylist oldList = GetList(k.Url);
+                        Playlist oldList = GetList(k.Url);
                         if (oldList != null)
                         {
                             k.Id = oldList.Id;
@@ -895,17 +896,17 @@ After Login is complete close the browser window.    To forego this process and 
                     });
                     if (!Lists.Any(k => k.Url == Constants.urlHistory))
                     {
-                        UpdateList(new YoutubePlaylist() { Name = "History", Url = Constants.urlHistory, Grab = false, Videos = new List<Vid>() });
+                        UpdateList(new Playlist() { Name = "History", Url = Constants.urlHistory, Grab = false, Videos = new List<Vid>() });
                     }
 
                     if (!Lists.Any(k => k.Url == Constants.urlWatchLater))
                     {
-                        UpdateList(new YoutubePlaylist() { Name = "Watch later", Url = Constants.urlWatchLater, Grab = true, Videos = new List<Vid>() });
+                        UpdateList(new Playlist() { Name = "Watch later", Url = Constants.urlWatchLater, Grab = true, Videos = new List<Vid>() });
                     }
 
                     if (!Lists.Any(k => k.Url == Constants.urlLikedList))
                     {
-                        UpdateList(new YoutubePlaylist() { Name = "Liked Videos", Url = Constants.urlLikedList, Grab = false, Videos = new List<Vid>() });
+                        UpdateList(new Playlist() { Name = "Liked Videos", Url = Constants.urlLikedList, Grab = false, Videos = new List<Vid>() });
                     }
                 }
             }
@@ -920,14 +921,14 @@ After Login is complete close the browser window.    To forego this process and 
                 return;
             } (new Thread(() => { Grab(); }) { ApartmentState = ApartmentState.STA }).Start();
         }
-        private delegate bool BoolVidYoutubePlaylistStringDoubleDelegate(Vid vid, YoutubePlaylist pl, string m, double k);
-        private delegate void voidBoolYoutubePlaylistVidDelegate(bool r, YoutubePlaylist list, Vid vid);
+        private delegate bool BoolVidYoutubePlaylistStringDoubleDelegate(Vid vid, Playlist pl, string m, double k);
+        private delegate void voidBoolYoutubePlaylistVidDelegate(bool r, Playlist list, Vid vid);
         private void About()
         {
             AboutWindow aw = new AboutWindow();
             aw.Show(win);
         }
-        private void RefreshLists(bool getLists = false, YoutubePlaylist list = null, Vid vid = null)
+        private void RefreshLists(bool getLists = false, Playlist list = null, Vid vid = null)
         {
             try
             {
@@ -1059,14 +1060,14 @@ After Login is complete close the browser window.    To forego this process and 
         private class Update
         {
             public Vid vid;
-            public YoutubePlaylist pl;
+            public Playlist pl;
             public string blurb;
             public double d;
         }
         private readonly ConcurrentStack<Update> updates = new ConcurrentStack<Update>();
         private DateTime latestUpdate = DateTime.MinValue;
         private Timer updateTimer = null;
-        private bool UpdateProgress(Vid vid, YoutubePlaylist pl, string blurb, double d)
+        private bool UpdateProgress(Vid vid, Playlist pl, string blurb, double d)
         {
             //object res = false;
             //if (InvokeIfNecessaryWithRes(new BoolVidYoutubePlaylistStringDoubleDelegate(UpdateProgress), ref res, vid, pl, blurb, d)) return (bool)res;
@@ -1095,12 +1096,12 @@ After Login is complete close the browser window.    To forego this process and 
             cancelled = false;
             try
             {
-                List<YoutubePlaylist> listsGrab = new List<YoutubePlaylist>();
+                List<Playlist> listsGrab = new List<Playlist>();
                 listsGrab.AddRange(Lists.Where(k => k.Name != "Liked videos" && k.Name != "History" && !k.Url.EndsWith("/playlists")).ToList());
                 listsGrab = listsGrab.OrderBy(k => k.NumVideos).ToList();
                 listsGrab.AddRange(Lists.Where(k => k.Name == "Liked videos" || k.Name == "History").ToList());
                 listsGrab = listsGrab.Where(k => k.Grab && k.Type == PlaylistType.Normal).ToList();
-                foreach (YoutubePlaylist pl in listsGrab)
+                foreach (Playlist pl in listsGrab)
                 {
                     if (cancelled) { pl.Status = string.Empty; Busy = false; return; }
                     GrabList(pl);
@@ -1125,7 +1126,7 @@ After Login is complete close the browser window.    To forego this process and 
 
         private List<string> fileCache = new List<string>();
 
-        private async Task GrabList(YoutubePlaylist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true, ConfirmGetVid shouldGet = null)
+        private async Task GrabList(Playlist pl, int pageLimit = -1, GotVid gotVid = null, bool checkForLocalFile = true, ConfirmGetVid shouldGet = null)
         {
 
             Func<string, double, bool> progress2 = (t, d) => { return UpdateProgress(null, pl, t, d); };
@@ -1356,69 +1357,6 @@ After Login is complete close the browser window.    To forego this process and 
         {
             (new Thread((r) => { FeedWatch(); }) { ApartmentState = ApartmentState.STA, Priority = ThreadPriority.BelowNormal }).Start();
         }
-        private class Player : IDisposable
-        {
-            public Process PlayerProcess = null;
-            public void Play(Vid vid, Options options)
-            {
-                Stop();
-                PlayerProcess = Support.playMedia(vid.FilePath, options);
-                CurrentlyPlaying = vid;
-                PlayTimer.Restart();
-            }
-            public bool Playing
-            {
-                get
-                {
-                    if (PlayerProcess != null)
-                    {
-                        return !PlayerProcess.HasExited;
-                    }
-
-                    Process[] pname = Process.GetProcessesByName("mpc-hc64");
-                    Process[] pname2 = Process.GetProcessesByName("mpc-hc64_nvo");
-                    Process[] pname3 = Process.GetProcessesByName("mpc-hc");
-                    Process[] pname4 = Process.GetProcessesByName("mpc-hc_nvo");
-                    if (pname.Length == 0 && pname2.Length == 0 && pname3.Length == 0 && pname4.Length == 0)
-                    {
-                        return false;
-                    }
-
-                    return true;
-                }
-            }
-            public void Stop()
-            {
-                PlayTimer.Stop();
-                if (PlayerProcess != null)
-                {
-                    if (Playing)
-                    {
-                        try { PlayerProcess.Kill(); }
-                        catch (Exception) { }
-                    }
-                }
-            }
-            public TimeSpan Remaining
-            {
-                get
-                {
-                    if (!Playing)
-                    {
-                        return TimeSpan.Zero;
-                    }
-
-                    return CurrentlyPlaying.LengthTS - PlayTimer.Elapsed;
-                }
-            }
-            public Stopwatch PlayTimer = new Stopwatch();
-            public Vid CurrentlyPlaying = null;
-            public void Dispose()
-            {
-                //Stop();
-            }
-        }
-
         private void FeedWatchServerStart()
         {
             (new Thread((r) => { FeedWatchServer(); }) { ApartmentState = ApartmentState.STA, Priority = ThreadPriority.BelowNormal }).Start();
@@ -1427,7 +1365,7 @@ After Login is complete close the browser window.    To forego this process and 
         {
             Busy = true;
             cancelled = false;
-            YoutubePlaylist pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "subscriptions", Type = PlaylistType.Subscriptions, Url = Constants.subscriptionsUrl });
+            Playlist pl = EnsureList(new Playlist() { Grab = false, Name = "subscriptions", Type = PlaylistType.Subscriptions, Url = Constants.subscriptionsUrl });
             using (IE ie = new IE(Constants.showBrowser))
             {
                 ie.Visible = false;
@@ -1513,7 +1451,7 @@ After Login is complete close the browser window.    To forego this process and 
             }
             Busy = true;
             cancelled = false;
-            YoutubePlaylist pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "subscriptions", Type = PlaylistType.Subscriptions, Url = Constants.subscriptionsUrl });
+            Playlist pl = EnsureList(new Playlist() { Grab = false, Name = "subscriptions", Type = PlaylistType.Subscriptions, Url = Constants.subscriptionsUrl });
             using (IE ie = new IE(Constants.showBrowser))
             {
                 ie.Visible = false;
@@ -1674,19 +1612,19 @@ After Login is complete close the browser window.    To forego this process and 
                 MessageBox.Show(ex.Message);
             }
         }
-        public void SetSelectedPlaylist(YoutubePlaylist pl)
+        internal void SetSelectedPlaylist(Playlist pl)
         {
             _SelectedPlaylist = pl;
             NotifyPropertyChanged("SelectedPlaylist");
         }
-        private YoutubePlaylist _SelectedPlaylist = null;
-        public YoutubePlaylist SelectedPlaylist => _SelectedPlaylist;
-        public void SetSelectedVideo(Vid v)
+        private Playlist _SelectedPlaylist = null;
+        public Playlist SelectedPlaylist => _SelectedPlaylist;
+        internal void SetSelectedVideo(Vid v)
         {
-            _SelectedVideo = v;
-            if (_SelectedVideo != null && !string.IsNullOrWhiteSpace(_SelectedVideo.Description))
+            SelectedVideo = v;
+            if (SelectedVideo != null && !string.IsNullOrWhiteSpace(SelectedVideo.Description))
             {
-                string ht = _SelectedVideo.Description;
+                string ht = SelectedVideo.Description;
                 ////slimy fix to some of the encoding damage
                 //ht = ht.Replace("â€™", "'");
                 //ht = ht.Replace("â€œ", "&quot;");
@@ -1721,17 +1659,12 @@ After Login is complete close the browser window.    To forego this process and 
                         Paragraph p = new Paragraph(new Run(ht));
                     }
                 }
-                //if (win.fdrDescription.Document != null)
-                //{
-                //    win.fdrDescription.Document.
-                //}
                 win.fdrDescription.Document = doc;
             }
             else
             {
                 win.fdrDescription.Document = null;
             }
-
             NotifyPropertyChanged("SelectedVideo");
         }
         private void SubscribeToAllHyperlinks(FlowDocument flowDocument)
@@ -1755,9 +1688,9 @@ After Login is complete close the browser window.    To forego this process and 
             Process.Start(new ProcessStartInfo(url));
             e.Handled = true;
         }
-        private Vid _SelectedVideo = null;
-        public Vid SelectedVideo => _SelectedVideo;
-        public void ShareVideo(Vid vid)
+
+        public Vid SelectedVideo { get; set; } = null;
+        internal void ShareVideo(Vid vid)
         {
             try
             {
@@ -1808,6 +1741,7 @@ After Login is complete close the browser window.    To forego this process and 
             }
             public Type Kind { get; set; }
         }
+        [Obsolete]
         private void CheckForMissingOrDamagedVideos()
         {
             if (ask("EXPERIMENTAL!!!", "EXPERIMENTAL!!!") != MessageBoxResult.OK)
@@ -1829,11 +1763,12 @@ After Login is complete close the browser window.    To forego this process and 
             return func();
         }
 
+        [Obsolete]
         private async Task CheckForMissingOrDamagedVideos2Async()
         {
             Busy = true;
             cancelled = false;
-            YoutubePlaylist pl = EnsureList(new YoutubePlaylist() { Grab = false, Name = "regrabbed", Type = (int)PlaylistType.Normal });
+            Playlist pl = EnsureList(new Playlist() { Grab = false, Name = "regrabbed", Type = (int)PlaylistType.Normal });
             Func<string, double, bool> progress = (t, d) => { return UpdateProgress(null, pl, t, d); };
             BlockingCollection<DamagedOrMissingVideo> damages = new BlockingCollection<DamagedOrMissingVideo>();
             CancellationTokenSource cts = new CancellationTokenSource();
@@ -1848,18 +1783,18 @@ After Login is complete close the browser window.    To forego this process and 
 
                 /*await */
                 Task.Factory.StartNew(() =>
-       {
-           void CancelFunction(object sender, PropertyChangedEventArgs e)
-           {
-               if (e.PropertyName == "cancelled" && cancelled) { cts.Cancel(); }
-           }
-           PropertyChanged += CancelFunction;
-           while (Busy)
-           {
-               Thread.Sleep(100);
-           }
-           PropertyChanged -= CancelFunction;
-       });
+                {
+                    void CancelFunction(object sender, PropertyChangedEventArgs e)
+                    {
+                        if (e.PropertyName == "cancelled" && cancelled) { cts.Cancel(); }
+                    }
+                    PropertyChanged += CancelFunction;
+                    while (Busy)
+                    {
+                        Thread.Sleep(100);
+                    }
+                    PropertyChanged -= CancelFunction;
+                });
 
                 Parallel.ForEach(vids, po, (vid2) =>
                  {
@@ -1998,6 +1933,5 @@ After Login is complete close the browser window.    To forego this process and 
             pl.Status = string.Empty;
             RefreshLists(true);
         }
-
     }
 }

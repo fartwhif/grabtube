@@ -1,4 +1,5 @@
-﻿using GrabTube.ViewModels;
+﻿using GrabTube.Model;
+using GrabTube.ViewModels;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -41,7 +42,7 @@ namespace GrabTube.Views
             System.Collections.IList t = e.AddedItems;
             if (t.Count > 0)
             {
-                ViewModel.SetSelectedPlaylist((YoutubePlaylist)t[0]);
+                ViewModel.SetSelectedPlaylist((Playlist)t[0]);
             }
             else
             {
@@ -70,7 +71,7 @@ namespace GrabTube.Views
 
         private void CheckBox_Checked(object sender, RoutedEventArgs e)
         {
-            YoutubePlaylist pl = (YoutubePlaylist)((FrameworkElement)sender).Tag;
+            Playlist pl = (Playlist)((FrameworkElement)sender).Tag;
             ViewModel.UpdateList(pl);
         }
 
