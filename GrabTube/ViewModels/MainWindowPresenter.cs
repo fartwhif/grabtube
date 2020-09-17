@@ -43,11 +43,40 @@ namespace GrabTube.ViewModels
             : base(win)
         {
             this.win = win;
-            cfg = new ConfigManager()
-                .WithCurrentUserScope()
-                .WithEntropy(Entropy)
-                .AtFolder(Path_data)
-                .Load();
+            bool catfail = false;
+            try
+            {
+                cfg = new ConfigManager()
+                    .WithCurrentUserScope()
+                    .WithEntropy(Entropy)
+                    .AtFolder(Path_data)
+                    .Load();
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    var b = Path.Combine(Path_data, "settings.saveconfig");
+                    if (File.Exists(b))
+                    {
+                        File.Delete(b);
+                        cfg = new ConfigManager()
+                            .WithCurrentUserScope()
+                            .WithEntropy(Entropy)
+                            .AtFolder(Path_data)
+                            .Load();
+                    }
+                }
+                catch (Exception ex2)
+                {
+                    catfail = true;
+                }
+            }
+            if (catfail)
+            {
+                Exit();
+                return;
+            }
             this.win.Loaded += Win_Loaded;
             this.win.Closing += Win_Closing;
             Lists = new ObservableCollection<Playlist>();
@@ -218,7 +247,7 @@ namespace GrabTube.ViewModels
         private void StartNewDb()
         {
             Assembly assembly = Assembly.GetExecutingAssembly();
-            string resourceName = "GrabTube.grab.db";
+            string resourceName = "GrabTube.Resources.grab.db";
             byte[] dbTemplate = null;
             using (Stream stream = assembly.GetManifestResourceStream(resourceName))
             {
