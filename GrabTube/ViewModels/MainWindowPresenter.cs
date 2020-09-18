@@ -1389,15 +1389,16 @@ After Login is complete close the browser window.    To forego this process and 
                 { VideoId = match2.Groups[1].Value; return true; }
                 else
                 {
-                    Match match3 = Regex.Match(link2, "/([a-zA-Z0-9-_]+)$");
-                    if (match3.Success)
-                    { VideoId = match3.Groups[1].Value; return true; }
-                    else
-                    {
-                        return false;
-                    }
+                    //Match match3 = Regex.Match(link2, "/([a-zA-Z0-9-_]+)$");
+                    //if (match3.Success)
+                    //{ VideoId = match3.Groups[1].Value; return true; }
+                    //else
+                    //{
+                    //    return false;
+                    //}
                 }
             }
+            return false;
         }
         public static bool DownloadFileFromURL(string filePath, string url)
         {
@@ -1788,7 +1789,10 @@ After Login is complete close the browser window.    To forego this process and 
                     }
                 }
             }
-            FFMPEG(string.Format("-y -i \"{0}\" -vcodec copy -an \"{1}\"", fpVidSrc, vidExtr), (t, g) => { return progress("Extracting video: " + t, g); });
+            if (!FFMPEG(string.Format("-y -i \"{0}\" -vcodec copy -an \"{1}\"", fpVidSrc, vidExtr), (t, g) => { return progress("Extracting video: " + t, g); }))
+            {
+                throw new Exception("FFMPEG process failed.");
+            }
             if (!File.Exists(vidExtr))
             {
                 results.Success = false;
@@ -1798,7 +1802,10 @@ After Login is complete close the browser window.    To forego this process and 
             if (strat.Count > 1)
             {
                 audExtr = basePth + "extractedAud" + AudioExtension(srcAudTyp);
-                FFMPEG(string.Format("-y -i \"{0}\" -vn -acodec copy \"{1}\"", fpAudSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); });
+                if (!FFMPEG(string.Format("-y -i \"{0}\" -vn -acodec copy \"{1}\"", fpAudSrc, audExtr), (t, g) => { return progress("Extracting audio: " + t, g); }))
+                {
+                    throw new Exception("FFMPEG process failed.");
+                }
                 if (!File.Exists(audExtr))
                 {
                     results.Success = false;
@@ -1809,7 +1816,10 @@ After Login is complete close the browser window.    To forego this process and 
                 {
                     if (!rAudCvtFromAAC)
                     {
-                        FFMPEG(string.Format("-y -i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); });
+                        if (!FFMPEG(string.Format("-y -i \"{0}\" -vn -c:a aac -strict experimental \"{1}\"", audExtr, audCvt), (t, g) => { return progress("Converting audio: " + t, g); }))
+                        {
+                            throw new Exception("FFMPEG process failed.");
+                        }
                         if (!File.Exists(audCvt))
                         {
                             results.Success = false;
@@ -1835,7 +1845,10 @@ After Login is complete close the browser window.    To forego this process and 
                 }
             }
             // finally, combine the streams
-            FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy {audioCodec} \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
+            if (!FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy {audioCodec} \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); }))
+            {
+                throw new Exception("FFMPEG process failed.");
+            }
             //FFMPEG(string.Format($"-y -i \"{rm.FinalVideo}\" -i \"{rm.FinalAudio}\"{movflags}{capIncl} -c:v copy -c:a copy -bsf:a aac_adtstoasc -strict experimental \"{comb}\""), (t, g) => { return progress("Combining video and audio: " + t, g); });
             if (!File.Exists(comb))
             {
@@ -1925,19 +1938,29 @@ After Login is complete close the browser window.    To forego this process and 
             progress(string.Format("{0} {1}", fileName, args), 100);
             return outputStringBuilder.ToString();
         }
-        public static void FFMPEG(string args, Func<string, double, bool> progress)
+        public static bool FFMPEG(string args, Func<string, double, bool> progress)
         {
-            Process process = new Process();
-            process.StartInfo.WorkingDirectory = Path.Combine(Environment.CurrentDirectory, "ffmpeg");
-            process.StartInfo.FileName = "ffmpeg.exe";
-            process.StartInfo.Arguments = args;
-            progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 0);
-            process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
-            process.StartInfo.CreateNoWindow = true;
-            process.Start();
-            process.PriorityClass = ProcessPriorityClass.BelowNormal;
-            process.WaitForExit();// Waits here for the process to exit.
-            progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 100);
+            try
+            {
+                Process process = new Process();
+                process.StartInfo.WorkingDirectory = Path.Combine(Environment.CurrentDirectory, "ffmpeg");
+                process.StartInfo.FileName = "ffmpeg.exe";
+                process.StartInfo.Arguments = args;
+                progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 0);
+                process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
+                process.StartInfo.CreateNoWindow = true;
+                process.StartInfo.UseShellExecute = false;
+                process.Start();
+                Thread.Sleep(1000);
+                process.PriorityClass = ProcessPriorityClass.BelowNormal;
+                process.WaitForExit();// Waits here for the process to exit.
+                progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 100);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            return true;
         }
         public static void VidTranscodeLow(string inf, string ouf, Func<string, double, bool> progress)
         {
@@ -2493,6 +2516,7 @@ document.noImg = function(){
                             try
                             {
                                 VideoId vidid = new VideoId() { url = vid };
+                                linkies.Add(vidid);
                                 //grab exactly when it was posted, more recent = higher rez
                                 string txt = link.InnerHtml;
                                 if (!string.IsNullOrWhiteSpace(txt))
@@ -2504,12 +2528,10 @@ document.noImg = function(){
                                         string number = mat.Groups[1].Value;
                                         string unit = mat.Groups[2].Value;
                                         vidid.UploadedTimeOffset = ParseFancyTime(number, unit);
-                                        linkies.Add(vidid);
                                     }
                                     else if (mat2.Success)
                                     {
                                         vidid.UploadedTimeOffset = TimeSpan.Zero;
-                                        linkies.Add(vidid);
                                     }
                                 }
                             }
@@ -2517,7 +2539,7 @@ document.noImg = function(){
                         }
                     }
                 }
-                progress("getting videos", 100);
+                //progress("getting videos", 100);
                 return linkies.GroupBy(k => k.url).Select(g => g.First()).ToList();
             }
             catch (Exception ex)

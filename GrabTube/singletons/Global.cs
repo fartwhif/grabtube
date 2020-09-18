@@ -84,6 +84,7 @@ namespace GrabTube
         private readonly ConcurrentQueue<BrowserAction> BrowserQueue;
         public static bool BrowserGoTo(string url)
         {
+            // To-Do: detect and handle IE "first time setup"
             RunBrowserAction(new Action<IE>((ie) =>
             {
                 ie.GoTo(url);
