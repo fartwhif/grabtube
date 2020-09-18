@@ -1938,21 +1938,26 @@ After Login is complete close the browser window.    To forego this process and 
             progress(string.Format("{0} {1}", fileName, args), 100);
             return outputStringBuilder.ToString();
         }
+        public static string DirPathFfmpeg()
+        {
+            return Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().GetName().CodeBase), "ffmpeg").Replace("file:\\", "");
+        }
         public static bool FFMPEG(string args, Func<string, double, bool> progress)
         {
             try
             {
                 Process process = new Process();
-                process.StartInfo.WorkingDirectory = Path.Combine(Environment.CurrentDirectory, "ffmpeg");
+                process.StartInfo.WorkingDirectory = DirPathFfmpeg();
                 process.StartInfo.FileName = "ffmpeg.exe";
                 process.StartInfo.Arguments = args;
                 progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 0);
                 process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
                 process.StartInfo.CreateNoWindow = true;
                 process.StartInfo.UseShellExecute = false;
+                Environment.CurrentDirectory = DirPathFfmpeg();
                 process.Start();
-                Thread.Sleep(1000);
                 process.PriorityClass = ProcessPriorityClass.BelowNormal;
+                Thread.Sleep(1000);
                 process.WaitForExit();// Waits here for the process to exit.
                 progress(string.Format("{0} {1}", process.StartInfo.FileName, process.StartInfo.Arguments), 100);
             }
