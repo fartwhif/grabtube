@@ -36,43 +36,14 @@ namespace GrabTube.ViewModels
     public partial class MainWindowPresenter : Presenter
     {
         private SQLiteConnection db = null;
-        private readonly ConfigManager cfg = null;
+        private ConfigManager cfg = null;
         private readonly MainWindow win = null;
         private readonly ICookieJarFiller cookieFiller = null;
         public MainWindowPresenter(MainWindow win)
             : base(win)
         {
             this.win = win;
-            bool catfail = false;
-            try
-            {
-                cfg = new ConfigManager()
-                    .WithCurrentUserScope()
-                    .WithEntropy(Entropy)
-                    .AtFolder(Path_data)
-                    .Load();
-            }
-            catch (Exception ex)
-            {
-                try
-                {
-                    var b = Path.Combine(Path_data, "settings.saveconfig");
-                    if (File.Exists(b))
-                    {
-                        File.Delete(b);
-                        cfg = new ConfigManager()
-                            .WithCurrentUserScope()
-                            .WithEntropy(Entropy)
-                            .AtFolder(Path_data)
-                            .Load();
-                    }
-                }
-                catch (Exception ex2)
-                {
-                    catfail = true;
-                }
-            }
-            if (catfail)
+            if (!Init_cfg())
             {
                 Exit();
                 return;
@@ -86,6 +57,40 @@ namespace GrabTube.ViewModels
             Global.StartBrowser();
             Settings.Load(cfg);
             cookieFiller = new WininetWrapper();
+        }
+        private bool Init_cfg()
+        {
+            try
+            {
+                cfg = new ConfigManager()
+                    .WithCurrentUserScope()
+                    .WithEntropy(Entropy)
+                    .AtFolder(Path_data)
+                    .Load();
+                return true;
+            }
+            catch (Exception)
+            {
+                try
+                {
+                    var b = Path.Combine(Path_data, "settings.saveconfig");
+                    if (File.Exists(b))
+                    {
+                        File.Delete(b);
+                        cfg = new ConfigManager()
+                            .WithCurrentUserScope()
+                            .WithEntropy(Entropy)
+                            .AtFolder(Path_data)
+                            .Load();
+                        return true;
+                    }
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+                return false;
+            }
         }
         private void Win_Closing(object sender, CancelEventArgs e)
         {
