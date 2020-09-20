@@ -1,0 +1,21 @@
+image: microsoft/dotnet:latest
+
+stages:
+  - build
+  - release
+
+build:
+  stage: build
+  script:
+    - dotnet build
+
+
+release:
+  stage: release
+  only:
+    - master
+  artifacts:
+    paths:
+      - publish/
+  script:
+    - dotnet publish -c Release -o ../GrabTube/GrabTube.csproj
