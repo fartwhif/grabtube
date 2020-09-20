@@ -56,6 +56,6 @@ deploy_job:
     - '$commitId = git log -1 --pretty=%h'
     - '$deployFolder = $($env:DEPLOY_FOLDER) + "\" + $commitId + "\"'
     - 'robocopy /E ".\$env:EXE_RELEASE_FOLDER\" "$deployFolder"'
-    - '$LASTEXITCODE=0' # robocopy plays loosie-goosie with exit codes, we need to force it to success
+    - 'exit 0' # robocopy plays loosie-goosie with exit codes, we need to force it to success
   dependencies:
     - build_job
