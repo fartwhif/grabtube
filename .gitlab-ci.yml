@@ -4,14 +4,18 @@ stages:
   - build
   - release
 
-build:
-  stage: build
+windows job:
+  stage:
+    - build
+  tags:
+    - windows
   script:
     - dotnet build
 
-
-release:
+windows release:
   stage: release
+  tags:
+    - windows
   only:
     - master
   artifacts:
