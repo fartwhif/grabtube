@@ -34,6 +34,8 @@ stages:
 
 build_job:
   stage: build
+  tags:
+    - ansible
   only:
     - master  # the build process will only be started by git tag commits
   script:
@@ -46,6 +48,8 @@ build_job:
 
 deploy_job:
   stage: deploy
+  tags:
+    - ansible
   only:
     - master
   script:
