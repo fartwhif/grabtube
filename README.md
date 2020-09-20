@@ -4,4 +4,4 @@ A list oriented dirty video archiving application. These days content is removed
 
 Currently "dirtily supports" only YouTube, because reasons...
 
-Depends on [YoutubeExplode](https://github.com/Tyrrrz/YoutubeExplode) to interact with YouTube.
+Depends on [YoutubeExplode](https://github.com/Tyrrrz/YoutubeExplode) in conjunction with Internet Explorer to interact with YouTube.
