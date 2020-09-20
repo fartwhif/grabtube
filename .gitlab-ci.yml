@@ -13,7 +13,8 @@ windows job:
     - dotnet build
 
 windows release:
-  stage: release
+  stage: 
+    - release
   tags:
     - windows
   only:
