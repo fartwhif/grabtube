@@ -1,0 +1,50 @@
+0.30
+integrated latest YoutubeExplode for better reliability
+disabled some broken features
+various optimizations
+switched to using nuget packages for third party libraries
+0.28
+include artist name in video download description
+include video title in searches
+bigger download buffer for more optimized video downloading
+adding confirmation of playlist deletion
+fixed bug causing some videos to be without an audio track
+fixed bug caused by some videos needing the base js residing at a new url
+updated metadata getter
+adapted for changes to youtube website causing blank author and title
+fixed bug in url splitter
+0.27
+corrected parse error
+added logging of errors
+added video fallback for rare bug causing an error 404 with SOME video resolutions
+corrected bug in settings
+centralizing "browser thread" operations
+correcting gathering of lists for multiple accounts
+adding option to show/hide browser window
+added enum PlaylistType
+fixed cookie propagation
+moved browser to a global instance
+added additional awareness of why a video is unavailable
+0.26
+changed file paths from absolute to relative paths for easier grabfolder changes
+0.25
+added support for 4K and 60FPS video
+smarter media compilation strategy
+made video downloader more robust
+reverse order for videos to grab oldest first
+0.24
+added feedwatch web based streaming server
+0.23
+improved feedwatch strategy
+0.22
+added feedwatch - continuously grab & play new subscriptions feed uploads as they arrive
+fixed some of the window flashes
+0.21
+added search
+added custom sorting
+fixed minor bug - "{DependencyProperty.UnsetValue} - {DependencyProperty.UnsetValue}" in description pane when no video is selected
+0.2
+fixed status message not updating
+fixed mouse wheel scroll for description
+changed video sort default to uploaded,downloaded
+better handling of existing file and unavailable video metadata
