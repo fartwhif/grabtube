@@ -1,4 +1,4 @@
-[![pipeline status](https://gitlab.com/fartwhif/grabtube/badges/master/pipeline.svg)](https://gitlab.com/fartwhif/grabtube/-/commits/master)
+[![pipeline status](https://gitlab.com/fartwhif/grabtube/badges/master/pipeline.svg)](https://gitlab.com/fartwhif/grabtube/-/commits/master) [![coverage report](https://gitlab.com/fartwhif/grabtube/badges/master/coverage.svg)](https://gitlab.com/fartwhif/grabtube/-/commits/master)
 
 # GrabTube
 
