@@ -81,6 +81,15 @@
     <Resource Include="Resources\Images\swirl2.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="ffmpeg\README.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="ffmpeg\SETUP.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
     <Exec Command="rem (robocopy &quot;$(TargetDir) &quot; &quot;E:\guestfiles\stuff\gt &quot; /MIR)^&amp; IF %25ERRORLEVEL%25 LEQ 1 exit 0" />
   </Target>
