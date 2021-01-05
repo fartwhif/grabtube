@@ -28,6 +28,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using WatiN.Core;
+using YoutubeExplode.Exceptions;
 using YoutubeExplode.Videos;
 using YoutubeExplode.Videos.Streams;
 
@@ -2004,6 +2005,7 @@ After Login is complete close the browser window.    To forego this process and 
         {
             string destFldr = DerivePath(dataFolder, playlistName);
             string videoUrl = GetVideoUrlFromId(videoId);
+        startTry:
             if (!Directory.Exists(destFldr))
             {
                 Directory.CreateDirectory(destFldr);
@@ -2013,6 +2015,18 @@ After Login is complete close the browser window.    To forego this process and 
                 BrowserShell.Instance.FireDownloadAttemptOuter(videoId);
                 results = await Download(GetVideoUrlFromId(videoId), destFldr, progress, cookieJar, results);
                 return results;
+            }
+            catch (RequestLimitExceededException rlex)
+            {
+                BrowserShell.Instance.FireDownloadException(rlex);
+                await Global.Instance.Backoff.Delay();
+                goto startTry;
+            }
+            catch (TransientFailureException tfex)
+            {
+                BrowserShell.Instance.FireDownloadException(tfex);
+                await Global.Instance.Backoff.Delay();
+                goto startTry;
             }
             catch (Exception ex)
             {
@@ -2102,6 +2116,7 @@ After Login is complete close the browser window.    To forego this process and 
         {
             DownloadResults results = new DownloadResults();
             results = await GetVideo(dataFolder, k.Name, videoId, progress, cookieJar, results);
+            Global.Instance.Backoff.Reset();
             if (results.Success)
             {
                 v.SetInfo(results.Info);

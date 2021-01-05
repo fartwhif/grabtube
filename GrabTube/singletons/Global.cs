@@ -1,4 +1,5 @@
-﻿using GrabTube.Views;
+﻿using GrabTube.ViewModels;
+using GrabTube.Views;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -39,6 +40,7 @@ namespace GrabTube
                 return _browser;
             }
         }
+        public ExponentialBackoff Backoff { get; set; } = new ExponentialBackoff(5000, 900000);
         public Dispatcher MainWindowDispatcher { get; set; }
         public MainWindow MainWin { get; set; }
         public Thread BrowserThread { get; set; } = null;
